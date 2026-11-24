@@ -9,6 +9,7 @@
 
 An AI-powered chat interface that combines code assistance, conversational context, saved preferences, and a lightweight learning experience in one place.
 search url: https://xyock.github.io/help.html
+for more info and help
 
 </div>
 
