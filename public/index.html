@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>xyock</title>
+
+  <link rel="icon" href="favicon/favicon.ico?v=7" sizes="any" />
+  <link rel="icon" type="image/png" sizes="96x96" href="favicon/favicon-96x96.png?v=7" />
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg?v=7" />
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon/app-icon-180.png?v=1" />
+  <link rel="manifest" href="favicon/site.webmanifest?v=8" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="description" content="A focused AI workspace for learning, writing, and building code." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="xyock" />
+  <meta property="og:description" content="A focused AI workspace for learning, writing, and building code." />
+  <meta property="og:url" content="https://xyock.github.io/xyock/" />
+  <meta property="og:image" content="https://xyock.github.io/xyock/favicon/web-app-manifest-512x512.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:alt" content="xyock icon on a white background" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="xyock" />
+  <meta name="twitter:description" content="A focused AI workspace for learning, writing, and building code." />
+  <meta name="twitter:image" content="https://xyock.github.io/xyock/favicon/web-app-manifest-512x512.png" />
+
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #0a0a0a;
+      --panel: #141414;
+      --line: #2a2a2a;
+      --text: #e0e0e0;
+      --muted: #888;
+      --accent: #7ae5b3;
+      --error: #ff9a9a;
+      --hdr: 86px;
+      --pad: 50px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== 헤더 ===== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: var(--hdr);
+      padding: 0 50px;
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      z-index: 100;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.5em;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: #fff;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .logo-mark {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+    }
+    .header-actions { display:flex; align-items:center; gap:12px; }
+    .site-language-wrap {
+      min-height:42px; display:inline-flex; align-items:center; gap:8px;
+      padding:0 12px; border:1px solid var(--line); border-radius:9px;
+      background:rgba(255,255,255,.025); color:var(--muted);
+    }
+    .site-language-icon { font-size:1rem; line-height:1; }
+    #siteLanguageSelect {
+      min-width:88px; border:0; outline:0; background:transparent; color:var(--text);
+      font:inherit; font-size:.88rem; cursor:pointer;
+    }
+    #siteLanguageSelect option { color:#eee; background:#151515; }
+    .menu-wrap { position: relative; }
+    .menu-btn {
+      width: 44px;
+      height: 44px;
+      border: 2px solid var(--line);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1.3em;
+      transition: all 0.2s ease;
+    }
+    .menu-btn:hover { border-color: #555; color: #ccc; }
+    .menu-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      min-width: 220px;
+      background: var(--panel);
+      border: 1px solid #333;
+      border-radius: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7);
+      overflow: hidden;
+      z-index: 200;
+    }
+    .menu-dropdown.show { display: block; }
+    .menu-item {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid #222;
+      color: var(--text);
+      text-align: left;
+      font-size: 0.95em;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:hover { background: rgba(255, 255, 255, 0.05); }
+    .menu-item .sub { display: block; font-size: 0.8em; color: var(--muted); margin-top: 2px; }
+    .menu-item.logged-in { color: var(--accent); }
+
+    /* Desktop: reveal a wide mega menu when the hamburger area is hovered. */
+    @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
+      .menu-wrap { position: static; }
+      .menu-dropdown {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        position: fixed;
+        top: var(--hdr);
+        left: 0;
+        right: 0;
+        width: 100vw;
+        min-width: 100vw;
+        box-sizing: border-box;
+        padding: 11px;
+        border: 1px solid #383838;
+        border-radius: 16px;
+        background: rgba(20, 20, 20, .98);
+        box-shadow: 0 22px 58px rgba(0, 0, 0, .48);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(-9px);
+        transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+        overflow: visible;
+      }
+      .menu-wrap:hover .menu-dropdown,
+      .menu-wrap:focus-within .menu-dropdown,
+      .menu-dropdown.show {
+        display: grid;
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: translateY(0);
+      }
+      .menu-item {
+        min-height: 112px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 20px;
+        border: 1px solid #303030;
+        border-radius: 12px;
+        background: #171717;
+        font-size: 1em;
+        font-weight: 600;
+        transition: background .18s ease, border-color .18s ease, transform .18s ease;
+      }
+      .menu-item:last-child { border-bottom: 1px solid #303030; }
+      .menu-item:hover {
+        background: #202820;
+        border-color: #456653;
+        transform: translateY(-2px);
+      }
+      .menu-item .sub {
+        margin-top: 8px;
+        color: #969e98;
+        font-size: .82em;
+        font-weight: 400;
+        line-height: 1.5;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .menu-dropdown, .menu-item { transition: none !important; }
+    }
+
+    /* ===== 메인 ===== */
+    main { flex: 1; }
+    .view { display: none; }
+    .view.show { display: block; }
+
+    /* ===== 홈 섹션 ===== */
+    .home-video {
+      display: block;
+      width: 100%;
+      height: calc(100dvh - var(--hdr) - 40px);
+      min-height: 260px;
+      object-fit: contain;
+      background: #000;
+      padding: 20px 0;
+    }
+    .home-section {
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .section-toggle {
+      width: 100%;
+      padding: 20px var(--pad);
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 1.1em;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .section-toggle:hover { background: rgba(255, 255, 255, 0.05); }
+    .toggle-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      font-size: 0.8em;
+      transition: transform 0.2s ease;
+    }
+    .section-toggle.active .toggle-icon { transform: rotate(90deg); }
+    .section-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      padding: 0 var(--pad);
+    }
+    .section-content.show { max-height: 1000px; padding: 0 var(--pad) 20px var(--pad); }
+    .section-content p { line-height: 1.6; color: var(--muted); margin: 0; }
+    #descriptionText { line-height: 1.6; color: var(--muted); margin: 0; }
+
+    /* GitHub / Supabase 푸터 */
+    .home-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 28px;
+      padding: 20px var(--pad);
+      border-top: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .home-footer a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .home-footer svg { width: 32px; height: 32px; display: block; flex: 0 0 32px; object-fit: contain; color: #fff; }
+    .home-footer span { font-size: 0.95em; font-weight: 300; letter-spacing: 0.5px; color: var(--muted); }
+    .home-footer a:hover span { color: #ccc; }
+    .home-link { cursor: pointer; }
+
+    /* Python 편집기 */
+    .pad { padding: 40px 50px; }
+    .editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .editor-head h2 { display: flex; align-items: center; gap: 10px; font-size: 1.3em; font-weight: 400; color: #fff; }
+    .editor-head .logo-mark { width: 40px; height: 40px; }
+    .editor-status { font-size: 0.85em; color: var(--muted); margin-top: 5px; }
+    .btn-group { display: flex; gap: 8px; }
+    .btn {
+      padding: 9px 18px;
+      border: 2px solid #333;
+      background: transparent;
+      color: var(--text);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.95em;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .btn:hover { border-color: #555; background: rgba(255, 255, 255, 0.04); }
+    .btn:disabled { opacity: 0.4; cursor: default; }
+    .btn.primary { border-color: #2d6d4f; color: #a8d5ba; }
+    .btn.primary:hover { background: rgba(45, 109, 79, 0.2); }
+    .code-area {
+      width: 100%;
+      min-height: 320px;
+      padding: 16px;
+      background: #0f0f0f;
+      border: 1px solid #333;
+      border-radius: 8px;
+      color: #e6e6e6;
+      font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+      font-size: 0.95em;
+      line-height: 1.6;
+      resize: vertical;
+      tab-size: 4;
+      outline: none;
+    }
+    .code-area:focus { border-color: #555; }
+    .language-title { margin:8px 0 10px;color:var(--muted);font-size:.88em; }
+    .language-grid { display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:9px;margin-bottom:16px; }
+    .language-tile { min-height:58px;padding:10px 12px;display:flex;align-items:center;gap:9px;text-align:left;border:1px solid #333;border-radius:9px;background:#101010;color:var(--text);cursor:pointer;font:inherit; }
+    .language-tile:hover { border-color:#666; }
+    .language-tile.active { border-color:var(--accent);background:#142019; }
+    .language-icon { width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;border-radius:7px;background:#242424;color:var(--accent);font-size:.76em;font-weight:700; }
+    .language-name { font-size:.88em; }
+    .editor-toolbar { display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0; }
+    .editor-hint { color:var(--muted);font-size:.82em;line-height:1.5; }
+
+    .output-label { margin: 18px 0 8px; font-size: 0.85em; color: var(--muted); }
+    .output {
+      min-height: 120px;
+      padding: 16px;
+      background: #0f0f0f;
+      border: 1px solid #333;
+      border-radius: 8px;
+      font-family: "SF Mono", Menlo, Consolas, "Courier New", monospace;
+      font-size: 0.92em;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #c8c8d0;
+    }
+    .output.error { color: var(--error); }
+
+    /* ===== 로그인 모달 ===== */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: var(--panel);
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 36px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+    }
+    .modal-title { font-size: 1.6em; font-weight: 300; margin-bottom: 24px; text-align: center; color: #fff; letter-spacing: 1px; }
+    .field {
+      width: 100%;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      font-size: 1em;
+      background: transparent;
+      border: 2px solid #333;
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+    .field:focus { border-color: #555; }
+    .field::placeholder { color: #666; }
+    .modal-error { min-height: 1.2em; margin-bottom: 12px; color: var(--error); font-size: 0.9em; text-align: center; }
+    .btn-block { width: 100%; padding: 12px; }
+    .divider { display: flex; align-items: center; gap: 12px; color: #555; font-size: 0.85em; margin: 18px 0; }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #2a2a2a; }
+    .btn-github {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px;
+      background: #f0f0f0;
+      border: 2px solid #f0f0f0;
+      color: #0a0a0a;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 1em;
+    }
+    .btn-github:hover { background: #fff; border-color: #fff; }
+    .modal-cancel { margin-top: 14px; width: 100%; }
+    .toast {
+      position: fixed;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f0f0f;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 14px 22px;
+      border-radius: 8px;
+      font-size: 0.95em;
+      z-index: 3000;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { display: block; }
+    * { scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
+
+    /* ===== 반응형 ===== */
+    @media (max-width: 768px) {
+      :root { --hdr: 78px; --pad: 25px; }
+      header { padding: 0 25px; }
+      .pad { padding: 28px 25px; }
+    }
+    @media (max-width: 480px) {
+      :root { --hdr: 70px; --pad: 15px; }
+      header { padding: 0 15px; }
+      .header-actions { gap:7px; }
+      .site-language-wrap { min-height:38px; gap:5px; padding:0 8px; }
+      #siteLanguageSelect { min-width:72px; max-width:80px; font-size:.78rem; }
+      .menu-btn { width:40px; height:40px; }
+      .logo { font-size: 1.2em; }
+      .logo-mark { width: 44px; height: 44px; }
+      .pad { padding: 20px 15px; }
+      .modal-content { padding: 28px 20px; }
+      .home-footer { gap: 22px; }
+      .home-footer svg { width: 28px; height: 28px; flex-basis: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="logo home-link" href="#home" id="logoBtn"><img class="logo-mark" src="logo.png" alt="" />xyock</a>
+    <div class="header-actions">
+      <label class="site-language-wrap" for="siteLanguageSelect">
+        <span class="site-language-icon" aria-hidden="true">🌐</span>
+        <select id="siteLanguageSelect" aria-label="페이지 언어 선택">
+          <option value="ko">한국어</option>
+          <option value="en">English</option>
+          <option value="ja">日本語</option>
+          <option value="zh-CN">简体中文</option>
+        </select>
+      </label>
+      <div class="menu-wrap">
+        <button class="menu-btn" id="menuBtn" type="button" aria-label="메뉴" aria-expanded="false">☰</button>
+        <div class="menu-dropdown" id="menuDropdown">
+          <a class="menu-item" href="xyock.html"><span class="menu-item-title" id="menuTermTitle">xyock</span><span class="sub" id="menuTermSub">용어 사전 열기</span></a>
+          <button class="menu-item" id="menuPython" type="button"><span class="menu-item-title" id="menuPythonTitle">다중 언어 코드 편집기</span><span class="sub" id="menuPythonSub">여러 프로그래밍 언어 작성</span></button>
+          <button class="menu-item" id="menuLogin" type="button">로그인<span class="sub" id="menuLoginSub">이메일 또는 GitHub</span></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="view show" id="viewHome">
+      <video class="home-video" src="intro.mp4" autoplay muted loop playsinline aria-label="xyock 소개 영상"></video>
+      <div class="home-section">
+        <button class="section-toggle" type="button" data-target="description" aria-expanded="false">
+          <span class="toggle-icon">▶</span><span id="descriptionTitle">Description</span>
+        </button>
+        <div id="description" class="section-content"><div id="descriptionText"># xyock
+
+AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를 연동하여 웹에서 AI 코딩 기능을 제공합니다.
+
+## Features
+
+- 브라우저 기반 코드 편집
+- AI 코드 작성 및 수정 지원
+- Supabase 인증 및 Edge Functions 연동
+- Kilo AI Gateway를 통한 모델 호출
+
+## Tech Stack
+
+- HTML, CSS, JavaScript
+- Supabase
+- Kilo AI Gateway
+- NVIDIA Nemotron 3.5 Super VL (Free)
+</div></div>
+      </div>
+      <div class="home-section">
+        <button class="section-toggle" type="button" data-target="notice" aria-expanded="false">
+          <span class="toggle-icon">▶</span><span id="noticeTitle">Notice</span>
+        </button>
+        <div id="notice" class="section-content"><p id="noticeText">xyock is for making code not for advanced projects.</p></div>
+      </div>
+      <footer class="home-footer">
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.72 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>GitHub</span>
+        </a>
+        <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" aria-label="Supabase">
+          <svg viewBox="0 0 109 113" width="32" height="33.18" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M63.708 110.284c3.806 4.072 10.25 1.137 10.892-4.932l7.033-75.471H109L63.708 110.284Z" fill="#3ECF8E"/><path d="M63.708 2.872C59.902-1.2 53.116-1.2 52.115 4.932L45.082 80.403H0L63.708 2.872Z" fill="#3ECF8E" opacity="0.7"/></svg>
+          <span>Supabase</span>
+        </a>
+      </footer>
+    </section>
+
+    <section class="view pad" id="viewPython">
+      <div class="editor-head">
+        <div>
+          <h2><a class="home-link" href="#home" aria-label="홈으로"><img class="logo-mark" src="logo.png" alt="" /></a><span id="editorTitle">코드 편집기 · Python</span></h2>
+          <div class="editor-status" id="pyStatus">언어를 선택하고 코드를 작성하세요.</div>
+        </div>
+        <div class="btn-group">
+          <button class="btn" id="clearBtn" type="button">출력 지우기</button>
+          <button class="btn" id="copyBtn" type="button">코드 복사</button>
+          <button class="btn" id="downloadBtn" type="button">다운로드</button>
+          <button class="btn primary" id="runBtn" type="button" disabled>▶ 실행</button>
+        </div>
+      </div>
+      <div class="language-title" id="languageTitle">프로그래밍 언어 선택</div>
+      <div class="language-grid" id="languageGrid" aria-label="프로그래밍 언어 선택"></div>
+      <div class="editor-toolbar"><span class="editor-hint" id="editorHint">Python은 브라우저에서 실행할 수 있습니다.</span></div>
+      <textarea class="code-area" id="codeArea" spellcheck="false" placeholder="# 코드를 작성하세요" aria-label="코드 입력" autocapitalize="off" autocomplete="off"></textarea>
+      <div class="output-label" id="outputLabel">실행 결과</div>
+      <pre class="output" id="output" aria-live="polite"></pre>
+    </section>
+  </main>
+
+  <!-- 로그인 모달 -->
+  <div class="modal" id="loginModal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="modal-content">
+      <div class="modal-title" id="loginTitle">Login</div>
+      <input id="loginEmail" type="email" class="field" placeholder="Email" autocomplete="username" maxlength="200" />
+      <input id="loginPassword" type="password" class="field" placeholder="Password" autocomplete="current-password" maxlength="100" />
+      <div class="modal-error" id="loginError" role="status" aria-live="polite"></div>
+      <button class="btn primary btn-block" id="loginSubmit" type="button">이메일로 로그인</button>
+      <div class="divider" id="loginDivider">또는</div>
+      <button class="btn-github" id="githubLogin" type="button">
+        <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.72 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        <span id="githubLoginLabel">GitHub로 로그인</span>
+      </button>
+      <button class="btn modal-cancel" id="loginCancel" type="button">취소</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // ===== Supabase 설정 (xyock과 동일한 프로젝트) =====
+    const SUPABASE_URL = "https://lhbdijxjnqbzmrvrvrkr.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_e3oKyICzmGvyx1FFcO1dMQ_39veE0G4";
+    const AUTH_URL = `${SUPABASE_URL}/auth/v1`;
+    const FN_URL = `${SUPABASE_URL}/functions/v1`;
+    const SESSION_KEY = "lockai_session"; // xyock 앱과 동일한 로그인 세션 키
+    const LOGIN_POLL_MS = 3000;
+    const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
+
+    let session = loadSession();
+    let pyPromise = null;
+    let loginPending = false;
+
+    let selectedLanguage = "python";
+    const LANGUAGES = [
+      ["python","Py","Python","py"],["javascript","JS","JavaScript","js"],["typescript","TS","TypeScript","ts"],
+      ["html","H5","HTML","html"],["css","CSS","CSS","css"],["c","C","C","c"],["cpp","C++","C++","cpp"],
+      ["java","J","Java","java"],["csharp","C#","C#","cs"],["go","Go","Go","go"],["rust","Rs","Rust","rs"],
+      ["php","PHP","PHP","php"],["ruby","Rb","Ruby","rb"],["swift","Sw","Swift","swift"],["kotlin","Kt","Kotlin","kt"],
+      ["dart","D","Dart","dart"],["r","R","R","r"],["sql","SQL","SQL","sql"],["bash","$","Bash","sh"],
+      ["powershell","PS","PowerShell","ps1"],["lua","Lua","Lua","lua"],["perl","Pl","Perl","pl"],["scala","Sc","Scala","scala"],
+      ["haskell","Hs","Haskell","hs"],["assembly","ASM","Assembly","asm"],["json","{}","JSON","json"],
+      ["yaml","YML","YAML","yml"],["xml","XML","XML","xml"],["markdown","MD","Markdown","md"],["plaintext","TXT","Plain Text","txt"]
+    ];
+    // Language settings below are scoped to this index.html page only.
+    const INDEX_LANGUAGE_KEY = "xyock_index_page_language";
+    const INDEX_I18N = {
+      ko: {
+        pageLanguage:"페이지 언어 선택", menu:"메뉴", termSub:"용어 사전 열기",
+        editorMenu:"다중 언어 코드 편집기", editorSub:"여러 프로그래밍 언어 작성",
+        login:"로그인", logout:"로그아웃", loginSub:"이메일 또는 GitHub", loggedIn:"로그인됨",
+        description:"Description", notice:"Notice", noticeText:"xyock is for making code not for advanced projects.",
+        descriptionHtml:'<strong>xyock</strong><br>AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를 연동하여 웹에서 AI 코딩 기능을 제공합니다.<br><br><strong>Features</strong><ul><li>브라우저 기반 코드 편집</li><li>AI 코드 작성 및 수정 지원</li><li>Supabase 인증 및 Edge Functions 연동</li><li>Kilo AI Gateway를 통한 모델 호출</li></ul><strong>Tech Stack</strong><ul><li>HTML, CSS, JavaScript</li><li>Supabase</li><li>Kilo AI Gateway</li><li>NVIDIA Nemotron 3.5 Super VL (Free)</li></ul>',
+        home:"홈으로", editorTitle:"코드 편집기", chooseLanguage:"언어를 선택하고 코드를 작성하세요.",
+        clearOutput:"출력 지우기", copyCode:"코드 복사", download:"다운로드", run:"▶ 실행",
+        languageTitle:"프로그래밍 언어 선택", codePlaceholder:"{name} 코드를 작성하세요", codeInput:"코드 입력",
+        output:"실행 결과", preview:"미리보기", editorHintRunnable:"실행 버튼을 누르면 로컬 격리 실행 엔진에서 실행됩니다.",
+        editorHintOther:"HTML/CSS는 미리보기, JSON/XML은 유효성 검사를 지원합니다.",
+        selected:"{name} 선택됨 · .{ext}", loginTitle:"로그인", email:"이메일", password:"비밀번호",
+        loginEmail:"이메일로 로그인", or:"또는", loginGithub:"GitHub로 로그인", cancel:"취소",
+        emailRequired:"이메일과 비밀번호를 입력해 주세요.", emailInvalid:"올바른 이메일 주소를 입력해 주세요.",
+        waiting:"메일에서 승인을 기다리는 중...", invalid:"이메일 또는 비밀번호가 올바르지 않습니다.",
+        rejected:"로그인이 거절되었습니다.", expired:"승인 시간이 지났습니다. 다시 시도해 주세요.",
+        loginError:"로그인 서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+        logoutConfirm:"{who} 계정에서 로그아웃할까요?", loggedOut:"로그아웃했습니다.",
+        loggedInToast:"{who}님, 로그인되었습니다.", githubError:"GitHub 로그인에 실패했습니다. 다시 시도해 주세요.",
+        copyDone:"코드를 복사했습니다.", clipboardError:"클립보드 권한을 확인해 주세요.",
+        enterCode:"코드를 입력해 주세요.", validJson:"✓ 올바른 JSON입니다.", validXml:"✓ 올바른 XML입니다.",
+        markdown:"Markdown은 문서 형식입니다. 미리보기 기능은 다음 업데이트에서 제공됩니다.",
+        yaml:"YAML은 데이터 형식이며 이 실행 엔진의 실행 대상 언어가 아닙니다.",
+        plainText:"일반 텍스트 파일은 실행 대상이 아닙니다.", noExecutor:"이 언어의 실행 연결을 찾을 수 없습니다.",
+        running:"실행 중…", runningEnv:"격리된 실행 환경에서 실행 중…", serverError:"실행 서버 오류",
+        noOutput:"(출력 없음)", runDone:"{language} 실행 완료", runFailed:"실행 실패"
+      },
+      en: {
+        pageLanguage:"Page language", menu:"Menu", termSub:"Open the glossary",
+        editorMenu:"Multilanguage code editor", editorSub:"Write code in multiple languages",
+        login:"Log in", logout:"Log out", loginSub:"Email or GitHub", loggedIn:"Signed in",
+        description:"Description", notice:"Notice", noticeText:"xyock is for making code, not for advanced projects.",
+        descriptionHtml:'<strong>xyock</strong><br>An AI-powered coding web application connected to Supabase and the Kilo AI Gateway.<br><br><strong>Features</strong><ul><li>Browser-based code editor</li><li>AI-assisted code generation and editing</li><li>Supabase authentication and Edge Functions</li><li>Model access through the Kilo AI Gateway</li></ul><strong>Tech Stack</strong><ul><li>HTML, CSS, JavaScript</li><li>Supabase</li><li>Kilo AI Gateway</li><li>NVIDIA Nemotron 3.5 Super VL (Free)</li></ul>',
+        home:"Home", editorTitle:"Code Editor", chooseLanguage:"Choose a language and start coding.",
+        clearOutput:"Clear output", copyCode:"Copy code", download:"Download", run:"▶ Run",
+        languageTitle:"Choose a programming language", codePlaceholder:"Write {name} code here", codeInput:"Code input",
+        output:"Output", preview:"Preview", editorHintRunnable:"Press Run to execute in the local sandbox.",
+        editorHintOther:"HTML/CSS preview and JSON/XML validation are supported.",
+        selected:"{name} selected · .{ext}", loginTitle:"Log in", email:"Email", password:"Password",
+        loginEmail:"Log in with email", or:"or", loginGithub:"Continue with GitHub", cancel:"Cancel",
+        emailRequired:"Enter your email and password.", emailInvalid:"Enter a valid email address.",
+        waiting:"Waiting for email approval...", invalid:"Incorrect email or password.",
+        rejected:"Your login request was declined.", expired:"The approval timed out. Please try again.",
+        loginError:"Login server error. Please try again.",
+        logoutConfirm:"Log out of the {who} account?", loggedOut:"You have been logged out.",
+        loggedInToast:"{who}, you are now signed in.", githubError:"GitHub login failed. Please try again.",
+        copyDone:"Code copied.", clipboardError:"Please check clipboard permissions.",
+        enterCode:"Enter some code first.", validJson:"✓ Valid JSON.", validXml:"✓ Valid XML.",
+        markdown:"Markdown is a document format. Preview support is coming in a future update.",
+        yaml:"YAML is a data format and cannot be executed by this runtime.",
+        plainText:"Plain text files cannot be executed.", noExecutor:"No execution runtime is configured for this language.",
+        running:"Running…", runningEnv:"Running in the isolated environment…", serverError:"Execution server error",
+        noOutput:"(No output)", runDone:"{language} execution complete", runFailed:"Execution failed"
+      },
+      ja: {
+        pageLanguage:"ページの言語", menu:"メニュー", termSub:"用語集を開く",
+        editorMenu:"多言語コードエディター", editorSub:"さまざまな言語でコードを作成",
+        login:"ログイン", logout:"ログアウト", loginSub:"メールまたはGitHub", loggedIn:"ログイン中",
+        description:"説明", notice:"お知らせ", noticeText:"xyockは高度なプロジェクトではなく、コード作成のためのツールです。",
+        descriptionHtml:'<strong>xyock</strong><br>SupabaseとKilo AI Gatewayを連携したAIコーディングWebアプリです。<br><br><strong>機能</strong><ul><li>ブラウザー上のコードエディター</li><li>AIによるコード作成と編集</li><li>Supabase認証とEdge Functions</li><li>Kilo AI Gateway経由のモデル利用</li></ul><strong>技術スタック</strong><ul><li>HTML、CSS、JavaScript</li><li>Supabase</li><li>Kilo AI Gateway</li><li>NVIDIA Nemotron 3.5 Super VL (Free)</li></ul>',
+        home:"ホーム", editorTitle:"コードエディター", chooseLanguage:"言語を選択してコードを書いてください。",
+        clearOutput:"出力を消去", copyCode:"コードをコピー", download:"ダウンロード", run:"▶ 実行",
+        languageTitle:"プログラミング言語を選択", codePlaceholder:"{name}のコードを入力", codeInput:"コード入力",
+        output:"実行結果", preview:"プレビュー", editorHintRunnable:"実行を押すとローカルの隔離環境で実行します。",
+        editorHintOther:"HTML/CSSのプレビューとJSON/XMLの検証に対応しています。",
+        selected:"{name}を選択中 · .{ext}", loginTitle:"ログイン", email:"メールアドレス", password:"パスワード",
+        loginEmail:"メールでログイン", or:"または", loginGithub:"GitHubでログイン", cancel:"キャンセル",
+        emailRequired:"メールアドレスとパスワードを入力してください。", emailInvalid:"有効なメールアドレスを入力してください。",
+        waiting:"メールでの承認を待っています...", invalid:"メールアドレスまたはパスワードが正しくありません。",
+        rejected:"ログインが拒否されました。", expired:"承認の有効期限が切れました。もう一度お試しください。",
+        loginError:"ログインサーバーエラーです。もう一度お試しください。",
+        logoutConfirm:"{who}アカウントからログアウトしますか？", loggedOut:"ログアウトしました。",
+        loggedInToast:"{who}さん、ログインしました。", githubError:"GitHubログインに失敗しました。もう一度お試しください。",
+        copyDone:"コードをコピーしました。", clipboardError:"クリップボードの権限を確認してください。",
+        enterCode:"コードを入力してください。", validJson:"✓ 正しいJSONです。", validXml:"✓ 正しいXMLです。",
+        markdown:"Markdownは文書形式です。プレビュー機能は今後のアップデートで対応予定です。",
+        yaml:"YAMLはデータ形式のため、この実行環境では実行できません。",
+        plainText:"プレーンテキストファイルは実行できません。", noExecutor:"この言語の実行環境が設定されていません。",
+        running:"実行中…", runningEnv:"隔離された実行環境で実行中…", serverError:"実行サーバーエラー",
+        noOutput:"（出力なし）", runDone:"{language}の実行が完了しました", runFailed:"実行に失敗しました"
+      },
+      "zh-CN": {
+        pageLanguage:"页面语言", menu:"菜单", termSub:"打开术语词典",
+        editorMenu:"多语言代码编辑器", editorSub:"使用多种编程语言编写代码",
+        login:"登录", logout:"退出登录", loginSub:"邮箱或 GitHub", loggedIn:"已登录",
+        description:"简介", notice:"公告", noticeText:"xyock 用于编写代码，不适合高级项目。",
+        descriptionHtml:'<strong>xyock</strong><br>一款连接 Supabase 和 Kilo AI Gateway 的 AI 编程 Web 应用。<br><br><strong>功能</strong><ul><li>基于浏览器的代码编辑器</li><li>AI 辅助生成和修改代码</li><li>Supabase 身份验证和 Edge Functions</li><li>通过 Kilo AI Gateway 调用模型</li></ul><strong>技术栈</strong><ul><li>HTML、CSS、JavaScript</li><li>Supabase</li><li>Kilo AI Gateway</li><li>NVIDIA Nemotron 3.5 Super VL (Free)</li></ul>',
+        home:"主页", editorTitle:"代码编辑器", chooseLanguage:"选择语言并开始编写代码。",
+        clearOutput:"清空输出", copyCode:"复制代码", download:"下载", run:"▶ 运行",
+        languageTitle:"选择编程语言", codePlaceholder:"在此编写 {name} 代码", codeInput:"代码输入",
+        output:"运行结果", preview:"预览", editorHintRunnable:"点击运行，在本地隔离环境中执行代码。",
+        editorHintOther:"支持 HTML/CSS 预览以及 JSON/XML 验证。",
+        selected:"已选择 {name} · .{ext}", loginTitle:"登录", email:"邮箱", password:"密码",
+        loginEmail:"使用邮箱登录", or:"或", loginGithub:"使用 GitHub 登录", cancel:"取消",
+        emailRequired:"请输入邮箱和密码。", emailInvalid:"请输入有效的邮箱地址。",
+        waiting:"正在等待邮件审批...", invalid:"邮箱或密码不正确。",
+        rejected:"登录请求已被拒绝。", expired:"审批已超时，请重试。",
+        loginError:"登录服务器错误，请稍后重试。",
+        logoutConfirm:"确定退出 {who} 账户吗？", loggedOut:"已退出登录。",
+        loggedInToast:"{who}，登录成功。", githubError:"GitHub 登录失败，请重试。",
+        copyDone:"代码已复制。", clipboardError:"请检查剪贴板权限。",
+        enterCode:"请先输入代码。", validJson:"✓ JSON 有效。", validXml:"✓ XML 有效。",
+        markdown:"Markdown 是文档格式。预览功能将在后续更新中提供。",
+        yaml:"YAML 是数据格式，无法通过此运行环境执行。",
+        plainText:"纯文本文件无法执行。", noExecutor:"未配置此语言的运行环境。",
+        running:"运行中…", runningEnv:"正在隔离环境中运行…", serverError:"运行服务器错误",
+        noOutput:"（无输出）", runDone:"{language}运行完成", runFailed:"运行失败"
+      }
+    };
+    let indexUiLanguage = (() => {
+      try {
+        const saved = localStorage.getItem(INDEX_LANGUAGE_KEY);
+        return Object.prototype.hasOwnProperty.call(INDEX_I18N, saved) ? saved : "ko";
+      } catch { return "ko"; }
+    })();
+
+    function tr(key, values = {}) {
+      let value = INDEX_I18N[indexUiLanguage]?.[key] ?? INDEX_I18N.ko[key] ?? key;
+      for (const [name, replacement] of Object.entries(values)) {
+        value = value.replaceAll("{" + name + "}", String(replacement));
+      }
+      return value;
+    }
+
+    function refreshEditorLabels() {
+      const lang = LANGUAGES.find(item => item[0] === selectedLanguage);
+      if (!lang) return;
+      document.getElementById("editorTitle").textContent = tr("editorTitle") + " · " + lang[2];
+      document.getElementById("pyStatus").textContent = tr("selected", { name: lang[2], ext: lang[3] });
+      document.getElementById("clearBtn").textContent = tr("clearOutput");
+      document.getElementById("copyBtn").textContent = tr("copyCode");
+      document.getElementById("downloadBtn").textContent = tr("download");
+      document.getElementById("runBtn").textContent = tr("run");
+      document.getElementById("languageTitle").textContent = tr("languageTitle");
+      document.getElementById("languageGrid").setAttribute("aria-label", tr("languageTitle"));
+      document.getElementById("editorHint").textContent = PISTON_LANGUAGE[selectedLanguage]
+        ? tr("editorHintRunnable") : tr("editorHintOther");
+      document.getElementById("codeArea").placeholder = tr("codePlaceholder", { name: lang[2] });
+      document.getElementById("codeArea").setAttribute("aria-label", tr("codeInput"));
+      document.getElementById("outputLabel").textContent =
+        (selectedLanguage === "html" || selectedLanguage === "css") ? tr("preview") : tr("output");
+    }
+
+    function applyIndexLanguage(language) {
+      if (!Object.prototype.hasOwnProperty.call(INDEX_I18N, language)) language = "ko";
+      indexUiLanguage = language;
+      try { localStorage.setItem(INDEX_LANGUAGE_KEY, language); } catch { /* Storage may be unavailable. */ }
+      document.documentElement.lang = language;
+      const selector = document.getElementById("siteLanguageSelect");
+      if (selector) selector.value = language;
+      document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
+      document.getElementById("siteLanguageSelect").setAttribute("aria-label", tr("pageLanguage"));
+      document.getElementById("menuTermSub").textContent = tr("termSub");
+      document.getElementById("menuPythonTitle").textContent = tr("editorMenu");
+      document.getElementById("menuPythonSub").textContent = tr("editorSub");
+      document.getElementById("descriptionTitle").textContent = tr("description");
+      document.getElementById("descriptionText").innerHTML = INDEX_I18N[language].descriptionHtml;
+      document.getElementById("noticeTitle").textContent = tr("notice");
+      document.getElementById("noticeText").textContent = tr("noticeText");
+      document.querySelectorAll(".home-link").forEach(el => el.setAttribute("aria-label", tr("home")));
+      document.getElementById("loginTitle").textContent = tr("loginTitle");
+      document.getElementById("loginEmail").placeholder = tr("email");
+      document.getElementById("loginPassword").placeholder = tr("password");
+      document.getElementById("loginSubmit").textContent = tr("loginEmail");
+      document.getElementById("loginDivider").textContent = tr("or");
+      document.getElementById("githubLoginLabel").textContent = tr("loginGithub");
+      document.getElementById("loginCancel").textContent = tr("cancel");
+      updateMenu();
+      refreshEditorLabels();
+    }
+
+    const STARTERS = {
+      python:'print("Hello, world!")', javascript:'console.log("Hello, world!");',
+      typescript:'const message: string = "Hello, world!";\nconsole.log(message);',
+      html:'<!doctype html>\n<html lang="ko">\n<head><meta charset="utf-8"><title>My page</title></head>\n<body><h1>Hello, world!</h1></body>\n</html>',
+      css:'body {\n  font-family: sans-serif;\n  background: #f5f5f5;\n}',
+      c:'#include <stdio.h>\n\nint main(void) {\n    printf("Hello, world!\\n");\n    return 0;\n}',
+      cpp:'#include <iostream>\n\nint main() {\n    std::cout << "Hello, world!" << std::endl;\n    return 0;\n}',
+      java:'public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, world!");\n    }\n}',
+      csharp:'using System;\nclass Program { static void Main() { Console.WriteLine("Hello, world!"); } }',
+      go:'package main\nimport "fmt"\nfunc main() { fmt.Println("Hello, world!") }',
+      rust:'fn main() { println!("Hello, world!"); }', php:'<?php echo "Hello, world!"; ?>',
+      ruby:'puts "Hello, world!"', swift:'print("Hello, world!")', kotlin:'fun main() { println("Hello, world!") }',
+      dart:'void main() { print("Hello, world!"); }', r:'print("Hello, world!")', sql:"SELECT 'Hello, world!' AS message;",
+      bash:'#!/usr/bin/env bash\necho "Hello, world!"', powershell:'Write-Output "Hello, world!"',
+      lua:'print("Hello, world!")', perl:'print "Hello, world!\\n";',
+      scala:'object Main extends App { println("Hello, world!") }', haskell:'main = putStrLn "Hello, world!"',
+      assembly:'; Assembly source code', json:'{\n  "message": "Hello, world!"\n}', yaml:'message: Hello, world!',
+      xml:'<?xml version="1.0"?>\n<message>Hello, world!</message>', markdown:'# Hello, world!\n\nWrite Markdown here.', plaintext:''
+    };
+
+
+    // ===== 유틸 =====
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+    function isLoggedIn() { return !!(session && session.access_token); }
+
+    // ===== 세션 =====
+    function loadSession() {
+      try {
+        const value = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        return value && value.access_token && value.refresh_token && value.user_id ? value : null;
+      } catch {
+        return null;
+      }
+    }
+    function saveSession(value) {
+      session = value;
+      localStorage.setItem(SESSION_KEY, JSON.stringify(value));
+    }
+    function clearSession() {
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+    }
+    function toSession(data, fallbackEmail) {
+      return {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
+        expires_at: Math.floor(Date.now() / 1000) + (Number(data.expires_in) || 3600),
+        email: (data.user?.email || fallbackEmail || "").toLowerCase(),
+        user_id: data.user?.id || ""
+      };
+    }
+
+    async function ensureSession() {
+      if (!session) return false;
+      if (session.expires_at && session.expires_at - 60 > Math.floor(Date.now() / 1000)) return true;
+      try {
+        const response = await fetch(`${AUTH_URL}/token?grant_type=refresh_token`, {
+          method: "POST",
+          headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ refresh_token: session.refresh_token })
+        });
+        if (!response.ok) throw new Error("session refresh failed");
+        const data = await response.json();
+        saveSession(toSession(data, session.email));
+        return true;
+      } catch {
+        clearSession();
+        updateMenu();
+        return false;
+      }
+    }
+
+    // ===== 이메일 로그인 (xyock과 같은 승인 흐름) =====
+    async function loginWithEmail(email, password) {
+      const headers = { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" };
+      const response = await fetch(`${FN_URL}/request-login`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ email, password })
+      });
+      if (response.status === 401) throw new Error("invalid");
+      if (!response.ok) throw new Error(`request-login HTTP ${response.status}`);
+      const { request_id, poll_token } = await response.json();
+      if (!request_id || !poll_token) throw new Error("login request response invalid");
+
+      const deadline = Date.now() + LOGIN_TIMEOUT_MS;
+      while (Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, LOGIN_POLL_MS));
+        const pollResponse = await fetch(`${FN_URL}/check-login`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ request_id, poll_token })
+        });
+        if (!pollResponse.ok) throw new Error(`check-login HTTP ${pollResponse.status}`);
+        const data = await pollResponse.json().catch(() => ({}));
+        if (data.status === "approved") {
+          if (!data.access_token || !data.refresh_token || !data.user?.id) throw new Error("approved response invalid");
+          saveSession(toSession({
+            access_token: data.access_token,
+            refresh_token: data.refresh_token,
+            expires_in: data.expires_in,
+            user: data.user
+          }, email));
+          return;
+        }
+        if (data.status === "rejected") throw new Error("rejected");
+        if (data.status === "expired") throw new Error("expired");
+      }
+      throw new Error("timeout");
+    }
+
+    // ===== GitHub 로그인 (Supabase OAuth) =====
+    // Supabase Dashboard의 Redirect URLs에도 이 주소를 등록해야 합니다.
+    const REDIRECT_URL = "https://xyock.github.io/xyock/";
+    function loginWithGithub() {
+      const url = `${AUTH_URL}/authorize?provider=github&redirect_to=${encodeURIComponent(REDIRECT_URL)}`;
+      location.href = url;
+    }
+
+    async function handleOAuthReturn() {
+      if (!location.hash.includes("access_token=")) return;
+      const params = new URLSearchParams(location.hash.slice(1));
+      const accessToken = params.get("access_token");
+      const refreshToken = params.get("refresh_token");
+      const expiresIn = params.get("expires_in");
+      history.replaceState(null, "", location.pathname + location.search);
+      if (!accessToken || !refreshToken) return;
+
+      try {
+        const response = await fetch(`${AUTH_URL}/user`, {
+          headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${accessToken}` }
+        });
+        if (!response.ok) throw new Error("Could not fetch user");
+        const user = await response.json();
+        if (!user?.id) throw new Error("User ID missing");
+        saveSession(toSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+          expires_in: expiresIn,
+          user
+        }, user.email));
+        updateMenu();
+        showToast(tr("loggedInToast", { who: session.email || "User" }));
+      } catch {
+        showToast(tr("githubError"));
+      }
+    }
+
+    async function logout() {
+      if (session) {
+        try {
+          await fetch(`${AUTH_URL}/logout`, {
+            method: "POST",
+            headers: { apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${session.access_token}` }
+          });
+        } catch { /* 로컬 세션은 아래에서 삭제합니다. */ }
+      }
+      clearSession();
+      updateMenu();
+      showToast(tr("loggedOut"));
+    }
+
+    // ===== 메뉴 =====
+    function updateMenu() {
+      const loginBtn = document.getElementById("menuLogin");
+      const sub = document.getElementById("menuLoginSub");
+      if (isLoggedIn()) {
+        loginBtn.classList.add("logged-in");
+        loginBtn.firstChild.textContent = tr("logout");
+        sub.textContent = session.email || tr("loggedIn");
+      } else {
+        loginBtn.classList.remove("logged-in");
+        loginBtn.firstChild.textContent = tr("login");
+        sub.textContent = tr("loginSub");
+      }
+    }
+    function toggleMenu(force) {
+      const dropdown = document.getElementById("menuDropdown");
+      const willShow = force ?? !dropdown.classList.contains("show");
+      dropdown.classList.toggle("show", willShow);
+      document.getElementById("menuBtn").setAttribute("aria-expanded", String(willShow));
+    }
+    function onMenuLoginClick() {
+      toggleMenu(false);
+      if (isLoggedIn()) {
+        if (confirm(tr("logoutConfirm", { who: session.email || "current" }))) logout();
+        return;
+      }
+      openLoginModal();
+    }
+    function openLoginModal() {
+      document.getElementById("loginEmail").value = "";
+      document.getElementById("loginPassword").value = "";
+      document.getElementById("loginError").textContent = "";
+      document.getElementById("loginModal").classList.add("show");
+      setTimeout(() => document.getElementById("loginEmail").focus(), 100);
+    }
+    function closeLoginModal() {
+      document.getElementById("loginModal").classList.remove("show");
+      document.getElementById("loginPassword").value = "";
+    }
+    async function submitLogin() {
+      if (loginPending) return;
+      const email = document.getElementById("loginEmail").value.trim().slice(0, 200);
+      const password = document.getElementById("loginPassword").value;
+      const errorElement = document.getElementById("loginError");
+      if (!email || !password) {
+        errorElement.textContent = tr("emailRequired");
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorElement.textContent = tr("emailInvalid");
+        return;
+      }
+
+      loginPending = true;
+      document.getElementById("loginSubmit").disabled = true;
+      document.getElementById("githubLogin").disabled = true;
+      errorElement.textContent = tr("waiting");
+      try {
+        await loginWithEmail(email, password);
+      } catch (error) {
+        const messages = {
+          invalid: tr("invalid"),
+          rejected: tr("rejected"),
+          expired: tr("expired"),
+          timeout: tr("expired")
+        };
+        errorElement.textContent = messages[error.message] || tr("loginError");
+        document.getElementById("loginPassword").value = "";
+        loginPending = false;
+        document.getElementById("loginSubmit").disabled = false;
+        document.getElementById("githubLogin").disabled = false;
+        return;
+      }
+      loginPending = false;
+      document.getElementById("loginSubmit").disabled = false;
+      document.getElementById("githubLogin").disabled = false;
+      closeLoginModal();
+      updateMenu();
+      showToast(tr("loggedInToast", { who: session.email || "User" }));
+    }
+
+    // ===== 화면 전환 =====
+    function showView(name) {
+      const showPython = name === "python";
+      document.getElementById("viewHome").classList.toggle("show", !showPython);
+      document.getElementById("viewPython").classList.toggle("show", showPython);
+      toggleMenu(false);
+      if (showPython) {
+        document.getElementById("codeArea").focus();
+        history.replaceState(null, "", `${location.pathname}${location.search}#python`);
+      } else {
+        history.replaceState(null, "", `${location.pathname}${location.search}`);
+      }
+      window.scrollTo(0, 0);
+    }
+
+    // ===== 다중 언어 실행 =====
+    const PISTON_LANGUAGE = {
+      python:"python", javascript:"javascript", typescript:"typescript", c:"c", cpp:"c++",
+      java:"java", csharp:"csharp", go:"go", rust:"rust", php:"php", ruby:"ruby",
+      swift:"swift", kotlin:"kotlin", dart:"dart", r:"rscript", sql:"sqlite3",
+      bash:"bash", powershell:"powershell", lua:"lua", perl:"perl", scala:"scala",
+      haskell:"haskell", assembly:"nasm"
+    };
+    function previewCode(kind, code) {
+      const output = document.getElementById("output");
+      const frame = document.createElement("iframe");
+      frame.setAttribute("sandbox", "allow-scripts");
+      frame.style.cssText = "width:100%;height:320px;border:1px solid #444;border-radius:8px;background:white";
+      const old = output.querySelector("iframe");
+      if (old) old.remove();
+      output.textContent = "";
+      output.appendChild(frame);
+      const src = kind === "css"
+        ? '<!doctype html><html><head><meta charset="utf-8"><style>' + code.split("</style").join("<\/style") + '</style></head><body><h1>xyock preview</h1><p>CSS 미리보기</p><button>Button</button></body></html>'
+        : code;
+      frame.srcdoc = src;
+    }
+    async function runCode() {
+      const code = document.getElementById("codeArea").value;
+      const output = document.getElementById("output");
+      const runButton = document.getElementById("runBtn");
+      output.replaceChildren();
+      output.classList.remove("error");
+      if (!code.trim()) { output.textContent = tr("enterCode"); return; }
+      const id = selectedLanguage;
+      if (id === "html" || id === "css") { previewCode(id, code); return; }
+      if (id === "json") {
+        try { JSON.parse(code); output.textContent = tr("validJson"); }
+        catch (e) { output.classList.add("error"); output.textContent = e.message; }
+        return;
+      }
+      if (id === "xml") {
+        const doc = new DOMParser().parseFromString(code, "application/xml");
+        const err = doc.querySelector("parsererror");
+        if (err) { output.classList.add("error"); output.textContent = err.textContent; }
+        else output.textContent = tr("validXml");
+        return;
+      }
+      if (id === "markdown" || id === "yaml" || id === "plaintext") {
+        output.textContent = id === "markdown"
+          ? tr("markdown")
+          : id === "yaml" ? tr("yaml")
+          : tr("plainText");
+        return;
+      }
+      const language = PISTON_LANGUAGE[id];
+      if (!language) { output.textContent = tr("noExecutor"); return; }
+      runButton.disabled = true;
+      runButton.textContent = tr("running");
+      document.getElementById("pyStatus").textContent = tr("runningEnv");
+      try {
+        const response = await fetch("/api/run", {
+          method:"POST", headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({language, code})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || tr("serverError"));
+        const parts = [];
+        if (result.compile?.output) parts.push(result.compile.output);
+        if (result.run?.output) parts.push(result.run.output);
+        if (!parts.length) parts.push(tr("noOutput"));
+        output.textContent = parts.join("\\n");
+        if (result.run?.code !== 0 || result.run?.signal) output.classList.add("error");
+        document.getElementById("pyStatus").textContent = tr("runDone", { language });
+      } catch (error) {
+        output.classList.add("error");
+        output.textContent = error.message || String(error);
+        document.getElementById("pyStatus").textContent = tr("runFailed");
+      } finally {
+        runButton.disabled = false;
+        runButton.textContent = tr("run");
+      }
+    }
+    function renderLanguageTiles() {
+      const grid = document.getElementById("languageGrid");
+      grid.replaceChildren();
+      LANGUAGES.forEach(([id, mark, name]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "language-tile" + (id === selectedLanguage ? " active" : "");
+        button.dataset.language = id;
+        const icon = document.createElement("span"); icon.className = "language-icon"; icon.textContent = mark;
+        const label = document.createElement("span"); label.className = "language-name"; label.textContent = name;
+        button.append(icon, label); grid.append(button);
+      });
+    }
+    function selectLanguage(id) {
+      const lang = LANGUAGES.find(item => item[0] === id);
+      if (!lang) return;
+      selectedLanguage = id;
+      renderLanguageTiles();
+      const runnable = Boolean(PISTON_LANGUAGE[id]) || ["html","css","json","xml","markdown","yaml","plaintext"].includes(id);
+      document.getElementById("runBtn").disabled = !runnable;
+      refreshEditorLabels();
+      if (!document.getElementById("codeArea").value.trim()) document.getElementById("codeArea").value = STARTERS[id] || "";
+      document.getElementById("output").textContent = "";
+    }
+    function downloadCode() {
+      const lang = LANGUAGES.find(item => item[0] === selectedLanguage);
+      const blob = new Blob([document.getElementById("codeArea").value], {type:"text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = "main." + lang[3]; link.click();
+      URL.revokeObjectURL(url);
+    }
+    function onCodeKeydown(event) {
+      if (event.key !== "Tab") return;
+      event.preventDefault();
+      const textarea = event.target;
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      textarea.value = textarea.value.slice(0, start) + "    " + textarea.value.slice(end);
+      textarea.selectionStart = textarea.selectionEnd = start + 4;
+    }
+
+    // ===== 이벤트 =====
+    function setupEvents() {
+      document.getElementById("siteLanguageSelect").addEventListener("change", event => {
+        applyIndexLanguage(event.target.value);
+      });
+      const menuButton = document.getElementById("menuBtn");
+      const menuWrap = document.querySelector(".menu-wrap");
+      const canHoverMenu = window.matchMedia("(min-width: 769px) and (hover: hover) and (pointer: fine)").matches;
+      if (canHoverMenu) {
+        const menuDropdown = document.getElementById("menuDropdown");
+        menuWrap.addEventListener("pointerenter", () => toggleMenu(true));
+        const header = document.querySelector("header");
+        // Keep the menu open while the pointer moves from the trigger onto the
+        // fixed, full-width dropdown. Only close after it leaves the whole header
+        // and its dropdown descendants.
+        header.addEventListener("pointerleave", (event) => {
+          if (event.relatedTarget instanceof Node && header.contains(event.relatedTarget)) return;
+          toggleMenu(false);
+        });
+        menuWrap.addEventListener("focusin", () => toggleMenu(true));
+        menuWrap.addEventListener("focusout", (event) => {
+          if (!menuWrap.contains(event.relatedTarget) && !menuWrap.matches(":hover")) toggleMenu(false);
+        });
+      }
+      menuButton.addEventListener("click", (event) => {
+        event.stopPropagation();
+        // On desktop the menu is hover-first; clicking the trigger also opens it.
+        if (canHoverMenu) toggleMenu(true);
+        else toggleMenu();
+      });
+      document.addEventListener("click", (event) => {
+        if (!menuWrap.contains(event.target)) toggleMenu(false);
+      });
+      document.getElementById("menuPython").addEventListener("click", () => showView("python"));
+      document.getElementById("menuLogin").addEventListener("click", onMenuLoginClick);
+
+      // 로고를 누르면 홈으로 돌아갑니다.
+      document.querySelectorAll(".home-link").forEach((element) => {
+        element.addEventListener("click", (event) => {
+          event.preventDefault();
+          showView("home");
+        });
+      });
+
+      // Description / Notice 접기·펼치기
+      document.querySelectorAll(".section-toggle").forEach((button) => {
+        button.addEventListener("click", () => {
+          const content = document.getElementById(button.getAttribute("data-target"));
+          const expanded = button.classList.toggle("active");
+          content.classList.toggle("show", expanded);
+          button.setAttribute("aria-expanded", String(expanded));
+        });
+      });
+
+      renderLanguageTiles();
+      selectLanguage("python");
+      document.getElementById("languageGrid").addEventListener("click", event => {
+        const tile = event.target.closest("[data-language]");
+        if (tile) selectLanguage(tile.dataset.language);
+      });
+      document.getElementById("runBtn").addEventListener("click", runCode);
+      document.getElementById("downloadBtn").addEventListener("click", downloadCode);
+      document.getElementById("copyBtn").addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(document.getElementById("codeArea").value);
+          showToast(tr("copyDone"));
+        } catch { showToast(tr("clipboardError")); }
+      });
+      document.getElementById("clearBtn").addEventListener("click", () => {
+        const output = document.getElementById("output");
+        output.textContent = "";
+        output.classList.remove("error");
+      });
+      document.getElementById("codeArea").addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
+          event.preventDefault();
+          runCode();
+          return;
+        }
+        onCodeKeydown(event);
+      });
+      document.getElementById("loginSubmit").addEventListener("click", submitLogin);
+      document.getElementById("loginPassword").addEventListener("keydown", (event) => {
+        if (event.key === "Enter") submitLogin();
+      });
+      document.getElementById("githubLogin").addEventListener("click", loginWithGithub);
+      document.getElementById("loginCancel").addEventListener("click", closeLoginModal);
+      document.getElementById("loginModal").addEventListener("click", (event) => {
+        if (event.target.id === "loginModal") closeLoginModal();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          toggleMenu(false);
+          closeLoginModal();
+        }
+      });
+    }
+
+    async function init() {
+      setupEvents();
+      applyIndexLanguage(indexUiLanguage);
+      updateMenu();
+      await handleOAuthReturn();
+      if (isLoggedIn()) {
+        await ensureSession();
+        updateMenu();
+      }
+      if (location.hash === "#python") showView("python");
+    }
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
