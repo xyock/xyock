@@ -1,6 +1,7 @@
 {
   "name": "xyock",
   "short_name": "xyock",
+  "description": "A focused AI workspace for learning, writing, and building code.",
   "icons": [
     {
       "src": "./web-app-manifest-192x192.png",
@@ -16,6 +17,8 @@
     }
   ],
   "theme_color": "#0a0a0a",
-  "background_color": "#0a0a0a",
-  "display": "standalone"
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "start_url": "../",
+  "scope": "../"
 }
