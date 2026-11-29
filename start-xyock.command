@@ -68,4 +68,4 @@ fi
 
 open "http://127.0.0.1:8000/"
 echo "xyock 편집기가 실행 중입니다. 종료하려면 Ctrl+C를 누르세요."
-wait "$SERVER_PID
+wait "$SERVER_PID"
