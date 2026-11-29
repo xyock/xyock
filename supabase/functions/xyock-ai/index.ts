@@ -2,7 +2,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildPushPayload } from "npm:@block65/webcrypto-web-push@2.0.0";
 
-const ALLOWED_ORIGIN = "https://xyock.github.io";
+const ALLOWED_ORIGINS = new Set(["https://xyock.github.io", "https://xyock.pages.dev"]);
 const PROVIDER_URL = "https://api.kilo.ai/api/gateway/chat/completions";
 const KILO_MODELS_URL = "https://api.kilo.ai/api/gateway/models";
 const DEFAULT_MODEL = "kilo-auto/free";
@@ -103,8 +103,8 @@ function corsHeaders(origin: string | null): Record<string, string> {
     "Vary": "Origin",
     "Cache-Control": "no-store",
   };
-  if (origin === ALLOWED_ORIGIN) {
-    headers["Access-Control-Allow-Origin"] = ALLOWED_ORIGIN;
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
   }
   return headers;
 }
@@ -538,10 +538,10 @@ const XYOCK_WEB_SEARCH_TOOL = {
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
-  const allowedOrigin = origin === ALLOWED_ORIGIN ? origin : null;
+  const allowedOrigin = origin && ALLOWED_ORIGINS.has(origin) ? origin : null;
 
   if (req.method === "OPTIONS") {
-    if (origin && origin !== ALLOWED_ORIGIN) {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
       return jsonResponse({ error: "허용되지 않은 웹사이트입니다." }, 403, null);
     }
     return new Response(null, {
