@@ -554,7 +554,7 @@ Deno.serve(async (req: Request) => {
     return jsonResponse({ error: "POST 요청만 허용됩니다." }, 405, allowedOrigin);
   }
 
-  if (origin && origin !== ALLOWED_ORIGIN) {
+  if (origin && !ALLOWED_ORIGINS.has(origin)) {
     return jsonResponse({ error: "허용되지 않은 웹사이트입니다." }, 403, null);
   }
 
