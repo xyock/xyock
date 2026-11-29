@@ -11,3 +11,10 @@ verify_jwt = false
 
 [functions.decide]
 verify_jwt = false
+
+[functions.request-login]
+verify_jwt = false
+
+[functions.check-login]
+verify_jwt = false
+

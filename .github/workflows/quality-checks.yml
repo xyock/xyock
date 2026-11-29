@@ -1,0 +1,39 @@
+name: Quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: Python, shell, and browser script syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Compile Python files
+        run: python -m py_compile app.py install-runtimes.py workflow.py scripts/check_frontend_scripts.py
+
+      - name: Check shell scripts
+        run: bash -n start-xyock.command start-xyock.command.txt
+
+      - name: Check inline browser JavaScript
+        run: python scripts/check_frontend_scripts.py
