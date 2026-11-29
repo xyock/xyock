@@ -12,7 +12,7 @@ self.addEventListener("push", event => {
   const title = String(payload.title || "xyock");
   const options = {
     body: String(payload.body || "Your response is ready"),
-    icon: new URL("favicon/web-app-manifest-192x192.png", appScope).href,
+    icon: new URL("favicon/app-icon-192.png", appScope).href,
     badge: new URL("favicon/favicon-96x96.png", appScope).href,
     tag: payload.taskId ? "xyock-task-" + String(payload.taskId) : "xyock-response-ready",
     renotify: false,
