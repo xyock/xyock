@@ -1,5 +1,60 @@
 const appScope = new URL(self.registration.scope);
 const defaultChatUrl = new URL("xyock.html", appScope).href;
+const SHELL_CACHE = "xyock-pwa-shell-v1";
+const APP_SHELL = [
+  new URL("./", appScope).href,
+  new URL("index.html", appScope).href,
+  new URL("download.html", appScope).href,
+  new URL("favicon/app-icon-192.png", appScope).href,
+  new URL("favicon/app-icon-512.png", appScope).href,
+  new URL("favicon/app-icon-180.png", appScope).href
+];
+
+self.addEventListener("install", event => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE)
+      .then(cache => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(
+        keys
+          .filter(key => key.startsWith("xyock-pwa-shell-") && key !== SHELL_CACHE)
+          .map(key => caches.delete(key))
+      ))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Navigation requests use network-first so the app stays current.
+// A cached home page is used only when the network is unavailable.
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "GET" || request.mode !== "navigate") return;
+
+  const requestUrl = new URL(request.url);
+  if (requestUrl.origin !== self.location.origin) return;
+
+  event.respondWith((async () => {
+    try {
+      const response = await fetch(request);
+      if (response && response.ok) {
+        const cache = await caches.open(SHELL_CACHE);
+        cache.put(request, response.clone());
+      }
+      return response;
+    } catch {
+      const cache = await caches.open(SHELL_CACHE);
+      return (await cache.match(request))
+        || (await cache.match(new URL("index.html", appScope).href))
+        || Response.error();
+    }
+  })());
+});
 
 self.addEventListener("push", event => {
   let payload = {};

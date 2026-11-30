@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML_FILES = (ROOT / "index.html", ROOT / "xyock.html")
+HTML_FILES = (ROOT / "index.html", ROOT / "xyock.html", ROOT / "download.html")
 SCRIPT_RE = re.compile(r"<script\b(?P<attrs>[^>]*)>(?P<source>[\s\S]*?)</script\s*>", re.IGNORECASE)
 TYPE_RE = re.compile(r"""\btype\s*=\s*["']([^"']+)["']""", re.IGNORECASE)
 SRC_RE = re.compile(r"""\bsrc\s*=""", re.IGNORECASE)

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XYOCK Download</title>
+  <meta name="description" content="Install XYOCK on Windows, macOS, Linux, Android, and iOS.">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="XYOCK">
+  <link rel="icon" href="favicon/favicon.ico">
+  <link rel="apple-touch-icon" href="favicon/app-icon-180.png">
+  <link rel="manifest" href="favicon/site.webmanifest">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0a0a;
+      --panel: #141414;
+      --panel-2: #101010;
+      --line: #2a2a2a;
+      --text: #e8e8e8;
+      --muted: #929292;
+      --accent: #7ae5b3;
+      --accent-dim: rgba(122,229,179,.12);
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+    a { color: inherit; }
+    .topbar {
+      min-height: 76px;
+      padding: 0 clamp(18px, 5vw, 64px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.2rem;
+      font-weight: 500;
+      letter-spacing: .08em;
+    }
+    .brand img { width: 38px; height: 38px; object-fit: contain; }
+    .top-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .9rem;
+    }
+    .top-link:hover { color: var(--accent); }
+    main {
+      width: min(100% - 36px, 1040px);
+      margin: 0 auto;
+      padding: clamp(42px, 8vw, 84px) 0 64px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent);
+      font-size: .76rem;
+      font-weight: 650;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px rgba(122,229,179,.55);
+    }
+    h1 {
+      margin: 18px 0 12px;
+      color: #fff;
+      font-size: clamp(2.4rem, 7vw, 4.6rem);
+      line-height: 1.02;
+      letter-spacing: -.055em;
+      font-weight: 620;
+    }
+    .intro {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: clamp(1rem, 2vw, 1.12rem);
+      line-height: 1.7;
+    }
+    .hero-panel {
+      margin-top: 34px;
+      padding: clamp(20px, 4vw, 30px);
+      display: grid;
+      grid-template-columns: minmax(0,1fr) auto;
+      align-items: center;
+      gap: 22px;
+      background: linear-gradient(135deg, #171d19, #111);
+      border: 1px solid #2d493a;
+      border-radius: 18px;
+    }
+    .hero-label { color: var(--muted); font-size: .82rem; }
+    .hero-platform {
+      margin-top: 8px;
+      color: #fff;
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+    .hero-note { margin-top: 6px; color: #aaa; font-size: .9rem; line-height: 1.5; }
+    .primary, .secondary {
+      min-height: 46px;
+      padding: 0 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font: inherit;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: .18s ease;
+    }
+    .primary { background: var(--accent); color: #07120c; }
+    .primary:hover { background: #a0f0c8; transform: translateY(-1px); }
+    .secondary { background: #171717; color: var(--text); border-color: #393939; }
+    .secondary:hover { border-color: #666; }
+    button:focus-visible, a:focus-visible, .platform-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .install-status {
+      min-height: 22px;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.5;
+    }
+    .section-heading {
+      margin: 56px 0 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .section-heading h2 { margin: 0; color: #fff; font-size: 1.25rem; font-weight: 550; }
+    .section-heading p { margin: 0; color: var(--muted); font-size: .86rem; }
+    .platform-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0,1fr));
+      gap: 12px;
+    }
+    .platform-card {
+      min-height: 156px;
+      padding: 18px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      cursor: pointer;
+      font: inherit;
+      transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    }
+    .platform-card:hover { border-color: #555; transform: translateY(-2px); }
+    .platform-card[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    .platform-icon { font-size: 1.55rem; line-height: 1; }
+    .platform-name { color: #fff; font-weight: 600; }
+    .platform-detail { color: var(--muted); font-size: .76rem; line-height: 1.45; }
+    .guide {
+      margin-top: 18px;
+      padding: clamp(20px, 4vw, 28px);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+    }
+    .guide h3 { margin: 0 0 8px; color: #fff; font-size: 1.08rem; }
+    .guide-intro { margin: 0 0 16px; color: var(--muted); line-height: 1.6; font-size: .92rem; }
+    .steps { margin: 0; padding-left: 22px; color: #d0d0d0; }
+    .steps li { padding: 5px 0 5px 5px; line-height: 1.55; }
+    .guide-tip { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; line-height: 1.6; }
+    .notice {
+      margin-top: 22px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border: 1px solid #343434;
+      border-radius: 12px;
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: .86rem;
+      line-height: 1.65;
+    }
+    .notice strong { color: #ddd; }
+    .notice-icon { flex: 0 0 auto; color: var(--accent); }
+    footer {
+      padding: 26px 0 0;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #686868;
+      font-size: .8rem;
+    }
+    footer a { color: #aaa; text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+    @media (max-width: 900px) {
+      .platform-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    }
+    @media (max-width: 600px) {
+      .topbar { min-height: 66px; }
+      .hero-panel { grid-template-columns: 1fr; }
+      .hero-panel .primary { width: 100%; }
+      .platform-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      footer { flex-direction: column; }
+    }
+    @media (max-width: 360px) {
+      .platform-grid { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="XYOCK home">
+      <img src="logo.png" alt="">
+      <span>XYOCK</span>
+    </a>
+    <a class="top-link" href="./">Back to XYOCK ↗</a>
+  </header>
+
+  <main>
+    <div class="eyebrow">XYOCK · DOWNLOAD CENTER</div>
+    <h1>Get XYOCK<br>on your device.</h1>
+    <p class="intro">
+      Install XYOCK as an app on your computer, tablet, or phone.
+      Choose your operating system to see the right installation steps.
+    </p>
+
+    <section class="hero-panel" aria-labelledby="detectedTitle">
+      <div>
+        <div class="hero-label" id="detectedTitle">Detected device</div>
+        <div class="hero-platform" id="detectedPlatform">Detecting your device…</div>
+        <div class="hero-note" id="detectedNote">Preparing the installation guide.</div>
+      </div>
+      <button class="primary" id="installButton" type="button">Install XYOCK</button>
+    </section>
+    <div class="install-status" id="installStatus" aria-live="polite"></div>
+
+    <div class="section-heading">
+      <h2>Choose your platform</h2>
+      <p>One XYOCK app · five platform guides</p>
+    </div>
+
+    <div class="platform-grid" id="platformGrid" aria-label="Supported platforms">
+      <button class="platform-card" type="button" data-platform="windows" aria-pressed="false">
+        <span class="platform-icon" aria-hidden="true">⊞</span>
+        <span class="platform-name">Windows</span>
+        <span class="platform-detail">Windows 10 / 11 · Browser install</span>
+      </button>
+      <button class="platform-card" type="button" data-platform="macos" aria-pressed="false">
+        <span class="platform-icon" aria-hidden="true">⌘</span>
+        <span class="platform-name">macOS</span>
+        <span class="platform-detail">Mac · Add to Dock or browser install</span>
+      </button>
+      <button class="platform-card" type="button" data-platform="linux" aria-pressed="false">
+        <span class="platform-icon" aria-hidden="true">🐧</span>
+        <span class="platform-name">Linux</span>
+        <span class="platform-detail">Chrome / Chromium / Edge</span>
+      </button>
+      <button class="platform-card" type="button" data-platform="android" aria-pressed="false">
+        <span class="platform-icon" aria-hidden="true">🤖</span>
+        <span class="platform-name">Android</span>
+        <span class="platform-detail">Chrome · Add to Home screen</span>
+      </button>
+      <button class="platform-card" type="button" data-platform="ios" aria-pressed="false">
+        <span class="platform-icon" aria-hidden="true">●</span>
+        <span class="platform-name">iOS / iPadOS</span>
+        <span class="platform-detail">Safari · Add to Home Screen</span>
+      </button>
+    </div>
+
+    <section class="guide" aria-labelledby="guideTitle">
+      <h3 id="guideTitle">Installation guide</h3>
+      <p class="guide-intro" id="guideIntro">Select a platform to view its installation steps.</p>
+      <ol class="steps" id="guideSteps"></ol>
+      <p class="guide-tip" id="guideTip"></p>
+    </section>
+
+    <div class="notice">
+      <span class="notice-icon" aria-hidden="true">ⓘ</span>
+      <div>
+        <strong>About this release:</strong>
+        XYOCK is currently installed as a Progressive Web App (PWA) through a supported browser.
+        Standalone installer files such as EXE, DMG, AppImage, APK, and IPA are not published yet.
+        The AI features require an internet connection.
+      </div>
+    </div>
+
+    <footer>
+      <span>XYOCK Download · Official installation guide</span>
+      <span><a href="https://github.com/xyock/xyock">Source on GitHub</a> · <a href="xyock.html">Open XYOCK</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const PLATFORM_GUIDES = {
+      windows: {
+        name: "Windows",
+        note: "This device can use XYOCK as an installed browser app.",
+        intro: "Use Microsoft Edge or Google Chrome to install XYOCK.",
+        steps: [
+          "Open this page in Microsoft Edge or Google Chrome.",
+          "Choose the Install icon in the address bar, or open the browser menu and select the option to install the page as an app.",
+          "Confirm the installation. XYOCK will appear in your Start menu and app list."
+        ],
+        tip: "If you do not see an install option, update your browser and open this page over HTTPS."
+      },
+      macos: {
+        name: "macOS",
+        note: "This device can add XYOCK to the Dock or install it from a supported browser.",
+        intro: "Use Safari on recent macOS versions, or use Google Chrome / Microsoft Edge.",
+        steps: [
+          "In Safari, open this page and choose File → Add to Dock when that option is available.",
+          "Alternatively, in Chrome or Edge, use the install icon in the address bar or the browser menu.",
+          "Open XYOCK from the Dock, Launchpad, or your browser's installed-app list."
+        ],
+        tip: "Safari's Add to Dock option depends on the macOS version. Chrome and Edge provide an alternative."
+      },
+      linux: {
+        name: "Linux",
+        note: "This device can install XYOCK from a supported Chromium-based browser.",
+        intro: "Use an up-to-date Google Chrome, Chromium, or Microsoft Edge browser.",
+        steps: [
+          "Open this page in your browser.",
+          "Select the install icon in the address bar, or open the browser menu and choose the install-page option.",
+          "Confirm. XYOCK will open in its own app window."
+        ],
+        tip: "The browser controls the desktop launcher and app-menu integration."
+      },
+      android: {
+        name: "Android",
+        note: "This device can add XYOCK to its home screen.",
+        intro: "Open this page in Chrome for Android.",
+        steps: [
+          "Open this page in Chrome.",
+          "Tap the three-dot menu and choose Install app or Add to Home screen.",
+          "Confirm. The XYOCK icon will be added to your home screen or app list."
+        ],
+        tip: "The exact menu label depends on the Android version and browser."
+      },
+      ios: {
+        name: "iOS / iPadOS",
+        note: "This device can add XYOCK to the Home Screen from Safari.",
+        intro: "Use Safari on your iPhone or iPad.",
+        steps: [
+          "Open this page in Safari.",
+          "Tap the Share button.",
+          "Choose Add to Home Screen, review the name, and tap Add."
+        ],
+        tip: "This installs the web app shortcut on your Home Screen. It is not an App Store download."
+      }
+    };
+
+    let selectedPlatform = "windows";
+    let deferredInstallPrompt = null;
+
+    function detectPlatform() {
+      const ua = navigator.userAgent || "";
+      const platform = navigator.platform || "";
+      const touchMac = platform === "MacIntel" && navigator.maxTouchPoints > 1;
+      if (/iPhone|iPad|iPod/i.test(ua) || touchMac) return "ios";
+      if (/Android/i.test(ua)) return "android";
+      if (/Windows/i.test(ua) || /Win/i.test(platform)) return "windows";
+      if (/Mac OS X|Macintosh/i.test(ua) || /Mac/i.test(platform)) return "macos";
+      if (/Linux/i.test(ua) || /Linux/i.test(platform)) return "linux";
+      return "windows";
+    }
+
+    function renderGuide(platform) {
+      const guide = PLATFORM_GUIDES[platform] || PLATFORM_GUIDES.windows;
+      selectedPlatform = platform;
+      document.getElementById("guideTitle").textContent = guide.name + " installation";
+      document.getElementById("guideIntro").textContent = guide.intro;
+      document.getElementById("guideTip").textContent = guide.tip;
+      const list = document.getElementById("guideSteps");
+      list.replaceChildren();
+      guide.steps.forEach(step => {
+        const item = document.createElement("li");
+        item.textContent = step;
+        list.appendChild(item);
+      });
+      document.querySelectorAll(".platform-card").forEach(card => {
+        card.setAttribute("aria-pressed", String(card.dataset.platform === platform));
+      });
+      document.getElementById("detectedPlatform").textContent = guide.name;
+      document.getElementById("detectedNote").textContent = guide.note;
+    }
+
+    async function installXYOCK() {
+      if (deferredInstallPrompt) {
+        const promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        document.getElementById("installStatus").textContent =
+          choice && choice.outcome === "accepted"
+            ? "Installation accepted. Follow your browser's prompts to finish."
+            : "Installation was cancelled. You can still follow the steps below.";
+        return;
+      }
+      document.getElementById("installStatus").textContent =
+        "Use the installation steps below for " + PLATFORM_GUIDES[selectedPlatform].name + ".";
+      document.getElementById("guideTitle").scrollIntoView({behavior:"smooth",block:"center"});
+    }
+
+    document.querySelectorAll(".platform-card").forEach(card => {
+      card.addEventListener("click", () => renderGuide(card.dataset.platform));
+    });
+    document.getElementById("installButton").addEventListener("click", installXYOCK);
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      document.getElementById("installButton").textContent = "Install XYOCK";
+      document.getElementById("installStatus").textContent = "Your browser can install XYOCK directly.";
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      document.getElementById("installStatus").textContent = "XYOCK has been installed on this device.";
+      document.getElementById("installButton").textContent = "Installed";
+      document.getElementById("installButton").disabled = true;
+    });
+
+    function isRunningStandalone() {
+      return window.matchMedia("(display-mode: standalone)").matches
+        || window.navigator.standalone === true;
+    }
+
+    if (isRunningStandalone()) {
+      document.getElementById("installStatus").textContent = "XYOCK is already running as an installed app.";
+      document.getElementById("installButton").textContent = "Already installed";
+      document.getElementById("installButton").disabled = true;
+    }
+
+    renderGuide(detectPlatform());
+
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      navigator.serviceWorker.register("./sw.js", {scope:"./"})
+        .catch(error => console.warn("XYOCK service worker registration failed:", error));
+    }
+  </script>
+</body>
+</html>
