@@ -5,14 +5,11 @@
   "description": "XYOCK desktop application",
   "main": "main.cjs",
   "scripts": {
-    "make-icons": "node scripts/make-icons.mjs",
     "build": "electron-builder"
   },
   "devDependencies": {
     "electron": "^39.0.0",
-    "electron-builder": "^26.0.12",
-    "sharp": "^0.34.5",
-    "png-to-ico": "^2.1.0"
+    "electron-builder": "^26.0.12"
   },
   "build": {
     "appId": "io.xyock.desktop",
@@ -34,7 +31,6 @@
           ]
         }
       ],
-      "icon": "build/icon.icns",
       "category": "public.app-category.productivity",
       "identity": null,
       "hardenedRuntime": false,
@@ -50,7 +46,7 @@
           ]
         }
       ],
-      "icon": "build/icon.ico",
+      "icon": "../favicon/favicon.ico",
       "artifactName": "XYOCK-Windows-${arch}.${ext}"
     },
     "nsis": {
@@ -70,7 +66,6 @@
           ]
         }
       ],
-      "icon": "build/icon.png",
       "category": "Utility",
       "artifactName": "XYOCK-Linux-${arch}.${ext}"
     }

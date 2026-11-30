@@ -23,15 +23,15 @@ jobs:
         include:
           - platform: Windows
             os: windows-latest
-            command: npm run make-icons && npx electron-builder --win nsis --x64 --publish never
+            command: npx electron-builder --win nsis --x64 --publish never
             artifact: windows-installer
           - platform: macOS
             os: macos-latest
-            command: npm run make-icons && npx electron-builder --mac dmg --x64 --arm64 --publish never
+            command: npx electron-builder --mac dmg --x64 --arm64 --publish never
             artifact: macos-installer
           - platform: Linux
             os: ubuntu-latest
-            command: npm run make-icons && npx electron-builder --linux AppImage --x64 --publish never
+            command: npx electron-builder --linux AppImage --x64 --publish never
             artifact: linux-installer
     runs-on: ${{ matrix.os }}
     steps:
@@ -73,6 +73,8 @@ jobs:
           java-version: 21
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools,platforms;android-35,build-tools;35.0.0"
       - name: Generate and build Android project
         working-directory: mobile
         shell: bash
