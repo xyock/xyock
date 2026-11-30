@@ -4,7 +4,15 @@ on:
   push:
     branches: [main]
     paths:
+      - "index.html"
+      - "xyock.html"
+      - "help.html"
+      - "logo.png"
+      - "intro.mp4"
+      - "sw.js"
+      - "favicon/**"
       - "download-package/**"
+      - "download.html"
       - ".github/workflows/xyock-download.yml"
   workflow_dispatch:
 
@@ -13,21 +21,37 @@ permissions:
 
 jobs:
   build-and-publish:
-    name: Package desktop launchers
+    name: Build full XYOCK ZIP
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      - name: Build ZIP archive
+      - name: Build full app package
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/XYOCK
+          mkdir -p dist/XYOCK/favicon
+          cp index.html xyock.html help.html logo.png intro.mp4 sw.js dist/XYOCK/
+          cp -R favicon/. dist/XYOCK/favicon/
           cp -R download-package/. dist/XYOCK/
           chmod +x "dist/XYOCK/XYOCK.desktop" "dist/XYOCK/Start XYOCK.command" "dist/XYOCK/Start XYOCK.sh"
+
+          # The package must contain the actual XYOCK frontend, not only tiny shortcuts.
+          test -s dist/XYOCK/index.html
+          test -s dist/XYOCK/xyock.html
+          test -s dist/XYOCK/intro.mp4
+          test -s dist/XYOCK/favicon/app-icon-512.png
+
           (cd dist && zip -qr XYOCK.zip XYOCK)
+          unzip -tq dist/XYOCK.zip
           unzip -l dist/XYOCK.zip
+          size="$(stat -c%s dist/XYOCK.zip)"
+          echo "ZIP size: $size bytes"
+          if [ "$size" -lt 1000000 ]; then
+            echo "The full app ZIP unexpectedly looks too small." >&2
+            exit 1
+          fi
 
       - name: Publish or update the stable download
         uses: softprops/action-gh-release@v3
@@ -36,11 +60,11 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: XYOCK Download
           body: |
-            Latest XYOCK desktop launcher package.
+            Full XYOCK frontend bundle with the actual HTML pages, image/video assets, icons, and desktop launch shortcuts.
 
-            Extract the ZIP and double-click XYOCK.url (Windows), XYOCK.webloc (macOS), or XYOCK.desktop (Linux).
+            Extract the ZIP, then double-click XYOCK.url (Windows), XYOCK.webloc (macOS), or XYOCK.desktop (Linux) to open the XYOCK web app.
 
-            This package opens the online XYOCK web app in your browser. It is not an offline native application.
+            This bundle includes the frontend files. AI, sign-in, and cloud data still use the online XYOCK services.
           files: dist/XYOCK.zip
           overwrite_files: true
           fail_on_unmatched_files: true

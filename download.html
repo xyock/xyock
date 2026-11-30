@@ -282,7 +282,7 @@
         <div class="hero-note" id="detectedNote">Preparing the download.</div>
       </div>
       <div class="hero-actions">
-        <a class="primary" id="downloadZipButton" href="https://github.com/xyock/xyock/releases/download/download-latest/XYOCK.zip">Download XYOCK.zip</a>
+        <a class="primary" id="downloadZipButton" href="https://github.com/xyock/xyock/releases/download/download-latest/XYOCK.zip?download=1">Download XYOCK.zip</a>
         <button class="secondary" id="installButton" type="button">Install as web app</button>
       </div>
     </section>
@@ -338,8 +338,8 @@
       <span class="notice-icon" aria-hidden="true">ⓘ</span>
       <div>
         <strong>About this download:</strong>
-        The desktop ZIP includes double-click launchers for Windows, macOS, and Linux. They open the official XYOCK web app in your default browser; they are shortcuts, not offline native installers.
-        On Android and iPhone/iPad, open XYOCK in your browser and use Add to Home Screen. AI features require an internet connection.
+        This ZIP contains the actual XYOCK frontend pages, icons, video, and desktop launch shortcuts. Extract it, then double-click the XYOCK launcher for your device. Extraction itself will not auto-run an app.
+        AI, sign-in, and cloud data still require an internet connection. Android and iPhone/iPad use Add to Home Screen in the browser.
       </div>
     </div>
 
@@ -354,7 +354,7 @@
       windows: {
         name: "Windows",
         note: "Download the ZIP, extract it, then double-click the XYOCK shortcut.",
-        intro: "The desktop ZIP includes a Windows Internet Shortcut and a Start XYOCK batch file.",
+        intro: "The ZIP contains the full XYOCK frontend bundle and a Windows Internet Shortcut.",
         steps: [
           "Click Download XYOCK.zip above and save the file.",
           "Right-click the ZIP and choose Extract All. Open the extracted XYOCK folder.",
@@ -365,7 +365,7 @@
       macos: {
         name: "macOS",
         note: "Download the ZIP, extract it, then double-click XYOCK.webloc.",
-        intro: "The desktop ZIP includes a macOS web shortcut and a Start XYOCK command file.",
+        intro: "The ZIP contains the full XYOCK frontend bundle and a macOS web shortcut.",
         steps: [
           "Click Download XYOCK.zip above and save the file.",
           "Double-click the ZIP to extract the XYOCK folder.",
@@ -376,7 +376,7 @@
       linux: {
         name: "Linux",
         note: "Download the ZIP, extract it, then launch XYOCK.desktop.",
-        intro: "The desktop ZIP includes a Linux desktop shortcut and a shell launcher.",
+        intro: "The ZIP contains the full XYOCK frontend bundle and a Linux desktop shortcut.",
         steps: [
           "Click Download XYOCK.zip above and extract the XYOCK folder.",
           "Double-click XYOCK.desktop. If your file manager asks, choose Allow Launching or Trust and Launch.",
