@@ -2,7 +2,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildPushPayload } from "npm:@block65/webcrypto-web-push@2.0.0";
 
-const ALLOWED_ORIGINS = new Set(["https://xyock.pages.dev"]);
+const ALLOWED_ORIGINS = new Set(["https://xyock.github.io"]);
 const PROVIDER_URL = "https://api.kilo.ai/api/gateway/chat/completions";
 const KILO_MODELS_URL = "https://api.kilo.ai/api/gateway/models";
 const DEFAULT_MODEL = "kilo-auto/free";
@@ -232,7 +232,7 @@ async function sendReadyPush(userId: string, taskId: string, adminKey: string): 
   if (!Array.isArray(subscriptions) || !subscriptions.length) return;
 
   const vapid = {
-    subject: "https://xyock.pages.dev/",
+    subject: "https://xyock.github.io/xyock/",
     publicKey: config.public_key,
     privateKey: config.private_key,
   };
@@ -255,7 +255,7 @@ async function sendReadyPush(userId: string, taskId: string, adminKey: string): 
           data: JSON.stringify({
             title: "xyock",
             body: "Your response is ready",
-            url: "https://xyock.pages.dev/xyock.html",
+            url: "https://xyock.github.io/xyock/xyock.html",
             taskId,
           }),
           options: { ttl: 3600 },
@@ -483,7 +483,7 @@ async function searchPublicWeb(query: string, maxResults = 5): Promise<XyockWebS
   const response = await fetch(searchUrl, {
     headers: {
       Accept: "application/rss+xml, application/xml, text/xml;q=0.9",
-      "User-Agent": "Mozilla/5.0 (compatible; xyock/1.0; +https://xyock.pages.dev/)",
+      "User-Agent": "Mozilla/5.0 (compatible; xyock/1.0; +https://xyock.github.io/xyock/)",
     },
     signal: AbortSignal.timeout(10_000),
   });
