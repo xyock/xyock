@@ -81,11 +81,12 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
-          mkdir -p ../../dist
-          cp app/build/outputs/apk/debug/app-debug.apk ../../dist/XYOCK-Android.apk
+          mkdir -p ../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/XYOCK-Android.apk
       - name: Upload Android installer artifact
         uses: actions/upload-artifact@v4
         with:
