@@ -1,0 +1,12 @@
+{
+  "appId": "io.xyock.mobile",
+  "appName": "XYOCK",
+  "webDir": "www",
+  "server": {
+    "url": "https://xyock.github.io/xyock/xyock.html",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

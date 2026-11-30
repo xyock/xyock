@@ -1,0 +1,139 @@
+name: Build XYOCK Native Installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "desktop/**"
+      - "mobile/**"
+      - "download.html"
+      - "favicon/**"
+      - ".github/workflows/xyock-native-downloads.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    name: Build desktop installer (${{ matrix.platform }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            os: windows-latest
+            command: npm run make-icons && npx electron-builder --win nsis --x64 --publish never
+            artifact: windows-installer
+          - platform: macOS
+            os: macos-latest
+            command: npm run make-icons && npx electron-builder --mac dmg --x64 --arm64 --publish never
+            artifact: macos-installer
+          - platform: Linux
+            os: ubuntu-latest
+            command: npm run make-icons && npx electron-builder --linux AppImage --x64 --publish never
+            artifact: linux-installer
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Build XYOCK installer
+        working-directory: desktop
+        shell: bash
+        run: ${{ matrix.command }}
+      - name: Upload installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: desktop/dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  android:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Generate and build Android project
+        working-directory: mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install
+          npx cap add android
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          mkdir -p ../../dist
+          cp app/build/outputs/apk/debug/app-debug.apk ../../dist/XYOCK-Android.apk
+      - name: Upload Android installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-installer
+          path: mobile/dist/XYOCK-Android.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish all installers
+    needs: [desktop, android]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all installer artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Verify installer files
+        shell: bash
+        run: |
+          set -euo pipefail
+          find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+          test -n "$(find dist -maxdepth 1 -name '*.exe' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.dmg' -print -quit)"
+          test -n "$(find dist -maxdepth 1 -name '*.AppImage' -print -quit)"
+          test -s dist/XYOCK-Android.apk
+      - name: Publish stable installer downloads
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: app-downloads
+          name: XYOCK Installers
+          body: |
+            Native desktop installers and Android APK for XYOCK.
+
+            - Windows: NSIS installer (.exe)
+            - macOS: disk images (.dmg), Intel and Apple Silicon
+            - Linux: AppImage (x64)
+            - Android: APK (debug-signed for direct installation)
+
+            macOS and Windows packages are currently unsigned. macOS may require Control-click → Open on first launch, and Windows SmartScreen may display a warning.
+
+            iPhone and iPad use Safari Add to Home Screen; direct iOS app distribution requires Apple signing and provisioning.
+          files: |
+            dist/*.exe
+            dist/*.dmg
+            dist/*.AppImage
+            dist/*.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: false
