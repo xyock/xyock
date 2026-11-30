@@ -1,9 +1,11 @@
 const appScope = new URL(self.registration.scope);
 const defaultChatUrl = new URL("xyock.html", appScope).href;
-const SHELL_CACHE = "xyock-pwa-shell-v1";
+const SHELL_CACHE = "xyock-pwa-shell-v2";
 const APP_SHELL = [
   new URL("./", appScope).href,
   new URL("index.html", appScope).href,
+  new URL("xyock.html", appScope).href,
+  new URL("help.html", appScope).href,
   new URL("download.html", appScope).href,
   new URL("favicon/app-icon-192.png", appScope).href,
   new URL("favicon/app-icon-512.png", appScope).href,

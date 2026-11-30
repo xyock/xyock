@@ -29,6 +29,6 @@
     "standalone",
     "minimal-ui"
   ],
-  "start_url": "../",
+  "start_url": "../xyock.html",
   "scope": "../"
 }

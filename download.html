@@ -271,8 +271,8 @@
     <div class="eyebrow">XYOCK · DOWNLOAD CENTER</div>
     <h1>Get XYOCK<br>on your device.</h1>
     <p class="intro">
-      Install XYOCK as an app on your computer, tablet, or phone.
-      Choose your operating system to see the right installation steps.
+      Install XYOCK as a standalone app on your computer, tablet, or phone.
+      It opens directly to chat without a browser address bar.
     </p>
 
     <section class="hero-panel" aria-labelledby="detectedTitle">
@@ -282,7 +282,7 @@
         <div class="hero-note" id="detectedNote">Preparing the download.</div>
       </div>
       <div class="hero-actions">
-        <a class="primary" id="downloadZipButton" href="https://github.com/xyock/xyock/releases/download/download-latest/XYOCK.zip?download=1">Download XYOCK.zip</a>
+        <a class="primary" id="openXYOCKButton" href="xyock.html">Open XYOCK</a>
         <button class="secondary" id="installButton" type="button">Install as web app</button>
       </div>
     </section>
@@ -296,34 +296,34 @@
 
     <div class="section-heading">
       <h2>Choose your platform</h2>
-      <p>One XYOCK app · five platform guides</p>
+      <p>One XYOCK app · five operating systems</p>
     </div>
 
     <div class="platform-grid" id="platformGrid" aria-label="Supported platforms">
       <button class="platform-card" type="button" data-platform="windows" aria-pressed="false">
         <span class="platform-icon" aria-hidden="true">⊞</span>
         <span class="platform-name">Windows</span>
-        <span class="platform-detail">Windows 10 / 11 · Extract ZIP, double-click</span>
+        <span class="platform-detail">Windows 10 / 11 · Install app window</span>
       </button>
       <button class="platform-card" type="button" data-platform="macos" aria-pressed="false">
         <span class="platform-icon" aria-hidden="true">⌘</span>
         <span class="platform-name">macOS</span>
-        <span class="platform-detail">Mac · Extract ZIP, double-click</span>
+        <span class="platform-detail">Mac · Add to Dock or install</span>
       </button>
       <button class="platform-card" type="button" data-platform="linux" aria-pressed="false">
         <span class="platform-icon" aria-hidden="true">🐧</span>
         <span class="platform-name">Linux</span>
-        <span class="platform-detail">Linux · Extract ZIP, launch shortcut</span>
+        <span class="platform-detail">Linux · Install app window</span>
       </button>
       <button class="platform-card" type="button" data-platform="android" aria-pressed="false">
         <span class="platform-icon" aria-hidden="true">🤖</span>
         <span class="platform-name">Android</span>
-        <span class="platform-detail">Chrome · Add to Home screen</span>
+        <span class="platform-detail">Android · Install app</span>
       </button>
       <button class="platform-card" type="button" data-platform="ios" aria-pressed="false">
         <span class="platform-icon" aria-hidden="true">●</span>
         <span class="platform-name">iOS / iPadOS</span>
-        <span class="platform-detail">Safari · Add to Home Screen</span>
+        <span class="platform-detail">iPhone / iPad · Add to Home Screen</span>
       </button>
     </div>
 
@@ -337,9 +337,9 @@
     <div class="notice">
       <span class="notice-icon" aria-hidden="true">ⓘ</span>
       <div>
-        <strong>About this download:</strong>
-        This ZIP contains the actual XYOCK frontend pages, icons, video, and desktop launch shortcuts. Extract it, then double-click the XYOCK launcher for your device. Extraction itself will not auto-run an app.
-        AI, sign-in, and cloud data still require an internet connection. Android and iPhone/iPad use Add to Home Screen in the browser.
+        <strong>About XYOCK installation:</strong>
+        XYOCK uses one installable web-app build across Windows, macOS, Linux, Android, iPhone, and iPad. After installation, its icon opens the chat in a standalone app window or Home Screen app, without browser tabs or an address bar.
+        Each operating system uses its browser's install feature; there is no single installer file that works on every OS. AI, sign-in, and cloud data require an internet connection.
       </div>
     </div>
 
@@ -353,58 +353,58 @@
     const PLATFORM_GUIDES = {
       windows: {
         name: "Windows",
-        note: "Download the ZIP, extract it, then double-click the XYOCK shortcut.",
-        intro: "The ZIP contains the full XYOCK frontend bundle and a Windows Internet Shortcut.",
+        note: "Install XYOCK as a standalone app. It opens directly to chat.",
+        intro: "Use the installable web app in Microsoft Edge or Google Chrome.",
         steps: [
-          "Click Download XYOCK.zip above and save the file.",
-          "Right-click the ZIP and choose Extract All. Open the extracted XYOCK folder.",
-          "Double-click XYOCK.url. Your default browser opens the official XYOCK chat page. You can also double-click Start XYOCK.bat."
+          "Open XYOCK chat in Microsoft Edge or Google Chrome.",
+          "Click Install XYOCK on this page, or choose Install XYOCK from the browser's install icon or menu.",
+          "Confirm installation. Open XYOCK from the Start menu or its desktop icon."
         ],
-        tip: "The launcher opens the online XYOCK service. Keep an internet connection available; no administrator permission or Python installation is needed."
+        tip: "The installed app opens in its own window without browser tabs or an address bar. AI, sign-in, and cloud data need an internet connection."
       },
       macos: {
         name: "macOS",
-        note: "Download the ZIP, extract it, then double-click XYOCK.webloc.",
-        intro: "The ZIP contains the full XYOCK frontend bundle and a macOS web shortcut.",
+        note: "Add XYOCK to the Dock or install it from a supported browser.",
+        intro: "Safari can add XYOCK to the Dock. Chrome and Edge also support installing it as an app.",
         steps: [
-          "Click Download XYOCK.zip above and save the file.",
-          "Double-click the ZIP to extract the XYOCK folder.",
-          "Open the folder and double-click XYOCK.webloc. Your default browser opens XYOCK. You can also use Start XYOCK.command."
+          "Open XYOCK chat in Safari, Google Chrome, or Microsoft Edge.",
+          "In Safari on macOS Sonoma 14 or later, choose File → Add to Dock. In Chrome or Edge, choose Install XYOCK from the browser menu.",
+          "Launch XYOCK from the Dock, Launchpad, or Applications."
         ],
-        tip: "The shortcut launches the online service; it is not an offline Mac application. To add it to the Dock, use Safari's File → Add to Dock menu on macOS Sonoma 14 or later."
+        tip: "The installed app opens directly to chat in a standalone window. Safari's Add to Dock option requires macOS Sonoma 14 or later."
       },
       linux: {
         name: "Linux",
-        note: "Download the ZIP, extract it, then launch XYOCK.desktop.",
-        intro: "The ZIP contains the full XYOCK frontend bundle and a Linux desktop shortcut.",
+        note: "Install XYOCK from Chrome or another supported Chromium browser.",
+        intro: "XYOCK runs as a standalone web app on supported Linux desktop browsers.",
         steps: [
-          "Click Download XYOCK.zip above and extract the XYOCK folder.",
-          "Double-click XYOCK.desktop. If your file manager asks, choose Allow Launching or Trust and Launch.",
-          "If your desktop does not launch .desktop files, open Start XYOCK.sh with your file manager's Run option."
+          "Open XYOCK chat in Google Chrome or another Chromium-based browser that supports web-app installation.",
+          "Choose Install XYOCK from the browser's install icon or menu.",
+          "Confirm installation, then launch XYOCK from your applications menu."
         ],
-        tip: "The shortcut opens the official XYOCK website in your browser. The AI service needs an internet connection."
+        tip: "The installed app opens without the browser address bar. Availability of the install command depends on your Linux browser and desktop environment."
       },
       android: {
         name: "Android",
-        note: "Use the browser to add XYOCK to your home screen.",
-        intro: "A desktop ZIP launcher cannot run directly on Android. Use the browser shortcut instead.",
+        note: "Install XYOCK to your phone or tablet Home Screen.",
+        intro: "Android browsers that support web-app installation can add XYOCK as an app.",
         steps: [
-          "Tap Open XYOCK above to open the official chat page.",
-          "In Chrome, tap the three-dot menu.",
-          "Choose Install app or Add to Home screen and confirm."
+          "Open XYOCK chat in Chrome on your Android phone or tablet.",
+          "Tap the three-dot menu and choose Install app. If that option is not shown, choose Add to Home screen.",
+          "Confirm, then tap the XYOCK icon on your Home Screen to open chat."
         ],
-        tip: "Android receives a home-screen web app shortcut. This is not an APK installation."
+        tip: "The installed web app opens without the normal browser address bar. AI, sign-in, and cloud data require an internet connection."
       },
       ios: {
         name: "iOS / iPadOS",
-        note: "Use Safari to add XYOCK to your Home Screen.",
-        intro: "A desktop ZIP launcher cannot run directly on iPhone or iPad. Use the Safari web app option.",
+        note: "Add XYOCK to your iPhone or iPad Home Screen.",
+        intro: "Use Safari's Add to Home Screen feature to install XYOCK as a web app.",
         steps: [
-          "Tap Open XYOCK above to open the official chat page in Safari.",
-          "Tap the Share button.",
-          "Choose Add to Home Screen. If shown, enable Open as Web App, then tap Add."
+          "Open XYOCK chat in Safari on your iPhone or iPad.",
+          "Tap the Share button, then choose Add to Home Screen.",
+          "Enable Open as Web App when the option appears, then tap Add. Open XYOCK from the new Home Screen icon."
         ],
-        tip: "This creates a Home Screen web app shortcut. It is not an App Store IPA installation."
+        tip: "XYOCK opens as a Home Screen web app rather than a Safari tab. iOS web-app installation is not an App Store IPA installation."
       }
     };
 
@@ -443,16 +443,10 @@
       });
       document.getElementById("detectedPlatform").textContent = guide.name;
       document.getElementById("detectedNote").textContent = guide.note;
-      const downloadLink = document.getElementById("downloadZipButton");
-      if (platform === "android" || platform === "ios") {
-        downloadLink.href = "xyock.html";
-        downloadLink.removeAttribute("download");
-        downloadLink.textContent = "Open XYOCK";
-      } else {
-        downloadLink.href = "https://github.com/xyock/xyock/releases/download/download-latest/XYOCK.zip";
-        downloadLink.setAttribute("download", "XYOCK.zip");
-        downloadLink.textContent = "Download XYOCK.zip";
-      }
+      const openLink = document.getElementById("openXYOCKButton");
+      openLink.href = "xyock.html";
+      openLink.removeAttribute("download");
+      openLink.textContent = "Open XYOCK";
       document.getElementById("installHelp").hidden = true;
       const installButton = document.getElementById("installButton");
       if (!deferredInstallPrompt && safariBrowser) {
