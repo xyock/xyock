@@ -5,7 +5,8 @@
   "description": "XYOCK desktop application",
   "main": "main.cjs",
   "scripts": {
-    "build": "electron-builder"
+    "build": "electron-builder",
+    "make-icons": "node scripts/make-icons.mjs"
   },
   "devDependencies": {
     "electron": "^39.0.0",
