@@ -12,7 +12,7 @@ await fs.mkdir(out, { recursive: true });
 const sizes = [16, 24, 32, 48, 64, 128, 256, 512, 1024];
 const buffers = [];
 for (const size of sizes) {
-  buffers.push(await sharp(source, { density: 384 }).resize(size, size).png().toBuffer());
+  buffers.push(await sharp(source).resize(size, size).png().toBuffer());
 }
 await fs.writeFile(path.join(out, "icon.png"), buffers[sizes.indexOf(512)]);
 await fs.writeFile(path.join(out, "icon.ico"), await pngToIco(buffers.slice(0, 7)));
@@ -28,7 +28,7 @@ if (process.platform === "darwin") {
     ["icon_512x512.png",512],["icon_512x512@2x.png",1024]
   ];
   for (const [name,size] of variants) {
-    const image = await sharp(source, { density: 384 }).resize(size,size).png().toBuffer();
+    const image = await sharp(source).resize(size,size).png().toBuffer();
     await fs.writeFile(path.join(iconset,name),image);
   }
   execFileSync("iconutil",["-c","icns",iconset,"-o",path.join(out,"icon.icns")]);
