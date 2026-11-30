@@ -145,6 +145,21 @@
       font-size: .86rem;
       line-height: 1.5;
     }
+    .install-help {
+      margin-top: 12px;
+      padding: 18px 20px;
+      background: #141a16;
+      border: 1px solid #355541;
+      border-radius: 12px;
+      color: #dce9e0;
+      line-height: 1.65;
+    }
+    .install-help[hidden] { display: none; }
+    .install-help h3 { margin: 0 0 8px; color: #fff; font-size: 1rem; }
+    .install-help p { margin: 0 0 10px; color: #c0cfc5; font-size: .9rem; }
+    .install-help ol { margin: 0; padding-left: 22px; font-size: .9rem; }
+    .install-help li { padding: 3px 0; }
+    .install-help .help-note { margin-top: 12px; color: #a7b9ad; font-size: .82rem; }
     .section-heading {
       margin: 56px 0 18px;
       display: flex;
@@ -266,6 +281,12 @@
       <button class="primary" id="installButton" type="button">Install XYOCK</button>
     </section>
     <div class="install-status" id="installStatus" aria-live="polite"></div>
+    <section class="install-help" id="installHelp" hidden aria-live="polite" aria-labelledby="installHelpTitle">
+      <h3 id="installHelpTitle">Safari installation</h3>
+      <p id="installHelpIntro"></p>
+      <ol id="installHelpSteps"></ol>
+      <p class="help-note" id="installHelpNote"></p>
+    </section>
 
     <div class="section-heading">
       <h2>Choose your platform</h2>
@@ -338,14 +359,14 @@
       },
       macos: {
         name: "macOS",
-        note: "This device can add XYOCK to the Dock or install it from a supported browser.",
-        intro: "Use Safari on recent macOS versions, or use Google Chrome / Microsoft Edge.",
+        note: "This device can add XYOCK to the Dock as a web app.",
+        intro: "Safari on macOS Sonoma 14 or later can save this website as a web app.",
         steps: [
-          "In Safari, open this page and choose File → Add to Dock when that option is available.",
-          "Alternatively, in Chrome or Edge, use the install icon in the address bar or the browser menu.",
-          "Open XYOCK from the Dock, Launchpad, or your browser's installed-app list."
+          "In Safari, open the Share menu in the toolbar and choose Add to Dock. You can also choose File → Add to Dock from the macOS menu bar.",
+          "Enter XYOCK as the app name, then choose Add.",
+          "Open XYOCK from the Dock, Launchpad, or the Applications folder."
         ],
-        tip: "Safari's Add to Dock option depends on the macOS version. Chrome and Edge provide an alternative."
+        tip: "Safari does not open the Add to Dock dialog from a webpage button. Use Safari's own Share or File menu. On older macOS versions, use Chrome or Edge's install option if available."
       },
       linux: {
         name: "Linux",
@@ -374,16 +395,18 @@
         note: "This device can add XYOCK to the Home Screen from Safari.",
         intro: "Use Safari on your iPhone or iPad.",
         steps: [
-          "Open this page in Safari.",
-          "Tap the Share button.",
-          "Choose Add to Home Screen, review the name, and tap Add."
+          "Open this page in Safari and tap the Share button.",
+          "Choose Add to Home Screen. If shown, turn on Open as Web App.",
+          "Review the app name and tap Add. Find the XYOCK icon on your Home Screen."
         ],
-        tip: "This installs the web app shortcut on your Home Screen. It is not an App Store download."
+        tip: "This creates a Home Screen web app. It is not an App Store download."
       }
     };
 
     let selectedPlatform = "windows";
     let deferredInstallPrompt = null;
+    const safariBrowser = /Safari/i.test(navigator.userAgent || "")
+      && !/(Chrome|Chromium|CriOS|Edg|EdgiOS|OPR|Opera|FxiOS|Firefox|DuckDuckGo)/i.test(navigator.userAgent || "");
 
     function detectPlatform() {
       const ua = navigator.userAgent || "";
@@ -415,9 +438,64 @@
       });
       document.getElementById("detectedPlatform").textContent = guide.name;
       document.getElementById("detectedNote").textContent = guide.note;
+      document.getElementById("installHelp").hidden = true;
+      const installButton = document.getElementById("installButton");
+      if (!deferredInstallPrompt && safariBrowser) {
+        installButton.textContent = platform === "ios"
+          ? "Show Home Screen steps"
+          : "Show Safari install steps";
+      } else if (!deferredInstallPrompt && isRunningStandalone()) {
+        installButton.textContent = "Already installed";
+      } else {
+        installButton.textContent = "Install XYOCK";
+      }
+    }
+
+    function showSafariInstallHelp() {
+      const help = document.getElementById("installHelp");
+      const intro = document.getElementById("installHelpIntro");
+      const steps = document.getElementById("installHelpSteps");
+      const note = document.getElementById("installHelpNote");
+      steps.replaceChildren();
+
+      if (selectedPlatform === "ios") {
+        document.getElementById("installHelpTitle").textContent = "Install XYOCK from Safari on iPhone or iPad";
+        intro.textContent = "Safari does not show an automatic install pop-up. Add XYOCK from the Share menu instead.";
+        [
+          "Tap the Share button in Safari.",
+          "Scroll the Share sheet and choose Add to Home Screen.",
+          "If the option appears, enable Open as Web App, then tap Add."
+        ].forEach(step => {
+          const item = document.createElement("li");
+          item.textContent = step;
+          steps.appendChild(item);
+        });
+        note.textContent = "The XYOCK icon will appear on your Home Screen. This is a web app, not an App Store installation.";
+      } else {
+        document.getElementById("installHelpTitle").textContent = "Install XYOCK from Safari on Mac";
+        intro.textContent = "Safari cannot open its Add to Dock dialog from this webpage. Start the installation in Safari itself.";
+        [
+          "Keep this XYOCK page open in Safari.",
+          "In the macOS menu bar, choose File → Add to Dock. You can also open Safari's Share menu and choose Add to Dock.",
+          "Name the app XYOCK and click Add.",
+          "Launch XYOCK from the Dock, Launchpad, or Applications."
+        ].forEach(step => {
+          const item = document.createElement("li");
+          item.textContent = step;
+          steps.appendChild(item);
+        });
+        note.textContent = "Add to Dock for Safari web apps requires macOS Sonoma 14 or later. If you do not see it, check your macOS version or use a supported browser's install option.";
+      }
+
+      help.hidden = false;
+      document.getElementById("installStatus").textContent = "Safari uses its own menu for installation; no in-page install pop-up is available.";
     }
 
     async function installXYOCK() {
+      if (isRunningStandalone()) {
+        document.getElementById("installStatus").textContent = "XYOCK is already running as an installed app.";
+        return;
+      }
       if (deferredInstallPrompt) {
         const promptEvent = deferredInstallPrompt;
         deferredInstallPrompt = null;
@@ -429,13 +507,21 @@
             : "Installation was cancelled. You can still follow the steps below.";
         return;
       }
+      if (safariBrowser) {
+        showSafariInstallHelp();
+        return;
+      }
       document.getElementById("installStatus").textContent =
-        "Use the installation steps below for " + PLATFORM_GUIDES[selectedPlatform].name + ".";
+        "Your browser does not provide a one-click install prompt. Select your platform below for manual steps.";
       document.getElementById("guideTitle").scrollIntoView({behavior:"smooth",block:"center"});
     }
 
     document.querySelectorAll(".platform-card").forEach(card => {
-      card.addEventListener("click", () => renderGuide(card.dataset.platform));
+      card.addEventListener("click", () => {
+        renderGuide(card.dataset.platform);
+        document.getElementById("installStatus").textContent =
+          "Showing installation steps for " + PLATFORM_GUIDES[selectedPlatform].name + ".";
+      });
     });
     document.getElementById("installButton").addEventListener("click", installXYOCK);
 
@@ -443,12 +529,14 @@
       event.preventDefault();
       deferredInstallPrompt = event;
       document.getElementById("installButton").textContent = "Install XYOCK";
+      document.getElementById("installHelp").hidden = true;
       document.getElementById("installStatus").textContent = "Your browser can install XYOCK directly.";
     });
 
     window.addEventListener("appinstalled", () => {
       deferredInstallPrompt = null;
       document.getElementById("installStatus").textContent = "XYOCK has been installed on this device.";
+      document.getElementById("installHelp").hidden = true;
       document.getElementById("installButton").textContent = "Installed";
       document.getElementById("installButton").disabled = true;
     });
