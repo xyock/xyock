@@ -1,0 +1,47 @@
+name: Build XYOCK Download ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "download-package/**"
+      - ".github/workflows/xyock-download.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-publish:
+    name: Package desktop launchers
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Build ZIP archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/XYOCK
+          cp -R download-package/. dist/XYOCK/
+          chmod +x "dist/XYOCK/XYOCK.desktop" "dist/XYOCK/Start XYOCK.command" "dist/XYOCK/Start XYOCK.sh"
+          (cd dist && zip -qr XYOCK.zip XYOCK)
+          unzip -l dist/XYOCK.zip
+
+      - name: Publish or update the stable download
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: download-latest
+          target_commitish: ${{ github.sha }}
+          name: XYOCK Download
+          body: |
+            Latest XYOCK desktop launcher package.
+
+            Extract the ZIP and double-click XYOCK.url (Windows), XYOCK.webloc (macOS), or XYOCK.desktop (Linux).
+
+            This package opens the online XYOCK web app in your browser. It is not an offline native application.
+          files: dist/XYOCK.zip
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: false

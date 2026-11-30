@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=XYOCK
+Comment=Open the official XYOCK web app
+Exec=xdg-open https://xyock.github.io/xyock/xyock.html
+Icon=web-browser
+Terminal=false
+Categories=Development;Utility;
