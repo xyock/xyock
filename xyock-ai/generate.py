@@ -5,7 +5,10 @@ import torch
 from model import XYOCKLanguageModel
 from tokenizer import encode, decode
 
-CHECKPOINT_PATH = os.environ.get("XYOCK_AI_CHECKPOINT", "checkpoints/xyock-ai.pt")
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHECKPOINT_PATH = os.environ.get(
+    "XYOCK_AI_CHECKPOINT", os.path.join(ROOT, "checkpoints", "xyock-ai.pt")
+)
 
 def answer(prompt, max_new_tokens=180):
     if not os.path.isfile(CHECKPOINT_PATH):
@@ -18,9 +21,9 @@ def answer(prompt, max_new_tokens=180):
     model = XYOCKLanguageModel(checkpoint["config"]).to(device)
     model.load_state_dict(checkpoint["model_state"])
     model.eval()
-    prompt_ids = encode(prompt)
+    prompt_ids = encode(prompt, add_eos=False)
     context = model.config["context_size"]
-    prompt_ids = prompt_ids[-context:]
+    prompt_ids = prompt_ids[-context:] or [256]
     input_ids = torch.tensor([prompt_ids], dtype=torch.long, device=device)
     output = model.generate(input_ids, max_new_tokens=max_new_tokens)
     generated = output[0, len(prompt_ids):].tolist()
