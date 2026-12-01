@@ -2,8 +2,9 @@
 EOS_TOKEN = 256
 VOCAB_SIZE = 257
 
-def encode(text):
-    return list(text.encode("utf-8")) + [EOS_TOKEN]
+def encode(text, add_eos=True):
+    tokens = list(text.encode("utf-8"))
+    return tokens + ([EOS_TOKEN] if add_eos else [])
 
 def decode(token_ids):
     data = bytes(int(token) for token in token_ids if 0 <= int(token) < 256)
