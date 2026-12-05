@@ -2782,7 +2782,8 @@ int main() {
           appendGuestLoginFooter(pending);
           if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
           console.error("XYOCK AI browser inference failed:", error);
-        }\n        return;
+        }
+        return;
       }
       const pending = appendMessage("ai", "xyock is responding…");
       pending.parentElement?.classList.add("thinking");
