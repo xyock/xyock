@@ -1,5 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import * as ort from "npm:onnxruntime-web@1.18.0/wasm-core";
+import * as ort from "npm:onnxruntime-web@1.18.0/wasm";
 
 const MODEL_URL = "https://raw.githubusercontent.com/xyock/xyock/c8c74a0afd409ab5b39126edbfbd93f98016f8c7/xyock-ai/models/xyock-ai.onnx";
 const WASM_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort-wasm-simd.wasm";
