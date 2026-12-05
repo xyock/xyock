@@ -202,7 +202,7 @@ export default {
     const count = Number.isFinite(requested) ? Math.max(1, Math.min(MAX_TOKENS, Math.floor(requested))) : 24;
 
     const bearer = req.headers.get("authorization") || "";
-    const token = bearer.replace(/^Bearer\\s+/i, "").trim();
+    const token = bearer.replace(/^Bearer\s+/i, "").trim();
     const authenticated = await isAuthenticated(token);
     const key = adminKey();
     if (!key) return json({ error: "Inference quota configuration is unavailable." }, 503, origin);
