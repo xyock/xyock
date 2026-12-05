@@ -1,0 +1,44 @@
+name: XYOCK AI ONNX inference
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "xyock-ai/**"
+      - ".github/workflows/xyock-ai-onnx.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "xyock-ai/**"
+      - ".github/workflows/xyock-ai-onnx.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  onnx-inference:
+    name: Test ONNX inference on Apple Silicon
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install ONNX Runtime
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy==1.26.4" "onnxruntime==1.19.2"
+
+      - name: Verify Apple Silicon runner
+        run: |
+          python -c "import platform; print('Architecture:', platform.machine()); assert platform.machine() == 'arm64'"
+          python -c "import onnxruntime as ort; print('ONNX Runtime:', ort.__version__); print('Providers:', ort.get_available_providers())"
+
+      - name: Run XYOCK AI ONNX smoke test
+        working-directory: xyock-ai
+        run: python test_onnx.py
