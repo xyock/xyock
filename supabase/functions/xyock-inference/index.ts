@@ -2,7 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import * as ort from "npm:onnxruntime-web@1.31.1/wasm";
 
 const MODEL_URL = "https://raw.githubusercontent.com/xyock/xyock/c8c74a0afd409ab5b39126edbfbd93f98016f8c7/xyock-ai/models/xyock-ai.onnx";
-const WASM_PREFIX = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+const WASM_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/ort-wasm-simd-threaded.wasm";
 const ALLOWED_ORIGINS = new Set(["https://xyock.github.io"]);
 const EOS = 256;
 const MAX_PROMPT = 500;
@@ -10,6 +10,7 @@ const MAX_TOKENS = 48;
 const encoder = new TextEncoder();
 let sessionPromise: Promise<ort.InferenceSession> | null = null;
 let bytesPromise: Promise<ArrayBuffer> | null = null;
+let wasmBytesPromise: Promise<Uint8Array> | null = null;
 
 function json(data: Record<string, unknown>, status: number, origin: string | null) {
   const headers: Record<string, string> = {
@@ -102,10 +103,33 @@ async function modelBytes(): Promise<ArrayBuffer> {
   return await bytesPromise;
 }
 
+async function wasmBytes(): Promise<Uint8Array> {
+  if (!wasmBytesPromise) {
+    wasmBytesPromise = (async () => {
+      const response = await fetch(WASM_URL, {
+        headers: { Accept: "application/wasm, application/octet-stream" },
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!response.ok) throw new Error("ONNX WASM download HTTP " + response.status);
+      const buffer = await response.arrayBuffer();
+      if (buffer.byteLength < 100_000 || buffer.byteLength > 20_000_000) {
+        throw new Error("Unexpected ONNX WASM binary size: " + buffer.byteLength);
+      }
+      return new Uint8Array(buffer);
+    })().catch((error) => {
+      wasmBytesPromise = null;
+      throw error;
+    });
+  }
+  return await wasmBytesPromise;
+}
+
 async function getSession(): Promise<ort.InferenceSession> {
   if (!sessionPromise) {
     sessionPromise = (async () => {
-      ort.env.wasm.wasmPaths = WASM_PREFIX;
+      // Deno's ESM loader cannot dynamically import an HTTPS .mjs loader.
+      // Supply the WASM bytes directly so ONNX Runtime does not resolve remote loader URLs.
+      ort.env.wasm.wasmBinary = await wasmBytes();
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.proxy = false;
       const session = await ort.InferenceSession.create(await modelBytes(), {
