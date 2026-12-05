@@ -982,8 +982,9 @@ header .xy-menu-logo-trigger:active{transform:scale(.95)!important}
 #xyAiModelClose{width:28px;height:28px;border:0;border-radius:8px;background:#1d2822;color:#cdd8d0;font-size:21px;line-height:1;cursor:pointer}
 .xy-ai-model-list{display:grid;gap:7px}
 .xy-ai-model-list button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:10px 11px;border:1px solid #2a3931;border-radius:10px;background:#141d18;color:#e7eee9;text-align:left;cursor:pointer;font:inherit}
-.xy-ai-model-list button strong{font-size:12px;font-weight:700}
+.xy-ai-model-list button strong{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
 .xy-ai-model-list button span{font-size:11px;color:#9ca9a1}
+.xy-ai-model-list button .xy-model-beta{display:inline-flex;align-items:center;justify-content:center;padding:2px 6px;border:1px solid #80651d;border-radius:999px;background:#493a12;color:#f7d36d;font-size:9px;font-weight:800;letter-spacing:.06em;line-height:1.1}
 .xy-ai-model-list button.selected{border-color:#55dbc4;background:#1b3028;box-shadow:inset 0 0 0 1px #55dbc455}
 .xy-ai-model-list button.selected strong:after{content:"  ✓";color:#8fe6b8}
 .xy-ai-model-foot{margin:10px 2px 0;color:#84928a;font-size:10px;line-height:1.45}
@@ -2110,11 +2111,17 @@ header::after{
         button.dataset.kiloModel=model.id;
         const strong=document.createElement("strong");
         strong.textContent=model.name;
+        if(model.id===XYOCK_MODEL_ID){
+          const beta=document.createElement("span");
+          beta.className="xy-model-beta";
+          beta.textContent="BETA";
+          strong.append(beta);
+        }
         const detail=document.createElement("span");
         detail.textContent=model.id===DEFAULT_MODEL
           ?"Kilo · 자동 라우팅 · 무료"
           :model.id===XYOCK_MODEL_ID
-            ?"xyock · 자체 모델 · 추론 서버 연결 대기"
+            ?"xyock · 자체 모델 · 기기 내 실행"
             :String(model.provider||"Kilo")+" · 무료";
         button.append(strong,detail);
         root.append(button);
