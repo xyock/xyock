@@ -470,6 +470,7 @@
         <div class="menu-dropdown" id="menuDropdown">
           <a class="menu-item" href="xyock.html"><span class="menu-item-title" id="menuTermTitle">xyock</span><span class="sub" id="menuTermSub">용어 사전 열기</span></a>
           <button class="menu-item" id="menuPython" type="button"><span class="menu-item-title" id="menuPythonTitle">다중 언어 코드 편집기</span><span class="sub" id="menuPythonSub">여러 프로그래밍 언어 작성</span></button>
+          <a class="menu-item" id="menuDownload" href="download.html"><span class="menu-item-title" id="menuDownloadTitle">XYOCK Download</span><span class="sub" id="menuDownloadSub">모든 기기에서 XYOCK 설치</span></a>
           <button class="menu-item" id="menuLogin" type="button">로그인<span class="sub" id="menuLoginSub">이메일 또는 GitHub</span></button>
         </div>
       </div>
@@ -589,7 +590,7 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
     const INDEX_LANGUAGE_KEY = "xyock_index_page_language";
     const INDEX_I18N = {
       ko: {
-        pageLanguage:"페이지 언어 선택", menu:"메뉴", termSub:"용어 사전 열기",
+        pageLanguage:"페이지 언어 선택", menu:"메뉴", termSub:"용어 사전 열기", downloadMenu:"XYOCK Download", downloadSub:"모든 기기에서 XYOCK 설치",
         editorMenu:"다중 언어 코드 편집기", editorSub:"여러 프로그래밍 언어 작성",
         login:"로그인", logout:"로그아웃", loginSub:"이메일 또는 GitHub", loggedIn:"로그인됨",
         description:"Description", notice:"Notice", noticeText:"xyock is for making code not for advanced projects.",
@@ -616,7 +617,7 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
         noOutput:"(출력 없음)", runDone:"{language} 실행 완료", runFailed:"실행 실패"
       },
       en: {
-        pageLanguage:"Page language", menu:"Menu", termSub:"Open the glossary",
+        pageLanguage:"Page language", menu:"Menu", termSub:"Open the glossary", downloadMenu:"XYOCK Download", downloadSub:"Install XYOCK on any device",
         editorMenu:"Multilanguage code editor", editorSub:"Write code in multiple languages",
         login:"Log in", logout:"Log out", loginSub:"Email or GitHub", loggedIn:"Signed in",
         description:"Description", notice:"Notice", noticeText:"xyock is for making code, not for advanced projects.",
@@ -643,7 +644,7 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
         noOutput:"(No output)", runDone:"{language} execution complete", runFailed:"Execution failed"
       },
       ja: {
-        pageLanguage:"ページの言語", menu:"メニュー", termSub:"用語集を開く",
+        pageLanguage:"ページの言語", menu:"メニュー", termSub:"用語集を開く", downloadMenu:"XYOCK Download", downloadSub:"すべてのデバイスにXYOCKをインストール",
         editorMenu:"多言語コードエディター", editorSub:"さまざまな言語でコードを作成",
         login:"ログイン", logout:"ログアウト", loginSub:"メールまたはGitHub", loggedIn:"ログイン中",
         description:"説明", notice:"お知らせ", noticeText:"xyockは高度なプロジェクトではなく、コード作成のためのツールです。",
@@ -670,7 +671,7 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
         noOutput:"（出力なし）", runDone:"{language}の実行が完了しました", runFailed:"実行に失敗しました"
       },
       "zh-CN": {
-        pageLanguage:"页面语言", menu:"菜单", termSub:"打开术语词典",
+        pageLanguage:"页面语言", menu:"菜单", termSub:"打开术语词典", downloadMenu:"XYOCK Download", downloadSub:"在所有设备上安装 XYOCK",
         editorMenu:"多语言代码编辑器", editorSub:"使用多种编程语言编写代码",
         login:"登录", logout:"退出登录", loginSub:"邮箱或 GitHub", loggedIn:"已登录",
         description:"简介", notice:"公告", noticeText:"xyock 用于编写代码，不适合高级项目。",
@@ -741,6 +742,8 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
       document.getElementById("menuBtn").setAttribute("aria-label", tr("menu"));
       document.getElementById("siteLanguageSelect").setAttribute("aria-label", tr("pageLanguage"));
       document.getElementById("menuTermSub").textContent = tr("termSub");
+      document.getElementById("menuDownloadTitle").textContent = tr("downloadMenu");
+      document.getElementById("menuDownloadSub").textContent = tr("downloadSub");
       document.getElementById("menuPythonTitle").textContent = tr("editorMenu");
       document.getElementById("menuPythonSub").textContent = tr("editorSub");
       document.getElementById("descriptionTitle").textContent = tr("description");
@@ -1078,7 +1081,7 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
       runButton.textContent = tr("running");
       document.getElementById("pyStatus").textContent = tr("runningEnv");
       try {
-        const response = await fetch("/api/run", {
+        const response = await fetch(new URL("api/run", window.location.href), {
           method:"POST", headers:{"Content-Type":"application/json"},
           body:JSON.stringify({language, code})
         });
