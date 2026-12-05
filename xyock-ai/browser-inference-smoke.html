@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XYOCK AI Browser Inference Smoke Test</title>
+</head>
+<body>
+  <h1>XYOCK AI Browser Inference Smoke Test</h1>
+  <pre id="result" data-status="pending">Loading model…</pre>
+  <script src="./browser-inference.js"></script>
+  <script>
+    (async () => {
+      const output = document.getElementById("result");
+      try {
+        const result = await window.XYOCKAI.generate("Hello.", 8);
+        output.textContent = JSON.stringify(result, null, 2);
+        output.dataset.status = "success";
+      } catch (error) {
+        output.textContent = String(error && error.stack || error);
+        output.dataset.status = "failure";
+      }
+    })();
+  </script>
+</body>
+</html>
