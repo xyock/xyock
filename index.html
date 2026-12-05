@@ -1081,7 +1081,7 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
       runButton.textContent = tr("running");
       document.getElementById("pyStatus").textContent = tr("runningEnv");
       try {
-        const response = await fetch("/api/run", {
+        const response = await fetch(new URL("api/run", window.location.href), {
           method:"POST", headers:{"Content-Type":"application/json"},
           body:JSON.stringify({language, code})
         });
