@@ -14,7 +14,7 @@ if (!sourceSvg.includes("<svg") || !sourceSvg.includes("<path")) {
 
 // The repository's official SVG has a white square behind the black XYOCK mark.
 // Keep that for legacy icons, but remove it for Android's transparent adaptive foreground.
-const transparentSvg = sourceSvg.replace(/<rect\\b[^>]*\\/>/i, "");
+const transparentSvg = sourceSvg.replace(/<rect\b[^>]*\/>/i, "");
 if (transparentSvg === sourceSvg) {
   throw new Error("Could not remove the SVG background for the adaptive icon.");
 }
