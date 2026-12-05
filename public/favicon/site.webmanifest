@@ -1,7 +1,13 @@
 {
-  "name": "xyock",
+  "id": "../",
+  "name": "XYOCK",
   "short_name": "xyock",
-  "description": "A focused AI workspace for learning, writing, and building code.",
+  "description": "Install XYOCK on desktop and mobile devices.",
+  "categories": [
+    "productivity",
+    "developer",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./app-icon-192.png",
@@ -17,8 +23,12 @@
     }
   ],
   "theme_color": "#0a0a0a",
-  "background_color": "#ffffff",
+  "background_color": "#0a0a0a",
   "display": "standalone",
-  "start_url": "../",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "start_url": "../xyock.html",
   "scope": "../"
 }
