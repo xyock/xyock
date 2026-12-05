@@ -4,6 +4,25 @@
 
 **A focused AI workspace for learning, writing, and building code.**
 
+<p align="center">
+  <a href="https://xyock.github.io/xyock/">
+    <img src="https://raw.githubusercontent.com/xyock/xyock/main/assets/xyock-badge.svg" alt="xyock official badge" width="260">
+  </a>
+</p>
+
+**Badge embed code**
+
+```html
+<a href="https://xyock.github.io/xyock/">
+  <img
+    src="https://raw.githubusercontent.com/xyock/xyock/main/assets/xyock-badge.svg"
+    alt="xyock official badge"
+    width="260"
+  >
+</a>
+```
+
+
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-7AE5B3?style=for-the-badge&logo=github)](https://xyock.github.io/xyock/)
 [![Repository](https://img.shields.io/badge/GitHub-xyock%2Fxyock-181717?style=for-the-badge&logo=github)](https://github.com/xyock/xyock)
 
