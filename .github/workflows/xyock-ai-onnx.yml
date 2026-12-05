@@ -5,11 +5,15 @@ on:
     branches: [main]
     paths:
       - "xyock-ai/**"
+      - "supabase/functions/xyock-inference/**"
+      - "xyock.html"
       - ".github/workflows/xyock-ai-onnx.yml"
   pull_request:
     branches: [main]
     paths:
       - "xyock-ai/**"
+      - "supabase/functions/xyock-inference/**"
+      - "xyock.html"
       - ".github/workflows/xyock-ai-onnx.yml"
   workflow_dispatch:
 
@@ -42,3 +46,46 @@ jobs:
       - name: Run XYOCK AI ONNX smoke test
         working-directory: xyock-ai
         run: python test_onnx.py
+
+      - name: Test public HTTPS XYOCK inference endpoint
+        env:
+          XYOCK_INFERENCE_URL: https://lhbdijxjnqbzmrvrvrkr.supabase.co/functions/v1/xyock-inference
+        run: |
+          python - <<'PY'
+          import json
+          import re
+          import urllib.request
+          from pathlib import Path
+
+          html = Path("xyock.html").read_text(encoding="utf-8")
+          match = re.search(r'const SUPABASE_ANON_KEY = "([^"]+)"', html)
+          if not match:
+              raise SystemExit("Could not read the public Supabase publishable key from xyock.html")
+          key = match.group(1)
+          base = __import__("os").environ["XYOCK_INFERENCE_URL"]
+          headers = {"Origin": "https://xyock.github.io"}
+
+          with urllib.request.urlopen(urllib.request.Request(base, headers=headers), timeout=30) as response:
+              health = json.loads(response.read())
+          print("Inference health:", health)
+          if health.get("service") != "xyock-inference" or health.get("status") != "online":
+              raise SystemExit("Hosted inference health check failed")
+
+          payload = json.dumps({"prompt": "Hello.", "max_new_tokens": 8}).encode()
+          request_headers = {
+              **headers,
+              "apikey": key,
+              "Content-Type": "application/json",
+          }
+          request = urllib.request.Request(base, data=payload, headers=request_headers, method="POST")
+          try:
+              with urllib.request.urlopen(request, timeout=140) as response:
+                  result = json.loads(response.read())
+          except urllib.error.HTTPError as error:
+              details = error.read().decode("utf-8", errors="replace")
+              raise SystemExit(f"Hosted inference returned HTTP {error.code}: {details}")
+          print("Inference result:", json.dumps(result, ensure_ascii=False))
+          if result.get("ok") is not True or not isinstance(result.get("generated_tokens"), int):
+              raise SystemExit("Hosted ONNX inference did not return a valid result")
+          print("PASS: public HTTPS inference endpoint generated tokens.")
+          PY
