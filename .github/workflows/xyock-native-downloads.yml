@@ -83,6 +83,7 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
+          node scripts/generate-android-icons.mjs
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           cd android
           chmod +x gradlew
@@ -111,7 +112,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          find dist -maxdepth 1 -type f -printf '%f %s bytes\n'
+          find dist -maxdepth 1 -type f -printf '%f %s bytes\\n'
           test -n "$(find dist -maxdepth 1 -name '*.exe' -print -quit)"
           test -n "$(find dist -maxdepth 1 -name '*.dmg' -print -quit)"
           test -n "$(find dist -maxdepth 1 -name '*.AppImage' -print -quit)"
@@ -128,6 +129,8 @@ jobs:
             - macOS: disk images (.dmg), Intel and Apple Silicon
             - Linux: AppImage (x64)
             - Android: APK (debug-signed for direct installation)
+
+            Android launcher icons are generated from the official XYOCK repository logo.
 
             macOS and Windows packages are currently unsigned. macOS may require Control-click → Open on first launch, and Windows SmartScreen may display a warning.
 
