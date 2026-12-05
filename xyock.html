@@ -2748,7 +2748,8 @@ int main() {
       return card;
     }
 
-    async function askLocalxyock(question, attachments = []) {\n      if(getSelectedModel()===XYOCK_MODEL_ID){
+    async function askLocalxyock(question, attachments = []) {
+      if(getSelectedModel()===XYOCK_MODEL_ID){
         const pending = appendMessage("ai", "XYOCK AI is loading…");
         pending.parentElement?.classList.add("thinking");
         try {
@@ -2781,7 +2782,9 @@ int main() {
           appendGuestLoginFooter(pending);
           if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
           console.error("XYOCK AI browser inference failed:", error);
-        }\n        return;\n      }\n      const pending = appendMessage("ai", "xyock is responding…");
+        }\n        return;
+      }
+      const pending = appendMessage("ai", "xyock is responding…");
       pending.parentElement?.classList.add("thinking");
 
       const workStageLabels = {
