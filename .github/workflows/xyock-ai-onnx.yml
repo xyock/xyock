@@ -5,14 +5,14 @@ on:
     branches: [main]
     paths:
       - "xyock-ai/**"
-      - "supabase/functions/xyock-inference/**"
+      - "supabase/functions/xyock-inference-v2/**"
       - "xyock.html"
       - ".github/workflows/xyock-ai-onnx.yml"
   pull_request:
     branches: [main]
     paths:
       - "xyock-ai/**"
-      - "supabase/functions/xyock-inference/**"
+      - "supabase/functions/xyock-inference-v2/**"
       - "xyock.html"
       - ".github/workflows/xyock-ai-onnx.yml"
   workflow_dispatch:
