@@ -1252,7 +1252,8 @@ header::after{
 
   <div class="toast" id="toast"></div>
 
-  <script>
+  <script src="xyock-ai/browser-inference.js"></script>
+<script>
     const SUPABASE_URL = "https://lhbdijxjnqbzmrvrvrkr.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_e3oKyICzmGvyx1FFcO1dMQ_39veE0G4";
     const TABLE_URL = `${SUPABASE_URL}/rest/v1/terms`;
@@ -2075,7 +2076,7 @@ header::after{
       });
       const status=document.getElementById("xyAiModelStatus");
       if(status&&selected===XYOCK_MODEL_ID){
-        status.textContent="XYOCK AI 선택됨 · 자체 ONNX 추론 서버 연결됨.";
+        status.textContent="XYOCK AI 선택됨 · 이 기기에서 ONNX 모델을 직접 실행합니다.";
       }
     }
     function normalizeKiloFreeModels(value) {
@@ -2747,36 +2748,23 @@ int main() {
       return card;
     }
 
-    async function askLocalxyock(question, attachments = []) {
-      if(getSelectedModel()===XYOCK_MODEL_ID){
-        const pending = appendMessage("ai", "XYOCK AI is responding…");
+    async function askLocalxyock(question, attachments =      if(getSelectedModel()===XYOCK_MODEL_ID){
+        const pending = appendMessage("ai", "XYOCK AI is loading…");
         pending.parentElement?.classList.add("thinking");
         try {
           if (attachments.length) {
             throw new Error("현재 XYOCK AI는 텍스트 입력만 지원합니다. 첨부파일을 제외하고 다시 시도해 주세요.");
           }
-          const token = typeof isLoggedIn === "function" && isLoggedIn() && session?.access_token
-            ? session.access_token
-            : "";
-          const response = await fetch(FN_URL + "/xyock-inference-v4", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_ANON_KEY,
-              ...(token ? { "Authorization": "Bearer " + token } : {})
-            },
-            body: JSON.stringify({
-              prompt: String(question || "").slice(0, 500),
-              max_new_tokens: 32
-            })
-          });
-          const data = await response.json().catch(() => ({}));
-          if (!response.ok) {
-            throw new Error(data.error || "XYOCK AI 추론 서버에 연결하지 못했습니다.");
+          if (!window.XYOCKAI || typeof window.XYOCKAI.generate !== "function") {
+            throw new Error("XYOCK AI 브라우저 실행기를 불러오지 못했습니다. 페이지를 새로고침해 주세요.");
           }
-          const answer = typeof data.answer === "string" && data.answer.trim()
-            ? data.answer.trim()
-            : "모델이 새 텍스트를 생성하지 않았습니다.";
+          const result = await window.XYOCKAI.generate(
+            String(question || "").slice(0, 500),
+            32
+          );
+          const answer = typeof result?.answer === "string" && result.answer.trim()
+            ? result.answer.trim()
+            : "모델이 텍스트를 생성하지 않았습니다. 현재 학습 데이터와 모델 크기를 확인해 주세요.";
           pending.dataset.rawContent = answer;
           await renderAIContent(pending, answer);
           pending.parentElement?.classList.remove("thinking");
@@ -2785,17 +2773,18 @@ int main() {
           if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
           scrollToBottom();
         } catch (error) {
-          const message = "XYOCK AI 오류: " + (error?.message || "추론 서버에 연결하지 못했습니다.");
+          const message = "XYOCK AI 오류: " + (error?.message || "브라우저 추론을 완료하지 못했습니다.");
           pending.dataset.rawContent = message;
           pending.textContent = message;
           pending.parentElement?.classList.remove("thinking");
           pending.parentElement?.classList.add("error");
           appendGuestLoginFooter(pending);
           if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
-          console.error("XYOCK AI inference failed:", error);
+          console.error("XYOCK AI browser inference failed:", error);
         }
         return;
       }
+     }
       const pending = appendMessage("ai", "xyock is responding…");
       pending.parentElement?.classList.add("thinking");
 
