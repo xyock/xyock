@@ -5,14 +5,14 @@ on:
     branches: [main]
     paths:
       - "xyock-ai/**"
-      - "supabase/functions/xyock-inference-v3/**"
+      - "supabase/functions/xyock-inference-v4/**"
       - "xyock.html"
       - ".github/workflows/xyock-ai-onnx.yml"
   pull_request:
     branches: [main]
     paths:
       - "xyock-ai/**"
-      - "supabase/functions/xyock-inference-v3/**"
+      - "supabase/functions/xyock-inference-v4/**"
       - "xyock.html"
       - ".github/workflows/xyock-ai-onnx.yml"
   workflow_dispatch:
@@ -49,7 +49,7 @@ jobs:
 
       - name: Test public HTTPS XYOCK inference endpoint
         env:
-          XYOCK_INFERENCE_URL: https://lhbdijxjnqbzmrvrvrkr.supabase.co/functions/v1/xyock-inference-v3
+          XYOCK_INFERENCE_URL: https://lhbdijxjnqbzmrvrvrkr.supabase.co/functions/v1/xyock-inference-v4
         run: |
           python - <<'PY'
           import json
