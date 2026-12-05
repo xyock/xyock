@@ -4967,7 +4967,7 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 
   async function currentRegistration() {
     if (!("serviceWorker" in navigator)) return null;
-    return await navigator.serviceWorker.getRegistration("/xyock/").catch(() => null);
+    return await navigator.serviceWorker.getRegistration().catch(() => null);
   }
   async function refreshState() {
     if (!("Notification" in window)) {
