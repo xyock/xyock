@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="88" viewBox="0 0 320 88" role="img" aria-labelledby="title desc">
+  <title id="title">xyock</title>
+  <desc id="desc">Official xyock badge with the xyock logo and wordmark.</desc>
+  <rect x="1" y="1" width="318" height="86" rx="16" fill="#090b0f" stroke="#343943" stroke-width="2"/>
+  <image href="https://raw.githubusercontent.com/xyock/xyock/main/logo.png" x="13" y="12" width="64" height="64" preserveAspectRatio="xMidYMid meet"/>
+  <text x="94" y="57" fill="#ffffff" font-family="Inter, Arial, Helvetica, sans-serif" font-size="38" font-weight="750" letter-spacing="-1.1">xyock</text>
+</svg>
