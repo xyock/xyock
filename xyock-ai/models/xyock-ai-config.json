@@ -1,0 +1,11 @@
+{
+  "model": "XYOCK AI",
+  "training_steps": 295000,
+  "vocab_size": 257,
+  "context_size": 128,
+  "width": 128,
+  "heads": 4,
+  "layers": 3,
+  "tokenizer": "UTF-8 byte tokenizer",
+  "eos_token": 256
+}
