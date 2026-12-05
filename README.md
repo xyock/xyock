@@ -192,3 +192,19 @@ No license is currently specified in this repository. Unless a license is added,
 **XYOCK** · Build, learn, and create with AI.
 
 </div>
+
+---
+
+<div align="center">
+
+<details>
+  <summary>🌐 Language / 언어 선택</summary>
+
+  <p>
+    <a href="./README.md">🇺🇸 English</a>
+    &nbsp;·&nbsp;
+    <a href="./README.ko.md">🇰🇷 한국어</a>
+  </p>
+</details>
+
+</div>
