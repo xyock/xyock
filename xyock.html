@@ -2758,7 +2758,7 @@ int main() {
           const token = typeof isLoggedIn === "function" && isLoggedIn() && session?.access_token
             ? session.access_token
             : "";
-          const response = await fetch(FN_URL + "/xyock-inference-v2", {
+          const response = await fetch(FN_URL + "/xyock-inference-v3", {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
