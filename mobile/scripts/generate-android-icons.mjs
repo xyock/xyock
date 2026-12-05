@@ -30,7 +30,7 @@ const densities = [
 // Shrink the visible XYOCK mark by about 50 px on a 512 px icon canvas,
 // keeping it centered and preserving the white app-icon background.
 const legacyMark = await sharp(Buffer.from(sourceSvg))
-  .resize(462, 462, { fit: "contain" })
+  .resize(417, 417, { fit: "contain" })
   .png()
   .toBuffer();
 
@@ -42,13 +42,13 @@ const legacyMaster = await sharp({
     background: { r: 255, g: 255, b: 255, alpha: 1 },
   },
 })
-  .composite([{ input: legacyMark, left: 25, top: 25 }])
+  .composite([{ input: legacyMark, left: 47, top: 47 }])
   .png()
   .toBuffer();
 
 // Keep the adaptive foreground centered and slightly smaller as well.
 const foregroundMark = await sharp(Buffer.from(transparentSvg))
-  .resize(324, 324, { fit: "contain" })
+  .resize(292, 292, { fit: "contain" })
   .png()
   .toBuffer();
 
@@ -60,7 +60,7 @@ const adaptiveMaster = await sharp({
     background: { r: 0, g: 0, b: 0, alpha: 0 },
   },
 })
-  .composite([{ input: foregroundMark, left: 54, top: 54 }])
+  .composite([{ input: foregroundMark, left: 70, top: 70 }])
   .png()
   .toBuffer();
 
