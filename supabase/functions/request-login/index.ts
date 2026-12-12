@@ -76,35 +76,54 @@ Deno.serve(async (req) => {
     return json({ error: "server" }, 500);
   }
 
-  // 3) 계정 이메일로 승인/거절 메일 발송
+  // 3) Send the decision email to the verified address returned by Supabase Auth.
+  // This supports common providers (Gmail, Naver, Outlook, etc.) without a domain allow-list.
   const base = `${env("SUPABASE_URL")}/functions/v1/decide?id=${row.id}`;
   const approveUrl = `${base}&a=approve&t=${approveToken}`;
   const rejectUrl = `${base}&a=reject&t=${rejectToken}`;
+
+  const smtpUser = env("SMTP_USER");
+  const smtpPass = env("SMTP_PASS");
+  if (!smtpUser || !smtpPass) {
+    console.error("SMTP_CONFIG_MISSING");
+    await admin.from("login_requests").delete().eq("id", row.id);
+    return json({ error: "mail_config" }, 503);
+  }
 
   const smtp = new SMTPClient({
     connection: {
       hostname: "smtp.naver.com",
       port: 465,
       tls: true,
-      auth: { username: env("SMTP_USER"), password: env("SMTP_PASS") },
+      auth: { username: smtpUser, password: smtpPass },
     },
   });
   try {
     await smtp.send({
       from: `xyock <${FROM_ADDRESS}>`,
       to: data.user.email,
-      subject: "[xyock] 로그인 승인 요청",
-      content: "auto",
+      subject: "[xyock] New login attempt",
+      content: "There was a login attempt with your email in XYOCK. If it was you, press Yes. If it wasn't, press No. This request expires in 5 minutes.",
       html: `
-        <h2>로그인 요청이 들어왔습니다</h2>
-        <p>5분 안에 선택해 주세요. 본인이 시도한 로그인이 아니라면 거절을 누르세요.</p>
-        <p><a href="${approveUrl}">승인</a></p>
-        <p><a href="${rejectUrl}">거절</a></p>
+        <div style="margin:0;padding:32px 16px;background:#080b09;color:#f4f7f5;font-family:Arial,sans-serif">
+          <div style="max-width:480px;margin:0 auto;padding:28px;border:1px solid #29352e;border-radius:18px;background:#121916">
+            <div style="font-size:12px;letter-spacing:3px;color:#8fe6b8;font-weight:700">XYOCK SECURITY</div>
+            <h2 style="margin:18px 0 12px;font-size:22px">New login attempt</h2>
+            <p style="font-size:15px;line-height:1.65;color:#d4ded8">There was a login attempt with your email in XYOCK. If it was you, press Yes. If it wasn't, press No.</p>
+            <p style="font-size:12px;color:#9aa79f">This request expires in 5 minutes. The login will only continue after you confirm.</p>
+            <div style="margin:24px 0 12px">
+              <a href="${approveUrl}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 25px;border-radius:999px;background:#a7f3d0;color:#06120c;text-decoration:none;font-size:15px;font-weight:700">YES</a>
+              <a href="${rejectUrl}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 25px;border:1px solid #68756e;border-radius:999px;background:#202a25;color:#f4f7f5;text-decoration:none;font-size:15px;font-weight:700">NO</a>
+            </div>
+            <p style="font-size:11px;color:#78867e">If this wasn't you, choose NO. Never forward this email or its links.</p>
+          </div>
+        </div>
       `,
     });
   } catch (e) {
     console.error("MAIL_ERROR", String(e));
-    return json({ error: "mail" }, 500);
+    await admin.from("login_requests").delete().eq("id", row.id);
+    return json({ error: "mail" }, 503);
   } finally {
     try { await smtp.close(); } catch { /* ignore */ }
   }
