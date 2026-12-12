@@ -18,3 +18,6 @@ verify_jwt = false
 [functions.check-login]
 verify_jwt = false
 
+
+[functions.xyock-api-keys]
+verify_jwt = true
