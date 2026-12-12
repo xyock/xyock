@@ -2547,26 +2547,53 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
     }
 
     async function login(email, password) {
-      // Use Supabase Auth's standard email/password grant directly.
-      // The previous request-login flow depended on a separate SMTP approval email.
-      try {
-        const data = await postAuth("password", { email, password });
-        if (!data?.access_token || !data?.refresh_token || !data?.user?.id) {
-          throw new Error("auth_response_invalid");
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        "Content-Type": "application/json"
+      };
+
+      // Verify the password first, then wait for the account owner's email approval.
+      // The Edge Function sends no email unless Supabase Auth confirms this account.
+      const res = await fetch(`${FN_URL}/request-login`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({ email, password })
+      });
+      const start = await res.json().catch(() => ({}));
+      if (res.status === 401 || start.error === "invalid_credentials") throw new Error("invalid");
+      if (start.error === "email_not_confirmed") throw new Error("email_not_confirmed");
+      if (start.error === "mail") throw new Error("mail");
+      if (!res.ok) throw new Error(start.error || `request-login HTTP ${res.status}`);
+      if (!start.request_id || !start.poll_token) throw new Error("approval_request_invalid");
+
+      const deadline = Date.now() + LOGIN_TIMEOUT_MS;
+      while (Date.now() < deadline) {
+        await new Promise(resolve => setTimeout(resolve, LOGIN_POLL_MS));
+        const response = await fetch(`${FN_URL}/check-login`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ request_id: start.request_id, poll_token: start.poll_token })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || `check-login HTTP ${response.status}`);
+
+        if (result.status === "approved") {
+          if (!result.access_token || !result.refresh_token || !result.user?.id) {
+            throw new Error("approval_session_invalid");
+          }
+          saveSession(toSession({
+            access_token: result.access_token,
+            refresh_token: result.refresh_token,
+            expires_in: result.expires_in,
+            user: result.user
+          }, email));
+          return;
         }
-        saveSession(toSession(data, email));
-      } catch (error) {
-        const code = String(error?.code || error?.message || "").toLowerCase();
-        const details = String(error?.details || "").toLowerCase();
-        if (code.includes("email_not_confirmed") || details.includes("email not confirmed")) {
-          throw new Error("email_not_confirmed");
-        }
-        if (code.includes("invalid_credentials") || details.includes("invalid login credentials") || error?.status === 400) {
-          throw new Error("invalid");
-        }
-        if (error?.status === 429) throw new Error("rate_limited");
-        throw error;
+        if (result.status === "rejected") throw new Error("rejected");
+        if (result.status === "expired") throw new Error("expired");
       }
+
+      throw new Error("timeout");
     }
 
     async function revokeRemoteSession() {
@@ -2642,15 +2669,18 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       }
 
       loginPending = true;
-      errEl.textContent = "Supabase 이메일 계정을 확인하는 중...";
+      errEl.textContent = "로그인 확인 이메일을 보내는 중...";
 
       try {
-        await login(email, password);
+        await login(email.toLowerCase(), password);
       } catch (e) {
         const msg = {
-          invalid: "이메일 또는 비밀번호가 올바르지 않습니다.",
+          invalid: "등록된 이메일과 비밀번호가 일치하지 않습니다. 먼저 Create Account로 계정을 만들어 주세요.",
           email_not_confirmed: "가입 확인 이메일의 인증 링크를 먼저 눌러 주세요.",
-          rate_limited: "로그인 요청이 많습니다. 잠시 후 다시 시도해 주세요."
+          rejected: "이메일에서 로그인을 거부했습니다.",
+          expired: "로그인 확인 시간이 지났습니다. 다시 로그인해 주세요.",
+          timeout: "이메일에서 Yes를 눌러 로그인 요청을 승인해 주세요.",
+          mail: "로그인 확인 이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."
         }[e.message] || "로그인 서버 오류가 발생했습니다. [" + String(e.message || "unknown") + "]";
 
         errEl.textContent = msg;
@@ -4796,10 +4826,11 @@ int main() {
       document.getElementById("loginSubmit").addEventListener("click", submitLogin);
       document.getElementById("signupSubmit").addEventListener("click", async () => {
         if (loginPending) return;
-        const email = sanitize(document.getElementById("loginEmail").value).trim().slice(0, 200);
+        const email = sanitize(document.getElementById("loginEmail").value).trim().toLowerCase().slice(0, 200);
         const password = document.getElementById("loginPassword").value;
         const errEl = document.getElementById("loginError");
         if (!email || !password) { errEl.textContent = "이메일과 비밀번호를 입력해 주세요."; return; }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "올바른 이메일 주소를 입력해 주세요."; return; }
         if (password.length < 6) { errEl.textContent = "비밀번호는 6자 이상 입력해 주세요."; return; }
         loginPending = true; errEl.textContent = "계정을 만드는 중...";
         try {
@@ -4820,8 +4851,17 @@ int main() {
       document.getElementById("githubLogin").addEventListener("click", () => { location.href = AUTH_URL + "/authorize?provider=github&redirect_to=" + oauthRedirect; });
       document.getElementById("loginCancel").addEventListener("click", closeLoginModal);
 
+      document.getElementById("loginEmail").addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          document.getElementById("loginPassword").focus();
+        }
+      });
       document.getElementById("loginPassword").addEventListener("keydown", e => {
-        if (e.key === "Enter") submitLogin();
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitLogin();
+        }
       });
 
       document.getElementById("attachBtn").addEventListener("click", () => document.getElementById("fileInput").click());
@@ -4946,6 +4986,29 @@ int main() {
     };
   </script>
 
+<style id="xy-login-modal-size-fix">
+#loginModal .modal-content{
+  width:min(520px,calc(100vw - 36px));
+  max-width:520px;
+  max-height:min(88dvh,760px);
+  padding:clamp(28px,5vw,40px);
+  box-sizing:border-box;
+}
+#loginModal .modal-input{
+  display:block;
+  width:100%;
+  min-height:50px;
+  box-sizing:border-box;
+  padding:14px 15px;
+  margin:0 0 14px;
+  font-size:15px;
+}
+#loginModal .modal-btn{min-height:46px}
+#loginModal .social-login-stack{width:100%}
+@media(max-width:620px){
+  #loginModal .modal-content{width:calc(100vw - 28px);max-width:480px;padding:27px 21px}
+}
+</style>
 <style id="xy-profile-popups">
 #xyMenu{position:fixed!important}
 #xyMenu .xy-menu-list{max-height:calc(100dvh - 190px);overflow-y:auto;overscroll-behavior:contain;padding-right:5px}
