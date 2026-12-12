@@ -1027,7 +1027,7 @@ header .xy-menu-logo-trigger:active{transform:scale(.95)!important}
 </style>
 <style id="xy-ai-model-selector">
 .xy-ai-model-popover[hidden]{display:none!important}
-.xy-ai-model-popover{position:fixed;z-index:10080;left:80px;top:170px;width:292px;max-width:calc(100vw - 96px);padding:14px;border:1px solid #2a3931;border-radius:15px;background:#101714;color:#e7eee9;box-shadow:0 16px 48px #0009;box-sizing:border-box}
+.xy-ai-model-popover{position:fixed;z-index:10080;left:80px;top:170px;width:292px;max-width:calc(100vw - 96px);max-height:min(76dvh,680px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px;border:1px solid #2a3931;border-radius:15px;background:#101714;color:#e7eee9;box-shadow:0 16px 48px #0009;box-sizing:border-box}
 .xy-ai-model-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 .xy-ai-model-head strong{display:block;font-size:14px;font-weight:750}
 .xy-ai-model-head small{display:block;margin-top:3px;color:#99a69e;font-size:11px}
@@ -1433,7 +1433,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
   <div class="modal" id="loginModal">
     <div class="modal-content">
       <div class="modal-title">Login</div>
-      <input id="loginEmail" type="text" class="modal-input" placeholder="Email" autocomplete="username" maxlength="200" />
+      <input id="loginEmail" type="email" class="modal-input" placeholder="Email" autocomplete="email" inputmode="email" maxlength="200" />
       <input id="loginPassword" type="password" class="modal-input" placeholder="Password" autocomplete="current-password" maxlength="100" />
       <div class="modal-error" id="loginError"></div>
       <button class="modal-btn primary" id="loginSubmit" type="button" style="width:100%">이메일로 로그인</button>
@@ -2558,11 +2558,11 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       } catch (error) {
         const code = String(error?.code || error?.message || "").toLowerCase();
         const details = String(error?.details || "").toLowerCase();
-        if (code.includes("invalid_credentials") || details.includes("invalid login credentials") || error?.status === 400) {
-          throw new Error("invalid");
-        }
         if (code.includes("email_not_confirmed") || details.includes("email not confirmed")) {
           throw new Error("email_not_confirmed");
+        }
+        if (code.includes("invalid_credentials") || details.includes("invalid login credentials") || error?.status === 400) {
+          throw new Error("invalid");
         }
         if (error?.status === 429) throw new Error("rate_limited");
         throw error;
