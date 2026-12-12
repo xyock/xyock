@@ -33,8 +33,44 @@ for more info and help
 
 </div>
 
+## ✦ XYOCK API Keys — Quick Start
+
+> [!TIP]
+> **Create your first XYOCK API key**
+>
+> 1. **Sign in** to [XYOCK](https://xyock.github.io/xyock/). API key management is available to signed-in accounts.
+> 2. **Open API & Developers.** On a desktop or notebook, select the sparkling key icon in the sidebar. On a phone, open the menu and tap **API & Developers**.
+> 3. Select **New API key**.
+> 4. Enter a recognizable **Token name** (for example, `My website` or `Python project`).
+> 5. Choose an expiration: **30 days, 90 days, 180 days, or 1 year**.
+> 6. Select **Create key**. XYOCK generates a key in this format: `xyock_` followed by 32 random uppercase letters, lowercase letters, and digits.
+> 7. Copy the key or download its `.txt` file. Use the **eye** control to show or hide the value while the one-time creation panel is open.
+>
+> **Important:** The full key is displayed only immediately after creation. Copy it or download it before selecting **Done** or leaving the screen. XYOCK cannot reveal the original value again later.
+
+### Manage existing keys
+
+- The **Your keys** list shows each key's name, masked value, creation date, expiration date, last-used date (when available), and status.
+- For safety, existing keys are never shown in full. The list shows only a masked key and its final four characters.
+- Select **Revoke** to mark a key as revoked. Do not use a key after revoking it.
+- Each account can have up to **5 active keys** at a time. Revoke an old key before creating another when the limit is reached.
+- Available expiration periods are 30, 90, 180, and 365 days.
+
+### Keep your API key private
+
+- Treat the key like a password. Do not post it in public repositories, screenshots, chat messages, or issue reports.
+- Do not embed it in public HTML, browser JavaScript, or a mobile app/APK. Anyone who can inspect those files could extract it.
+- For server-side projects, store it in a private environment variable or a secrets manager.
+- If you think a key has been exposed, revoke it and create a replacement.
+
+> [!WARNING]
+> **What works today:** XYOCK currently provides account-level API key creation and management (create, one-time reveal/hide, copy, download, list, and revoke).
+>
+> **What is not available yet:** These keys are not yet accepted by a public XYOCK inference/chat-completions endpoint. Third-party apps cannot use them to request AI responses yet. Usage metering and the proposed monthly/request/token limits shown in the dashboard are not enforced yet. The public API endpoint and quota enforcement will be announced separately when available.
+
 ---
 
+## Overview
 ## Overview
 
 XYOCK is a browser-based AI assistant designed to help with programming tasks, explain technical concepts, and maintain useful context across conversations. The interface is intentionally lightweight and uses a dark, distraction-free design.
@@ -53,18 +89,6 @@ The application is backed by a Supabase Edge Function, which forwards requests t
 - **GitHub tools** — Access repository-oriented workflows exposed by the application.
 - **Model selection** — Choose from the model options configured in the application.
 - **API key management** — Signed-in users can create, reveal or hide, copy, download, list, and revoke personal `xyock_` keys.
-
-## XYOCK API keys
-
-The **API & Developers** area currently provides account-level API key management:
-
-- Keys use the `xyock_` prefix followed by 32 cryptographically random alphanumeric characters.
-- Each key can be named and given an expiration of 30, 90, 180, or 365 days.
-- Up to five active keys are allowed per account.
-- The full key is shown only once after creation. The database stores its SHA-256 hash and the final four characters, not the plaintext key.
-- Existing keys can be listed with masked values and revoked. The creation dialog also supports showing or hiding, copying, and downloading the newly created key.
-
-**Important:** this is currently an API-key management feature, not a public inference API. A third-party application cannot yet use these keys to call a documented XYOCK chat-completions endpoint. Usage metering and fixed request/token quotas are not implemented by this key-management function.
 
 ## Downloads
 
