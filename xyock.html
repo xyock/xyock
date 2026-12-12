@@ -2192,6 +2192,106 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       return name;
     }
 
+    function xmlEscape(value) {
+      return String(value??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+    }
+    function docxInlineRuns(value) {
+      const source=String(value??"");
+      const token=/(\*\*[^*]+\*\*|(?<!\*)\*[^*]+\*|\x60[^\x60]+\x60)/g;
+      let cursor=0,match,parts="";
+      const run=(text,style="")=>"<w:r>"+(style?"<w:rPr>"+style+"</w:rPr>":"")+"<w:t xml:space=\"preserve\">"+xmlEscape(text)+"</w:t></w:r>";
+      while((match=token.exec(source))){
+        if(match.index>cursor)parts+=run(source.slice(cursor,match.index));
+        const value=match[0];
+        if(value.startsWith("**"))parts+=run(value.slice(2,-2),"<w:b/>");
+        else if(value.startsWith("*"))parts+=run(value.slice(1,-1),"<w:i/>");
+        else parts+=run(value.slice(1,-1),"<w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\"/><w:color w:val=\"39704B\"/>");
+        cursor=token.lastIndex;
+      }
+      if(cursor<source.length)parts+=run(source.slice(cursor));
+      return parts||run("");
+    }
+    function markdownToDocxXml(markdown) {
+      const lines=String(markdown??"").replace(/\r\n?/g,"\n").split("\n");
+      let blocks="",inCode=false,codeLines=[];
+      const paragraph=(text,style="")=>"<w:p>"+(style?"<w:pPr><w:pStyle w:val=\""+style+"\"/></w:pPr>":"")+docxInlineRuns(text)+"</w:p>";
+      const flushCode=()=>{
+        codeLines.forEach(line=>{blocks+="<w:p><w:pPr><w:spacing w:after=\"40\"/><w:ind w:left=\"220\"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Consolas\" w:hAnsi=\"Consolas\"/><w:sz w:val=\"18\"/></w:rPr><w:t xml:space=\"preserve\">"+xmlEscape(line||" ")+"</w:t></w:r></w:p>"});
+        codeLines=[];inCode=false;
+      };
+      for(const line of lines){
+        if(line.trim().startsWith(String.fromCharCode(96,96,96))){if(inCode)flushCode();else inCode=true;continue}
+        if(inCode){codeLines.push(line);continue}
+        if(!line.trim()){blocks+="<w:p/>";continue}
+        const heading=line.match(/^(#{1,6})\s+(.*)$/);
+        if(heading){blocks+=paragraph(heading[2],"Heading"+Math.min(3,heading[1].length));continue}
+        if(/^[-*_]{3,}\s*$/.test(line)){blocks+="<w:p><w:pBdr><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"1\" w:color=\"B8C8BC\"/></w:pBdr></w:p>";continue}
+        const bullet=line.match(/^\s*[-*+]\s+(.*)$/);
+        if(bullet){blocks+=paragraph("•  "+bullet[1]);continue}
+        const numbered=line.match(/^\s*(\d+)[.)]\s+(.*)$/);
+        if(numbered){blocks+=paragraph(numbered[1]+".  "+numbered[2]);continue}
+        const quote=line.match(/^\s*>\s?(.*)$/);
+        if(quote){blocks+=paragraph(quote[1],"Quote");continue}
+        blocks+=paragraph(line);
+      }
+      if(inCode)flushCode();
+      return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+        '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+(blocks||"<w:p/>")+
+        '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    }
+    function crc32Bytes(bytes) {
+      let crc=0xffffffff;
+      for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+      return (crc^0xffffffff)>>>0;
+    }
+    function createStoredZip(entries) {
+      const encoder=new TextEncoder(),localParts=[],centralParts=[];
+      let offset=0,centralSize=0;
+      for(const entry of entries){
+        const name=encoder.encode(entry.name),data=encoder.encode(entry.content),crc=crc32Bytes(data);
+        const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
+        lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);
+        lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0x21,true);
+        lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+        lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);
+        const localOffset=offset;localParts.push(local,data);offset+=local.length+data.length;
+        const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
+        cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);
+        cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0x21,true);
+        cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+        cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);
+        cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,localOffset,true);
+        central.set(name,46);centralParts.push(central);centralSize+=central.length;
+      }
+      const end=new Uint8Array(22),ev=new DataView(end.buffer);
+      ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);
+      ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);
+      ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+      return new Blob([...localParts,...centralParts,end],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+    }
+    function createDocxBlob(markdown) {
+      const contentTypes='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+        '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+      const rootRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+      const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+        '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'+
+        '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/></w:rPr><w:pPr><w:spacing w:after="140" w:line="300" w:lineRule="auto"/></w:pPr></w:style>'+
+        '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:rPr><w:b/><w:color w:val="245C3B"/><w:sz w:val="34"/></w:rPr></w:style>'+
+        '<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:rPr><w:b/><w:color w:val="245C3B"/><w:sz w:val="28"/></w:rPr></w:style>'+
+        '<w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:rPr><w:b/><w:sz w:val="24"/></w:rPr></w:style>'+
+        '<w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:basedOn w:val="Normal"/><w:pPr><w:ind w:left="360"/></w:pPr><w:rPr><w:i/><w:color w:val="617268"/></w:rPr></w:style></w:styles>';
+      const documentRels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+      return createStoredZip([
+        {name:"[Content_Types].xml",content:contentTypes},
+        {name:"_rels/.rels",content:rootRels},
+        {name:"word/document.xml",content:markdownToDocxXml(markdown)},
+        {name:"word/styles.xml",content:styles},
+        {name:"word/_rels/document.xml.rels",content:documentRels}
+      ]);
+    }
+
     function createXyockFileCard(rawName, rawContent) {
       const name=safeGeneratedFilename(rawName);
       const extension=name.split(".").pop().toLowerCase();
@@ -2212,7 +2312,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span>다운로드</span>';
       button.addEventListener("click",()=>{
         try{
-          const blob=new Blob([content],{type:mimeTypes[extension]||"text/plain;charset=utf-8"});
+          const blob=extension==="docx"?createDocxBlob(content):new Blob([content],{type:mimeTypes[extension]||"text/plain;charset=utf-8"});
           const url=URL.createObjectURL(blob),link=document.createElement("a");
           link.href=url;link.download=name;link.style.display="none";
           document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
