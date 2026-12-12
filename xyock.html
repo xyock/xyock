@@ -1710,13 +1710,18 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       try { answerId = crypto.randomUUID(); } catch (_) { answerId = "answer-" + Date.now() + "-" + Math.random().toString(36).slice(2); }
       feedback.setAttribute("answer-id", answerId);
       feedback.setAttribute("answer-text", String(bubble.dataset.rawContent || bubble.textContent || "").slice(0, 4000));
-      // Keep the feedback controls inside the answer bubble, directly after its final content block.
+      try {
+        const sources = JSON.parse(bubble.dataset.sources || "[]");
+        feedback.sources = Array.isArray(sources) ? sources : [];
+      } catch (_) { feedback.sources = []; }
+      // Keep the feedback controls and source icons directly after the answer content.
       bubble.appendChild(feedback);
     }
 
-    function addAIMessage(text, type = "normal") {
+    function addAIMessage(text, type = "normal", sources = []) {
       const bubble = appendMessage("ai", "", type);
       bubble.dataset.rawContent = String(text ?? "");
+      bubble.dataset.sources = JSON.stringify(Array.isArray(sources) ? sources.slice(0, 8) : []);
       renderAIContent(bubble, text).then(() => {
         appendAnswerFeedback(bubble);
         appendGuestLoginFooter(bubble);
@@ -3676,10 +3681,15 @@ int main() {
 
         let data = {};
         let streamedError = "";
+        let streamedSources = [];
         const handleAIEvent = event => {
           if (!event || typeof event !== "object") return;
           if (event.type === "status") setWorkStage(event.stage);
-          if (event.type === "done") data = event;
+          if (event.type === "sources" && Array.isArray(event.sources)) streamedSources = event.sources.slice(0, 8);
+          if (event.type === "done") {
+            data = event;
+            if (Array.isArray(event.sources)) streamedSources = event.sources.slice(0, 8);
+          }
           if (event.type === "error") streamedError = String(event.error || "AI 요청에 실패했습니다.");
         };
 
@@ -3735,8 +3745,10 @@ int main() {
         pending.parentElement?.classList.remove("thinking");
         const answer = String(data.answer || "AI didn't respond.");
         const parsedPlan = githubCommitReady ? parseGitHubChangePlan(answer) : {visibleText:answer,plan:null,error:null};
+        const responseSources = Array.isArray(data.sources) ? data.sources.slice(0, 8) : streamedSources;
         pending.replaceChildren();
         pending.dataset.rawContent = parsedPlan.visibleText || "변경 요청을 처리했습니다.";
+        pending.dataset.sources = JSON.stringify(responseSources);
         await renderAIContent(pending, pending.dataset.rawContent);
         appendAnswerFeedback(pending);
         setWorkStage("completed");
@@ -3959,10 +3971,17 @@ int main() {
         const copy = bubble?.cloneNode(true);
         copy?.querySelectorAll(".xy-chat-commit-card").forEach(card => card.remove());
         const rawContent = bubble?.dataset?.rawContent;
-        return {
+        const item = {
           role: el.classList.contains("user") ? "user" : "assistant",
           content: typeof rawContent === "string" ? rawContent : (copy?.textContent || "")
         };
+        if (item.role === "assistant") {
+          try {
+            const sources = JSON.parse(bubble?.dataset?.sources || "[]");
+            if (Array.isArray(sources) && sources.length) item.sources = sources.slice(0, 8);
+          } catch (_) {}
+        }
+        return item;
       }).filter(m => m.content.trim()).slice(-200);
     }
 
@@ -4238,6 +4257,7 @@ int main() {
           else {
             const restoredBubble = appendMessage("ai", "");
             restoredBubble.dataset.rawContent = String(m.content || "");
+            restoredBubble.dataset.sources = JSON.stringify(Array.isArray(m.sources) ? m.sources.slice(0, 8) : []);
             await renderAIContent(restoredBubble, restoredBubble.dataset.rawContent, true);
             appendAnswerFeedback(restoredBubble);
           }
@@ -6234,6 +6254,102 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
     get answerId() { return this.getAttribute("answer-id") || "answer-" + Date.now(); }
     get answerText() { return String(this.getAttribute("answer-text") || "").slice(0, 4000); }
     get voteKey() { return VOTE_PREFIX + location.hostname + ":" + this.answerId; }
+    get sources() { return this._sources || []; }
+    set sources(value) {
+      const clean = [];
+      for (const item of (Array.isArray(value) ? value : []).slice(0, 8)) {
+        try {
+          const url = new URL(String(item?.url || ""));
+          if (!["http:", "https:"].includes(url.protocol) || !url.hostname || url.username || url.password) continue;
+          url.hash = "";
+          const domain = url.hostname.toLowerCase().replace(/^www\./, "").slice(0, 180);
+          clean.push({
+            id: String(item?.id || clean.length + 1).slice(0, 12),
+            title: String(item?.title || domain).slice(0, 240),
+            url: url.href,
+            snippet: String(item?.snippet || "").slice(0, 500),
+            domain,
+            siteName: String(item?.siteName || item?.domain || domain).slice(0, 100)
+          });
+        } catch (_) {}
+      }
+      this._sources = clean;
+      if (this.isConnected) this.renderSources();
+    }
+
+    renderSources() {
+      const wrap = this.shadowRoot.querySelector(".sources");
+      const icons = this.shadowRoot.querySelector(".source-icons");
+      const detail = this.shadowRoot.querySelector(".source-detail");
+      if (!wrap || !icons || !detail) return;
+      icons.replaceChildren();
+      detail.replaceChildren();
+      detail.hidden = true;
+      this.activeSourceDomain = "";
+      const groups = new Map();
+      for (const source of this.sources) {
+        if (!groups.has(source.domain)) groups.set(source.domain, { domain: source.domain, siteName: source.siteName, sources: [] });
+        groups.get(source.domain).sources.push(source);
+      }
+      wrap.hidden = groups.size === 0;
+      if (!groups.size) return;
+
+      const label = document.createElement("span");
+      label.className = "source-label";
+      label.textContent = (document.documentElement.lang || "ko").toLowerCase().startsWith("ko") ? "출처" : "Sources";
+      icons.appendChild(label);
+
+      for (const group of groups.values()) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "source-icon";
+        button.setAttribute("aria-label", "출처: " + group.siteName);
+        button.setAttribute("aria-expanded", "false");
+        button.title = group.siteName;
+        const img = document.createElement("img");
+        img.alt = "";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.src = "https://www.google.com/s2/favicons?domain=" + encodeURIComponent(group.domain) + "&sz=64";
+        img.addEventListener("error", () => { img.remove(); button.textContent = "◎"; }, { once: true });
+        button.appendChild(img);
+        button.addEventListener("click", () => {
+          const shouldOpen = this.activeSourceDomain !== group.domain || detail.hidden;
+          icons.querySelectorAll(".source-icon").forEach(node => node.setAttribute("aria-expanded", "false"));
+          detail.replaceChildren();
+          if (!shouldOpen) {
+            this.activeSourceDomain = "";
+            detail.hidden = true;
+            return;
+          }
+          this.activeSourceDomain = group.domain;
+          button.setAttribute("aria-expanded", "true");
+          const heading = document.createElement("div");
+          heading.className = "source-site-title";
+          heading.textContent = group.siteName + " · " + group.domain;
+          detail.appendChild(heading);
+          for (const source of group.sources) {
+            const entry = document.createElement("div");
+            entry.className = "source-entry";
+            const link = document.createElement("a");
+            link.href = source.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = source.title || source.url;
+            entry.appendChild(link);
+            if (source.snippet) {
+              const snippet = document.createElement("div");
+              snippet.className = "source-snippet";
+              snippet.textContent = source.snippet;
+              entry.appendChild(snippet);
+            }
+            detail.appendChild(entry);
+          }
+          detail.hidden = false;
+        });
+        icons.appendChild(button);
+      }
+    }
 
     connectedCallback() {
       if (this.shadowRoot.childElementCount) return;
@@ -6243,6 +6359,7 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
       } catch (_) {}
       this.render();
       this.update();
+      this.renderSources();
     }
 
     update() {
@@ -6340,6 +6457,13 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
         'button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #7c8cff;outline-offset:2px}' +
         'button[aria-pressed=true]{color:var(--answer-feedback-active,#64a6ff);background:rgba(37,99,235,.1);border-color:rgba(37,99,235,.25)}' +
         'svg{width:16px;height:16px}.status{color:var(--answer-feedback-muted,#858b96);font-size:11px;margin-left:4px}.status.error{color:#e06b6b}' +
+        '.sources{margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--answer-feedback-muted,#858b96)}.sources[hidden],.source-detail[hidden]{display:none}' +
+        '.source-icons{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.source-label{font-size:10px;opacity:.78;margin-right:1px}' +
+        '.source-icon{width:24px;height:24px;min-width:24px;padding:3px;border:1px solid rgba(127,127,127,.24);border-radius:7px;background:transparent;color:inherit;display:inline-flex;align-items:center;justify-content:center;font-size:15px;line-height:1}' +
+        '.source-icon img{display:block;width:16px;height:16px;object-fit:contain;border-radius:3px}.source-icon[aria-expanded=true]{border-color:var(--answer-feedback-active,#64a6ff);background:rgba(37,99,235,.1)}' +
+        '.source-detail{width:min(520px,100%);margin-top:5px;padding:8px 10px;border:1px solid rgba(127,127,127,.22);border-radius:9px;background:rgba(127,127,127,.06);font-size:11px;line-height:1.5;overflow-wrap:anywhere}' +
+        '.source-site-title{font-weight:650;margin-bottom:5px;color:var(--answer-feedback-text,#858b96)}.source-entry+.source-entry{margin-top:7px;padding-top:6px;border-top:1px solid rgba(127,127,127,.16)}' +
+        '.source-entry a{color:var(--answer-feedback-active,#64a6ff);text-decoration:none}.source-entry a:hover{text-decoration:underline}.source-snippet{margin-top:2px;opacity:.78;font-size:10px}' +
         'dialog{border:1px solid #414854;border-radius:14px;padding:0;width:min(420px,calc(100vw - 32px));color:#f1f3f6;background:#202329;box-shadow:0 18px 60px rgba(0,0,0,.28)}' +
         'dialog::backdrop{background:rgba(0,0,0,.48)}.body{padding:20px}h3{margin:0 0 7px;font-size:16px}' +
         '.hint{margin:0 0 16px;color:#a6adb8;font-size:12px;line-height:1.5}label{display:block;margin:0 0 6px;font-size:12px;font-weight:600}' +
@@ -6360,6 +6484,7 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
           '</button>' +
           '<span class="status" role="status" aria-live="polite"></span>' +
         '</div>' +
+        '<div class="sources" hidden aria-label="출처"><div class="source-icons"></div><div class="source-detail" hidden></div></div>' +
         '<dialog><form class="body">' +
           '<h3>답변 신고</h3>' +
           '<p class="hint">신고 사유와 신고된 답변이 xyock 서버에 접수되어 관리자 이메일로 전달됩니다.</p>' +
