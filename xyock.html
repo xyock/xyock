@@ -1185,6 +1185,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
             <option value="90" selected>90 days</option>
             <option value="180">180 days</option>
             <option value="365">1 year</option>
+            <option value="never">No expiration</option>
           </select>
           <p class="xy-api-form-hint">You can have up to 5 active keys at a time.</p>
           <div class="xy-api-form-actions">
@@ -6095,7 +6096,7 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
       info.append(element("div","xy-api-key-mask","xyock_••••••••••••••••••••"+String(key.key_last_four||"••••")));
       const meta=element("div","xy-api-key-meta");
       meta.append(element("span","","Created "+fmtDate(key.created_at)));
-      meta.append(element("span","","Expires "+fmtDate(key.expires_at)));
+      meta.append(element("span","",key.expires_at?"Expires "+fmtDate(key.expires_at):"No expiration"));
       meta.append(element("span", "", key.last_used_at?"Last used "+fmtDate(key.last_used_at):"Not used yet"));
       info.append(meta);
       const actions=element("div","xy-api-key-actions");
@@ -6171,7 +6172,8 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
   $("xyApiCreateCancel")?.addEventListener("click",closeForm);
   submitButton?.addEventListener("click",async()=>{
     const name=String($("xyApiKeyName")?.value||"").trim();
-    const expirationDays=Number($("xyApiKeyExpiry")?.value||90);
+    const expirationValue=String($("xyApiKeyExpiry")?.value||"90");
+    const expirationDays=expirationValue==="never"?"never":Number(expirationValue);
     if(!name){formStatus.textContent="Enter a name for this API key.";return}
     submitButton.disabled=true;
     submitButton.textContent="Creating…";
