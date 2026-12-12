@@ -42,7 +42,7 @@ for more info and help
 > 2. **Open API & Developers.** On a desktop or notebook, select the sparkling key icon in the sidebar. On a phone, open the menu and tap **API & Developers**.
 > 3. Select **New API key**.
 > 4. Enter a recognizable **Token name** (for example, `My website` or `Python project`).
-> 5. Choose an expiration: **30 days, 90 days, 180 days, 1 year, or No expiration**.
+> 5. Choose an expiration: **30 days, 90 days, 180 days, 1 year, or Unlimited**.
 > 6. Select **Create key**. XYOCK generates a key in this format: `xyock_` followed by 32 random uppercase letters, lowercase letters, and digits.
 > 7. Copy the key or download its `.txt` file. Use the **eye** control to show or hide the value while the one-time creation panel is open.
 >
@@ -54,7 +54,7 @@ for more info and help
 - For safety, existing keys are never shown in full. The list shows only a masked key and its final four characters.
 - Select **Revoke** to mark a key as revoked. Do not use a key after revoking it.
 - Each account can have up to **5 active keys** at a time. Revoke an old key before creating another when the limit is reached.
-- Available expiration periods are 30, 90, 180, and 365 days, or No expiration.
+- Available expiration periods are 30, 90, 180, and 365 days, or Unlimited.
 
 ### Keep your API key private
 
