@@ -10,6 +10,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-7AE5B3?style=for-the-badge&logo=github)](https://xyock.github.io/xyock/)
 [![GitHub](https://img.shields.io/badge/GitHub-xyock%2Fxyock-181717?style=for-the-badge&logo=github)](https://github.com/xyock/xyock)
+[![최신 릴리스](https://img.shields.io/badge/Latest%20Release-V.0.2-9B8CFF?style=for-the-badge&logo=github)](https://github.com/xyock/xyock/releases/latest)
 
 [서비스 열기](https://xyock.github.io/xyock/) · [도움말](https://xyock.github.io/xyock/help.html)
 
@@ -31,6 +32,26 @@ XYOCK은 프로그래밍, 기술 학습, 아이디어 탐색을 돕는 브라우
 - **대화 기록** — 설정된 로그인 및 백엔드 기능에 따라 대화를 저장하고 다시 열 수 있습니다.
 - **GitHub 도구** — 저장소와 관련된 작업을 지원합니다.
 - **모델 선택** — 서비스에 설정된 AI 모델 중에서 선택할 수 있습니다.
+- **API 키 관리** — 로그인한 사용자는 `xyock_` API 키를 발급하고, 표시/숨기기, 복사, 다운로드, 조회 및 폐기할 수 있습니다.
+
+## XYOCK API 키
+
+현재 **API & Developers** 화면에서는 계정별 API 키 관리 기능을 제공합니다.
+
+- 키는 `xyock_` 접두사 뒤에 암호학적으로 안전한 무작위 영문 대·소문자 및 숫자 32자로 구성됩니다.
+- 키 이름을 지정하고 만료 기간을 30일, 90일, 180일 또는 365일로 설정할 수 있습니다.
+- 계정당 활성 키는 최대 5개입니다.
+- 전체 키 문자열은 발급 직후 한 번만 표시됩니다. 데이터베이스에는 평문 키가 아닌 SHA-256 해시와 마지막 네 글자만 저장됩니다.
+- 기존 키는 일부만 가려진 상태로 조회하고 폐기할 수 있습니다. 새로 발급한 키는 표시/숨기기, 복사 및 다운로드가 가능합니다.
+
+**중요:** 현재 제공되는 것은 API 키 발급·관리 기능이며, 외부 프로그램이 이 키로 XYOCK의 채팅 완성 API를 호출하는 공개 추론 API는 아직 제공되지 않습니다. 사용량 집계 및 고정 요청/토큰 한도도 이 키 관리 함수에는 구현되어 있지 않습니다.
+
+## 다운로드
+
+네이티브 설치 파일은 소스 코드 릴리스와 별도로 관리됩니다.
+
+- [Windows, macOS, Linux, Android 설치 파일](https://github.com/xyock/xyock/releases/tag/app-downloads)
+- [XYOCK 다운로드 센터](https://xyock.github.io/xyock/download.html)
 
 ## 사용 기술
 
@@ -73,6 +94,13 @@ chmod +x start-xyock.command
 - 시크릿 채팅은 종단 간 암호화 기능이 아닙니다. 비밀번호나 금융 정보 등 민감한 정보는 입력하지 마세요.
 - 대화 기록 기능은 설정된 인증 및 데이터베이스 정책에 따라 달라집니다.
 - AI가 생성한 코드는 사용하기 전에 검토하고 테스트하세요.
+
+## 릴리스
+
+정식 소스 릴리스에는 미스터리한 버전 표기 **✦ XYOCK V.0.2 ✦**를 사용합니다. Git 태그는 정렬과 버전 관리가 쉽도록 `V.0.2`로 유지합니다.
+
+- [최신 릴리스](https://github.com/xyock/xyock/releases/latest)
+- [전체 릴리스](https://github.com/xyock/xyock/releases)
 
 ## 프로젝트 상태
 

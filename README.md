@@ -25,6 +25,7 @@
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Open-7AE5B3?style=for-the-badge&logo=github)](https://xyock.github.io/xyock/)
 [![Repository](https://img.shields.io/badge/GitHub-xyock%2Fxyock-181717?style=for-the-badge&logo=github)](https://github.com/xyock/xyock)
+[![Latest Release](https://img.shields.io/badge/Latest%20Release-V.0.2-9B8CFF?style=for-the-badge&logo=github)](https://github.com/xyock/xyock/releases/latest)
 
 An AI-powered chat interface that combines code assistance, conversational context, saved preferences, and a lightweight learning experience in one place.
 search url: https://xyock.github.io/xyock/help.html
@@ -51,6 +52,26 @@ The application is backed by a Supabase Edge Function, which forwards requests t
 - **AI learning terms** — Explore built-in AI terminology and related explanations.
 - **GitHub tools** — Access repository-oriented workflows exposed by the application.
 - **Model selection** — Choose from the model options configured in the application.
+- **API key management** — Signed-in users can create, reveal or hide, copy, download, list, and revoke personal `xyock_` keys.
+
+## XYOCK API keys
+
+The **API & Developers** area currently provides account-level API key management:
+
+- Keys use the `xyock_` prefix followed by 32 cryptographically random alphanumeric characters.
+- Each key can be named and given an expiration of 30, 90, 180, or 365 days.
+- Up to five active keys are allowed per account.
+- The full key is shown only once after creation. The database stores its SHA-256 hash and the final four characters, not the plaintext key.
+- Existing keys can be listed with masked values and revoked. The creation dialog also supports showing or hiding, copying, and downloading the newly created key.
+
+**Important:** this is currently an API-key management feature, not a public inference API. A third-party application cannot yet use these keys to call a documented XYOCK chat-completions endpoint. Usage metering and fixed request/token quotas are not implemented by this key-management function.
+
+## Downloads
+
+Native installer downloads are maintained separately from the source release:
+
+- [Windows, macOS, Linux, and Android installers](https://github.com/xyock/xyock/releases/tag/app-downloads)
+- [XYOCK download center](https://xyock.github.io/xyock/download.html)
 
 ## Live application
 
@@ -166,6 +187,13 @@ For a separate deployment:
 - **Secret Chat is not end-to-end encrypted.** Its password gate is a client-side access step, not cryptographic protection. Do not enter passwords, financial details, or other highly sensitive information. Requests sent to the AI backend may be processed by the configured model provider.
 - **Conversation history** depends on the configured authentication and database policies.
 - Treat AI-generated code and explanations as suggestions; review and test them before use.
+
+## Releases
+
+Published source releases use the mystery-style version label **✦ XYOCK V.0.2 ✦**. The Git tag remains `V.0.2` for a stable, sortable version identifier.
+
+- [Latest release](https://github.com/xyock/xyock/releases/latest)
+- [All releases](https://github.com/xyock/xyock/releases)
 
 ## Project status
 

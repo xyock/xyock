@@ -1,0 +1,53 @@
+name: Publish XYOCK mystery-version release
+
+on:
+  push:
+    branches:
+      - "release/V.*"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    name: Publish versioned release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME#release/}"
+          if [[ ! "$tag" =~ ^V\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Unexpected release branch: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: main
+          name: "✦ XYOCK ${{ steps.version.outputs.tag }} ✦"
+          body: |
+            ## ✦ XYOCK ${{ steps.version.outputs.tag }} ✦
+
+            ### Highlights
+            - Added the XYOCK API & Developers key-management area.
+            - Added secure account-scoped key creation, listing, and revocation.
+            - Added key reveal/hide, copy, and download controls.
+            - Updated project documentation in English and Korean.
+
+            ### Security
+            - API keys use the `xyock_` prefix and cryptographically secure random characters.
+            - Plaintext keys are returned once; only a SHA-256 hash and last four characters are stored.
+            - Up to five active keys per account, with configurable expiration.
+
+            **Scope note:** This release includes API-key management. A public third-party inference endpoint and usage metering are not included yet.
+          draft: false
+          prerelease: false
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
