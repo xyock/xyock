@@ -2539,11 +2539,9 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.msg || data.message || data.error_description || `signup HTTP ${res.status}`);
-      if (data.access_token && data.refresh_token) {
-        saveSession(toSession(data, email));
-        return "signed_in";
-      }
-      return "check_email";
+      // Account creation only stores the credentials. Always require a separate login
+      // so the YES/NO login approval email is sent for the first authenticated session too.
+      return "created";
     }
 
     async function login(email, password) {
@@ -2680,7 +2678,8 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
           rejected: "이메일에서 로그인을 거부했습니다.",
           expired: "로그인 확인 시간이 지났습니다. 다시 로그인해 주세요.",
           timeout: "이메일에서 Yes를 눌러 로그인 요청을 승인해 주세요.",
-          mail: "로그인 확인 이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요."
+          mail: "로그인 확인 이메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.",
+          mail_config: "이메일 발송 설정이 완료되지 않았습니다. 관리자에게 문의해 주세요."
         }[e.message] || "로그인 서버 오류가 발생했습니다. [" + String(e.message || "unknown") + "]";
 
         errEl.textContent = msg;
@@ -4835,8 +4834,10 @@ int main() {
         loginPending = true; errEl.textContent = "계정을 만드는 중...";
         try {
           const result = await signup(email, password);
-          if (result === "signed_in") { closeLoginModal(); updateUI(); addAIMessage(email + " 계정이 생성되고 로그인되었습니다.", "success"); }
-          else errEl.textContent = "가입 요청을 보냈습니다. 이메일 인증이 필요하면 이메일을 확인한 뒤 로그인하세요.";
+          if (result === "created") {
+            errEl.textContent = "계정 생성 요청을 처리했습니다. Supabase 인증 이메일이 도착했다면 먼저 확인해 주세요. 이후 이메일과 비밀번호로 로그인하면 본인 확인 메일이 발송됩니다.";
+            document.getElementById("loginPassword").value = "";
+          }
         } catch (e) { errEl.textContent = "회원가입 실패: " + e.message; }
         finally { loginPending = false; }
       });
