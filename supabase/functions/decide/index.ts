@@ -5,35 +5,111 @@ async function sha256Hex(text: string) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 const env = (k: string) => Deno.env.get(k) ?? "";
-function html(message: string, status = 200, form = "") {
-  return new Response(`<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>xyock 로그인 확인</title><body style="font-family:system-ui;background:#080b09;color:#f4f4f4;display:grid;place-items:center;min-height:90vh;padding:24px"><main style="max-width:420px;background:#141816;border:1px solid #29352e;border-radius:18px;padding:28px;text-align:center"><h2>${message}</h2>${form}<p style="color:#9aa79f">이 창은 닫으셔도 됩니다.</p></main></body></html>`, {status,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
+
+function html(title: string, message: string, status = 200, form = "") {
+  return new Response(`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>XYOCK login confirmation</title>
+</head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;box-sizing:border-box;background:#080b09;color:#f4f7f5;font-family:Arial,sans-serif">
+<main style="width:min(440px,100%);padding:30px;box-sizing:border-box;border:1px solid #29352e;border-radius:18px;background:#121916;text-align:center">
+<div style="font-size:12px;letter-spacing:3px;color:#8fe6b8;font-weight:700">XYOCK SECURITY</div>
+<h2 style="margin:18px 0 12px;font-size:22px">${title}</h2>
+<p style="color:#d4ded8;font-size:15px;line-height:1.65">${message}</p>
+${form}
+<p style="margin-top:24px;color:#829087;font-size:12px">This page can be closed after your choice.</p>
+</main>
+</body>
+</html>`, {
+    status,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Referrer-Policy": "no-referrer",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    },
+  });
 }
+
 Deno.serve(async (req) => {
   const url = new URL(req.url);
-  if (req.method !== "GET" && req.method !== "POST") return new Response("Method Not Allowed",{status:405,headers:{Allow:"GET, POST"}});
-  let id="", action="", token="";
+  if (req.method !== "GET" && req.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, POST" } });
+  }
+
+  let id = "", action = "", token = "";
   if (req.method === "GET") {
-    id=url.searchParams.get("id") ?? "";
-    action=url.searchParams.get("a") ?? "";
-    token=url.searchParams.get("t") ?? "";
+    id = url.searchParams.get("id") ?? "";
+    action = url.searchParams.get("a") ?? "";
+    token = url.searchParams.get("t") ?? "";
   } else {
-    const body=await req.formData().catch(()=>null);
-    if (!body) return html("요청 형식이 올바르지 않습니다.",400);
-    id=String(body.get("id") ?? "");
-    action=String(body.get("a") ?? "");
-    token=String(body.get("t") ?? "");
+    const body = await req.formData().catch(() => null);
+    if (!body) return html("Invalid request", "The request could not be read.", 400);
+    id = String(body.get("id") ?? "");
+    action = String(body.get("a") ?? "");
+    token = String(body.get("t") ?? "");
   }
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[a-f0-9]{64}$/i.test(token) || !["approve","reject"].includes(action)) return html("잘못된 링크입니다.",400);
-  const admin=createClient(env("SUPABASE_URL"),env("SUPABASE_SERVICE_ROLE_KEY"),{auth:{persistSession:false}});
-  const {data:row,error}=await admin.from("login_requests").select("id,status,expires_at,approve_hash,reject_hash").eq("id",id).maybeSingle();
-  if (error || !row || row.status!=="pending" || new Date(row.expires_at).getTime()<Date.now()) return html("만료되었거나 이미 처리된 요청입니다.",410);
-  const expected=action==="approve"?row.approve_hash:row.reject_hash;
-  if (!expected || (await sha256Hex(token))!==expected) return html("잘못된 링크입니다.",403);
+
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !/^[a-f0-9]{64}$/i.test(token) || !["approve", "reject"].includes(action)) {
+    return html("Invalid link", "This login confirmation link is invalid.", 400);
+  }
+
+  const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false },
+  });
+  const { data: row, error } = await admin
+    .from("login_requests")
+    .select("id,status,expires_at,approve_hash,reject_hash")
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error || !row || row.status !== "pending" || new Date(row.expires_at).getTime() < Date.now()) {
+    return html("Request expired", "This login request has expired or has already been handled.", 410);
+  }
+
+  const expected = action === "approve" ? row.approve_hash : row.reject_hash;
+  if (!expected || (await sha256Hex(token)) !== expected) {
+    return html("Invalid link", "This login confirmation link is invalid.", 403);
+  }
+
   if (req.method === "GET") {
-    const label=action==="approve"?"로그인 승인":"로그인 거절";
-    return html("로그인 요청을 확인해 주세요.",200,`<p>직접 요청한 로그인인지 확인한 뒤 아래 버튼을 눌러 주세요.</p><form method="POST"><input type="hidden" name="id" value="${id}"><input type="hidden" name="a" value="${action}"><input type="hidden" name="t" value="${token}"><button style="background:#a7f3d0;color:#06120c;border:0;border-radius:999px;padding:13px 26px;font-size:16px;font-weight:700;cursor:pointer" type="submit">${label} 확인</button></form>`);
+    const approve = action === "approve";
+    const title = approve ? "There was a login attempt with your email in XYOCK." : "Reject this login attempt?";
+    const message = approve
+      ? "If this was you, press YES to continue signing in. If this wasn't you, close this page and choose NO in the email."
+      : "If this wasn't you, press NO to reject the login request.";
+    const label = approve ? "YES, IT WAS ME" : "NO, IT WASN'T ME";
+    const color = approve ? "#a7f3d0" : "#fca5a5";
+    const foreground = approve ? "#06120c" : "#260909";
+    const form = `<form method="POST" style="margin-top:24px">
+      <input type="hidden" name="id" value="${id}">
+      <input type="hidden" name="a" value="${action}">
+      <input type="hidden" name="t" value="${token}">
+      <button type="submit" style="width:100%;padding:14px 20px;border:0;border-radius:999px;background:${color};color:${foreground};font-size:15px;font-weight:700;cursor:pointer">${label}</button>
+    </form>`;
+    return html("Confirm your choice", message, 200, form);
   }
-  const {data:updated,error:updateError}=await admin.from("login_requests").update({status:action==="approve"?"approved":"rejected"}).eq("id",id).eq("status","pending").gt("expires_at",new Date().toISOString()).select("id").maybeSingle();
-  if (updateError || !updated) return html("요청이 이미 처리되었거나 만료되었습니다.",409);
-  return html(action==="approve"?"로그인을 승인했습니다.":"로그인을 거절했습니다.");
+
+  const nextStatus = action === "approve" ? "approved" : "rejected";
+  const { data: updated, error: updateError } = await admin
+    .from("login_requests")
+    .update({ status: nextStatus })
+    .eq("id", id)
+    .eq("status", "pending")
+    .gt("expires_at", new Date().toISOString())
+    .select("id")
+    .maybeSingle();
+
+  if (updateError || !updated) {
+    return html("Request already handled", "This login request has already been handled or has expired.", 409);
+  }
+
+  return action === "approve"
+    ? html("Login approved", "Your login has been approved. Return to XYOCK to finish signing in.")
+    : html("Login rejected", "The login request was rejected. No login session will be issued.");
 });
