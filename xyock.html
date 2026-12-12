@@ -2323,7 +2323,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
 
     async function renderAIContent(container, value, instant = false) {
       const source = String(value ?? "");
-      const block = /<<<XYOCK_FILE\\s+name="([^"\\r\\n]+)"(?:\\s+type="([^"\\r\\n]+)")?\\s*>>>\\r?\\n([\\s\\S]*?)\\r?\\n<<<END_XYOCK_FILE>>>|```([^\\n`]*)\\n([\\s\\S]*?)```/g;
+      const block = /<<<XYOCK_FILE\s+name="([^"\r\n]+)"(?:\s+type="([^"\r\n]+)")?\s*>>>\r?\n([\s\S]*?)\r?\n<<<END_XYOCK_FILE>>>|\x60{3}([^\n\x60]*)\n([\s\S]*?)\x60{3}/g;
       let cursor = 0;
       let match;
       while ((match = block.exec(source))) {
