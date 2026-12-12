@@ -45,7 +45,15 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
   const { data, error } = await anon.auth.signInWithPassword({ email, password });
-  if (error || !data.session || !data.user?.email) {
+  if (error) {
+    const authMessage = String(error.message || "").toLowerCase();
+    if (authMessage.includes("email not confirmed")) {
+      return json({ error: "email_not_confirmed" }, 403);
+    }
+    console.warn("AUTH_LOGIN_REJECTED", error.status || "", error.code || "auth_error");
+    return json({ error: "invalid_credentials" }, 401);
+  }
+  if (!data.session || !data.user?.email) {
     return json({ error: "invalid_credentials" }, 401);
   }
 
