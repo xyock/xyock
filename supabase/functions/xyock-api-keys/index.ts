@@ -91,14 +91,15 @@ Deno.serve(async (req: Request) => {
         .from("xyock_api_keys")
         .select("id,name,key_last_four,status,created_at,expires_at,last_used_at,revoked_at")
         .eq("user_id", user.id)
+        .neq("status", "revoked")
         .order("created_at", { ascending: false })
         .limit(50);
       if (error) throw error;
       const now = Date.now();
       const keys = (data ?? []).map(row => ({
         ...row,
-        display_status: row.status === "revoked"
-          ? "revoked"
+        display_status: row.expires_at === null
+          ? "active"
           : new Date(row.expires_at).getTime() <= now ? "expired" : "active",
       }));
       return reply({ keys, max_active_keys: MAX_ACTIVE_KEYS }, 200, origin);
@@ -106,15 +107,19 @@ Deno.serve(async (req: Request) => {
 
     if (action === "create") {
       const name = safeName(body.name);
-      const expirationDays = Number(body.expirationDays);
+      const expirationDays = body.expirationDays === "never" || body.expirationDays === null
+        ? null
+        : Number(body.expirationDays);
       if (!name) return reply({ error: "Enter a name for this API key." }, 400, origin);
-      if (!VALID_EXPIRATION_DAYS.has(expirationDays)) {
-        return reply({ error: "Choose an expiration of 30, 90, 180, or 365 days." }, 400, origin);
+      if (expirationDays !== null && !VALID_EXPIRATION_DAYS.has(expirationDays)) {
+        return reply({ error: "Choose 30, 90, 180, 365 days, or no expiration." }, 400, origin);
       }
 
       const apiKey = PREFIX + makeRandomSuffix(32);
       const keyHash = await sha256Hex(apiKey);
-      const expiresAt = new Date(Date.now() + expirationDays * 24 * 60 * 60 * 1000).toISOString();
+      const expiresAt = expirationDays === null
+        ? null
+        : new Date(Date.now() + expirationDays * 24 * 60 * 60 * 1000).toISOString();
       const { data, error } = await admin
         .from("xyock_api_keys")
         .insert({

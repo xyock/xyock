@@ -6136,7 +6136,7 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
     }
     try{
       const result=await request("list");
-      const keys=Array.isArray(result.keys)?result.keys:[];
+      const keys=(Array.isArray(result.keys)?result.keys:[]).filter(key=>key.status!=="revoked"&&key.display_status!=="revoked");
       renderKeys(keys);
       listStatus.textContent=keys.length?"Your API keys are private to this account.":"";
     }catch(error){
