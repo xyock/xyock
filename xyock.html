@@ -2223,10 +2223,10 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
 
     async function renderAIContent(container, value, instant = false) {
       const source = String(value ?? "");
-      const fence = /```([^\n`]*)\n([\s\S]*?)```/g;
+      const block = /<<<XYOCK_FILE\\s+name="([^"\\r\\n]+)"(?:\\s+type="([^"\\r\\n]+)")?\\s*>>>\\r?\\n([\\s\\S]*?)\\r?\\n<<<END_XYOCK_FILE>>>|```([^\\n`]*)\\n([\\s\\S]*?)```/g;
       let cursor = 0;
       let match;
-      while ((match = fence.exec(source))) {
+      while ((match = block.exec(source))) {
         if (match.index > cursor) {
           const paragraph = document.createElement("div");
           paragraph.className = "ai-text";
@@ -2234,9 +2234,15 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
           await renderInlineAIText(paragraph, source.slice(cursor, match.index), instant);
         }
 
-        const code = match[2].replace(/\n$/, "");
-        const language = detectCodeLanguage(code, match[1]);
-        if (String(match[1] || "").trim().toLowerCase() === "xyock-visual") {
+        if (match[1] !== undefined) {
+          const fileCard=createXyockFileCard(match[1],match[3]);
+          if(fileCard)container.appendChild(fileCard);
+          else {const warning=document.createElement("div");warning.className="xy-file-card";warning.textContent="파일을 만들 수 없습니다. 파일이 너무 크거나 이름을 확인해 주세요.";container.appendChild(warning)}
+          cursor=block.lastIndex;scrollToBottom();continue;
+        }
+        const code = match[5].replace(/\n$/, "");
+        const language = detectCodeLanguage(code, match[4]);
+        if (String(match[4] || "").trim().toLowerCase() === "xyock-visual") {
           let parsedVisual = null;
           try { parsedVisual = JSON.parse(code); } catch (visualParseError) {
             console.warn("XYOCK visualization JSON could not be parsed:", visualParseError);
@@ -2244,7 +2250,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
           const visualCard = parsedVisual ? createXyockVisualCard(parsedVisual) : null;
           if (visualCard) {
             container.appendChild(visualCard);
-            cursor = fence.lastIndex;
+            cursor = block.lastIndex;
             scrollToBottom();
             continue;
           }
@@ -2334,7 +2340,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
         container.appendChild(card);
         await typewriterText(codeElement, code, instant);
         highlightCodeElement(codeElement, code, language);
-        cursor = fence.lastIndex;
+        cursor = block.lastIndex;
         scrollToBottom();
       }
 
