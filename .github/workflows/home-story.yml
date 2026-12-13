@@ -1,0 +1,86 @@
+name: Generate homepage story from README and latest release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "README.md"
+      - "README.ko.md"
+      - "logo.png"
+      - "scripts/generate_home_story.py"
+      - ".github/workflows/home-story.yml"
+  release:
+    types: [published, edited]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xyock-home-story-main
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    name: Build the current XYOCK homepage film
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the latest main branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install video rendering tools and Korean fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-cjk
+          python -m pip install --upgrade pip
+          python -m pip install Pillow
+
+      - name: Generate the video from README and latest release
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/generate_home_story.py
+
+      - name: Mirror homepage film into the public package directory
+        run: |
+          cp home-story.mp4 public/home-story.mp4
+          cp home-story-poster.jpg public/home-story-poster.jpg
+          cp home-story.json public/home-story.json
+          test -s home-story.mp4
+          test -s home-story-poster.jpg
+          test -s home-story.json
+          ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 home-story.mp4
+
+      - name: Commit refreshed video assets
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add home-story.mp4 home-story-poster.jpg home-story.json public/home-story.mp4 public/home-story-poster.jpg public/home-story.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The generated homepage film is already up to date."
+            exit 0
+          fi
+          git commit -m "chore: refresh README-driven homepage film"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Rebuild the downloadable XYOCK package
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/xyock-download.yml/dispatches" \
+            --method POST \
+            -f ref=main
