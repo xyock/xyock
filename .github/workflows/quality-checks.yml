@@ -30,7 +30,7 @@ jobs:
           package-manager-cache: false
 
       - name: Compile Python files
-        run: python -m py_compile app.py install-runtimes.py workflow.py scripts/check_frontend_scripts.py
+        run: python -m py_compile app.py install-runtimes.py workflow.py scripts/check_frontend_scripts.py scripts/generate_home_story.py
 
       - name: Check shell scripts
         run: bash -n start-xyock.command start-xyock.command.txt
