@@ -1,5 +1,4 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
-import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": "https://xyock.github.io",
@@ -28,9 +27,6 @@ async function sha256Hex(text: string) {
 const env = (k: string) => Deno.env.get(k) ?? "";
 const TTL_MS = 5 * 60 * 1000;
 
-// 메일 발신 주소 (네이버 계정 주소와 같아야 합니다)
-const FROM_ADDRESS = "unknown675@naver.com";
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return json({ error: "method" }, 405);
@@ -40,7 +36,6 @@ Deno.serve(async (req) => {
     return json({ error: "invalid" }, 400);
   }
 
-  // 1) 비밀번호 확인
   const anon = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), {
     auth: { persistSession: false },
   });
@@ -57,9 +52,11 @@ Deno.serve(async (req) => {
     return json({ error: "invalid_credentials" }, 401);
   }
 
-  // 2) 대기 요청 기록
-  const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
-    auth: { persistSession: false },
+  const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+  if (!serviceKey) return json({ error: "server" }, 503);
+
+  const admin = createClient(env("SUPABASE_URL"), serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
   const pollToken = randomHex();
   const approveToken = randomHex();
@@ -79,61 +76,38 @@ Deno.serve(async (req) => {
     })
     .select("id")
     .single();
+
   if (insErr || !row) {
     console.error("INSERT_ERROR", JSON.stringify(insErr));
     return json({ error: "server" }, 500);
   }
 
-  // 3) Send the decision email to the verified address returned by Supabase Auth.
-  // This supports common providers (Gmail, Naver, Outlook, etc.) without a domain allow-list.
-  const base = `${env("SUPABASE_URL")}/functions/v1/decide?id=${row.id}`;
-  const approveUrl = `${base}&a=approve&t=${approveToken}`;
-  const rejectUrl = `${base}&a=reject&t=${rejectToken}`;
+  const base = env("SUPABASE_URL") + "/functions/v1/decide?id=" + row.id;
+  const approveUrl = base + "&a=approve&t=" + approveToken;
+  const rejectUrl = base + "&a=reject&t=" + rejectToken;
 
-  const smtpUser = env("SMTP_USER");
-  const smtpPass = env("SMTP_PASS");
-  if (!smtpUser || !smtpPass) {
-    console.error("SMTP_CONFIG_MISSING");
-    await admin.from("login_requests").delete().eq("id", row.id);
-    return json({ error: "mail_config" }, 503);
-  }
-
-  const smtp = new SMTPClient({
-    connection: {
-      hostname: "smtp.naver.com",
-      port: 465,
-      tls: true,
-      auth: { username: smtpUser, password: smtpPass },
+  const mailResponse = await fetch(env("SUPABASE_URL") + "/functions/v1/xyock-mailer", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + serviceKey,
+      "apikey": serviceKey,
     },
-  });
-  try {
-    await smtp.send({
-      from: `xyock <${FROM_ADDRESS}>`,
+    body: JSON.stringify({
+      template: "login_approval",
       to: data.user.email,
-      subject: "[xyock] New login attempt",
-      content: "There was a login attempt with your email in XYOCK. If it was you, press Yes. If it wasn't, press No. This request expires in 5 minutes.",
-      html: `
-        <div style="margin:0;padding:32px 16px;background:#080b09;color:#f4f7f5;font-family:Arial,sans-serif">
-          <div style="max-width:480px;margin:0 auto;padding:28px;border:1px solid #29352e;border-radius:18px;background:#121916">
-            <div style="font-size:12px;letter-spacing:3px;color:#8fe6b8;font-weight:700">XYOCK SECURITY</div>
-            <h2 style="margin:18px 0 12px;font-size:22px">New login attempt</h2>
-            <p style="font-size:15px;line-height:1.65;color:#d4ded8">There was a login attempt with your email in XYOCK. If it was you, press Yes. If it wasn't, press No.</p>
-            <p style="font-size:12px;color:#9aa79f">This request expires in 5 minutes. The login will only continue after you confirm.</p>
-            <div style="margin:24px 0 12px">
-              <a href="${approveUrl}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 25px;border-radius:999px;background:#a7f3d0;color:#06120c;text-decoration:none;font-size:15px;font-weight:700">YES</a>
-              <a href="${rejectUrl}" style="display:inline-block;margin:0 8px 8px 0;padding:13px 25px;border:1px solid #68756e;border-radius:999px;background:#202a25;color:#f4f7f5;text-decoration:none;font-size:15px;font-weight:700">NO</a>
-            </div>
-            <p style="font-size:11px;color:#78867e">If this wasn't you, choose NO. Never forward this email or its links.</p>
-          </div>
-        </div>
-      `,
-    });
-  } catch (e) {
-    console.error("MAIL_ERROR", String(e));
+      approveUrl,
+      rejectUrl,
+    }),
+  });
+  const mailResult = await mailResponse.json().catch(() => ({}));
+
+  if (!mailResponse.ok || !mailResult.sent) {
+    console.error("LOGIN_APPROVAL_MAIL_FAILED", mailResult.error || mailResponse.status);
     await admin.from("login_requests").delete().eq("id", row.id);
-    return json({ error: "mail" }, 503);
-  } finally {
-    try { await smtp.close(); } catch { /* ignore */ }
+    return json({
+      error: mailResult.error === "mail_config" ? "mail_config" : "mail",
+    }, 503);
   }
 
   return json({ request_id: row.id, poll_token: pollToken, expires_in: 300 });
