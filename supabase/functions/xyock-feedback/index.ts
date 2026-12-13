@@ -8,15 +8,9 @@ const corsHeaders = {
   "Content-Type": "application/json; charset=utf-8",
 };
 
-const REPORT_EMAIL = "unknown675@naver.com";
 const validCategories = new Set(["incorrect", "unsafe", "harassment", "privacy", "spam", "other"]);
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: corsHeaders });
-
-const escapeHtml = (value: string) =>
-  value.replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[char] ?? char);
 
 function getAdminClient() {
   const url = Deno.env.get("SUPABASE_URL") ?? "";
@@ -48,44 +42,32 @@ async function deliverReport(report: {
   reason: string;
   created_at: string;
 }) {
-  const apiKey = Deno.env.get("RESEND_API_KEY") ?? "";
-  if (!apiKey) return { sent: false, status: "pending_config", error: null };
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
+  if (!serviceKey || !supabaseUrl) return { sent: false, status: "pending_config", error: null };
 
-  const from = Deno.env.get("RESEND_FROM_EMAIL") || "XYOCK Reports <onboarding@resend.dev>";
-  const answerText = report.answer_text || "(답변 내용 없음)";
-  const reason = report.reason || "(추가 설명 없음)";
-  const html = [
-    "<h2>XYOCK 답변 신고</h2>",
-    "<p><b>신고 ID:</b> " + escapeHtml(report.id) + "</p>",
-    "<p><b>답변 ID:</b> " + escapeHtml(report.answer_id) + "</p>",
-    "<p><b>신고 사유:</b> " + escapeHtml(report.category) + "</p>",
-    "<p><b>접수 시각:</b> " + escapeHtml(report.created_at) + "</p>",
-    "<h3>신고 설명</h3><pre style='white-space:pre-wrap;font-family:inherit'>" + escapeHtml(reason) + "</pre>",
-    "<h3>신고된 답변</h3><pre style='white-space:pre-wrap;font-family:inherit'>" + escapeHtml(answerText) + "</pre>",
-  ].join("");
-
-  const response = await fetch("https://api.resend.com/emails", {
+  const response = await fetch(supabaseUrl + "/functions/v1/xyock-mailer", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + apiKey },
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + serviceKey,
+      "apikey": serviceKey,
+    },
     body: JSON.stringify({
-      from,
-      to: [REPORT_EMAIL],
-      subject: "[xyock] 답변 신고 · " + report.category,
-      html,
-      text: [
-        "XYOCK 답변 신고",
-        "신고 ID: " + report.id,
-        "답변 ID: " + report.answer_id,
-        "신고 사유: " + report.category,
-        "접수 시각: " + report.created_at,
-        "신고 설명: " + reason,
-        "신고된 답변: " + answerText,
-      ].join("\n\n"),
+      template: "report_notice",
+      reportId: report.id,
+      answerId: report.answer_id,
+      answerText: report.answer_text,
+      category: report.category,
+      reason: report.reason,
+      createdAt: report.created_at,
     }),
   });
-  if (!response.ok) {
-    const detail = (await response.text().catch(() => "Email provider error")).slice(0, 500);
-    return { sent: false, status: "failed", error: detail };
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result.sent) {
+    const status = result.error === "mail_config" ? "pending_config" : "failed";
+    return { sent: false, status, error: String(result.error || "SMTP delivery failed").slice(0, 300) };
   }
   return { sent: true, status: "sent", error: null };
 }
