@@ -5017,7 +5017,7 @@ int main() {
   box-sizing:border-box;
   padding:14px 15px;
   margin:0 0 14px;
-  font-size:15px;
+  font-size:16px;
 }
 #loginModal .modal-btn{min-height:46px}
 #loginModal .social-login-stack{width:100%}
@@ -6970,6 +6970,37 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
   });
 })();
 </script>
+
+<style id="xy-mobile-focus-scroll-lock">
+@media (max-width: 620px) {
+  /* Keep the document viewport stationary when the chat input receives focus.
+     The conversation list remains the only vertically scrollable main area. */
+  html, body {
+    width: 100% !important;
+    height: 100% !important;
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+  body {
+    position: fixed !important;
+    inset: 0 !important;
+    height: 100dvh !important;
+    min-height: 0 !important;
+  }
+  #chat.chat-container {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  #searchInput,
+  #loginModal #loginEmail,
+  #loginModal #loginPassword {
+    font-size: 16px !important;
+  }
+}
+</style>
 </body>
 
 </html>
