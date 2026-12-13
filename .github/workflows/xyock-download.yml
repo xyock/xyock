@@ -43,8 +43,8 @@ jobs:
           test -s dist/XYOCK/index.html
           test -s dist/XYOCK/xyock.html
           test -s dist/XYOCK/home-story.mp4
-test -s dist/XYOCK/home-story-poster.jpg
-test -s dist/XYOCK/home-story.json
+          test -s dist/XYOCK/home-story-poster.jpg
+          test -s dist/XYOCK/home-story.json
           test -s dist/XYOCK/favicon/app-icon-512.png
 
           (cd dist && zip -qr XYOCK.zip XYOCK)
