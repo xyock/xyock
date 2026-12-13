@@ -1,0 +1,59 @@
+{
+  "generated_at": "2026-12-13T07:34:44.130785+00:00",
+  "repository": "xyock/xyock",
+  "readme_sha256": "b0acfc3d60f3ed0c7261a36a862c7a1265a685c5479124a48a28d865d4857884",
+  "release": {
+    "tag": "V.0.2",
+    "name": "✦ XYOCK V.0.2 ✦",
+    "published_at": "2026-12-12T03:20:09Z",
+    "url": "https://github.com/xyock/xyock/releases/tag/V.0.2",
+    "highlights": [
+      "Added the XYOCK API & Developers key-management area.",
+      "Added secure account-scoped key creation, listing, and revocation.",
+      "Added key reveal/hide, copy, and download controls.",
+      "Updated project documentation in English and Korean."
+    ]
+  },
+  "features": [
+    {
+      "title": "AI 채팅",
+      "description": "질문하고 아이디어를 탐색하며 프로그래밍 도움을 받을 수 있습니다."
+    },
+    {
+      "title": "코드 지원",
+      "description": "여러 프로그래밍 언어의 코드 작성과 설명을 요청할 수 있습니다."
+    },
+    {
+      "title": "대화 맥락",
+      "description": "이전 대화를 바탕으로 후속 질문을 이어갈 수 있습니다."
+    },
+    {
+      "title": "환경설정 기억",
+      "description": "저장한 선호 설정을 브라우저에 보관하고 이후 요청에 활용합니다."
+    },
+    {
+      "title": "시크릿 채팅",
+      "description": "일반 대화 기록과 분리된 별도 채팅 세션을 제공합니다."
+    },
+    {
+      "title": "대화 기록",
+      "description": "설정된 로그인 및 백엔드 기능에 따라 대화를 저장하고 다시 열 수 있습니다."
+    },
+    {
+      "title": "GitHub 도구",
+      "description": "저장소와 관련된 작업을 지원합니다."
+    },
+    {
+      "title": "모델 선택",
+      "description": "서비스에 설정된 AI 모델 중에서 선택할 수 있습니다."
+    }
+  ],
+  "video": {
+    "file": "home-story.mp4",
+    "poster": "home-story-poster.jpg",
+    "duration_seconds": 20.0,
+    "width": 1280,
+    "height": 720,
+    "fps": 24
+  }
+}
