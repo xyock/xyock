@@ -5022,6 +5022,56 @@ int main() {
   padding:14px 15px;
   margin:0 0 14px;
   font-size:16px;
+  border:1px solid #315843;
+  border-radius:15px;
+  background:linear-gradient(112deg,#101713 0%,#14231b 48%,#101713 100%);
+  background-size:220% 100%;
+  color:#e8f4ed;
+  outline:none;
+  box-shadow:0 0 0 1px rgba(91,157,116,.09),0 0 13px rgba(38,111,72,.10);
+  transition:border-color .22s ease,box-shadow .22s ease,background-position 1.4s ease,background-color .22s ease;
+  animation:xyLoginJadeSheen 9s ease-in-out infinite;
+}
+#loginModal .modal-input::placeholder{color:#87958c;opacity:1}
+#loginModal .modal-input:focus{
+  border-color:#68b78a;
+  background-position:100% 0;
+  box-shadow:0 0 0 2px rgba(83,166,112,.14),0 0 17px rgba(49,139,83,.22),inset 0 0 12px rgba(68,135,91,.06);
+}
+#loginModal .modal-input:-webkit-autofill,
+#loginModal .modal-input:-webkit-autofill:hover,
+#loginModal .modal-input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#e8f4ed;
+  caret-color:#e8f4ed;
+  -webkit-box-shadow:0 0 0 1000px #142019 inset,0 0 0 1px rgba(91,157,116,.16),0 0 13px rgba(38,111,72,.12);
+  border:1px solid #426d54;
+  border-radius:15px;
+}
+#loginModal #loginSubmit,
+#loginModal #signupSubmit{
+  min-height:48px;
+  border:1px solid #315843;
+  border-radius:15px;
+  background:linear-gradient(112deg,#101713 0%,#17271e 48%,#101713 100%);
+  background-size:220% 100%;
+  color:#c5e8d1;
+  box-shadow:0 0 0 1px rgba(91,157,116,.08),0 0 14px rgba(38,111,72,.11);
+  transition:border-color .22s ease,box-shadow .22s ease,background-position 1.2s ease,color .22s ease,transform .22s ease;
+  animation:xyLoginJadeSheen 9s ease-in-out infinite;
+}
+#loginModal #loginSubmit{border-color:#477b5a;color:#c4f0d1}
+#loginModal #loginSubmit:hover,
+#loginModal #signupSubmit:hover{
+  border-color:#75c596;
+  background-position:100% 0;
+  color:#e5ffed;
+  box-shadow:0 0 0 2px rgba(83,166,112,.12),0 0 19px rgba(49,139,83,.23);
+}
+#loginModal #loginSubmit:active,
+#loginModal #signupSubmit:active{transform:scale(.99)}
+@keyframes xyLoginJadeSheen{
+  0%,100%{background-position:0% 0;box-shadow:0 0 0 1px rgba(91,157,116,.07),0 0 11px rgba(38,111,72,.09)}
+  50%{background-position:100% 0;box-shadow:0 0 0 1px rgba(106,190,137,.13),0 0 15px rgba(38,111,72,.15)}
 }
 #loginModal .modal-btn{min-height:46px}
 #loginModal .social-login-stack{width:100%}
