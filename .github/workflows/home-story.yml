@@ -16,6 +16,7 @@ on:
 permissions:
   contents: write
   actions: write
+  pages: write
 
 concurrency:
   group: xyock-home-story-main
@@ -75,6 +76,14 @@ jobs:
           git commit -m "chore: refresh README-driven homepage film"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Request GitHub Pages rebuild
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          gh api "repos/${GITHUB_REPOSITORY}/pages/builds" --method POST
 
       - name: Rebuild the downloadable XYOCK package
         if: steps.commit.outputs.changed == 'true'
