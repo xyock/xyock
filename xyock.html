@@ -2532,15 +2532,18 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
     }
 
     async function signup(email, password) {
-      const res = await fetch(`${AUTH_URL}/signup`, {
+      const res = await fetch(FN_URL + "/create-account", {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.msg || data.message || data.error_description || `signup HTTP ${res.status}`);
-      // Account creation only stores the credentials. Always require a separate login
-      // so the YES/NO login approval email is sent for the first authenticated session too.
+      if (!res.ok) {
+        const error = new Error(data.error || "create-account failed");
+        error.code = data.error || "";
+        throw error;
+      }
+      if (!data.created || !data.emailSent) throw new Error("account_create_incomplete");
       return "created";
     }
 
@@ -4835,10 +4838,22 @@ int main() {
         try {
           const result = await signup(email, password);
           if (result === "created") {
-            errEl.textContent = "계정 생성 요청을 처리했습니다. Supabase 인증 이메일이 도착했다면 먼저 확인해 주세요. 이후 이메일과 비밀번호로 로그인하면 본인 확인 메일이 발송됩니다.";
+            errEl.textContent = "계정 정보가 Supabase에 저장됐고 확인 메일을 보냈습니다. 이메일에서 CONFIRM EMAIL을 누른 뒤, 이 창에서 로그인해 주세요. 로그인할 때 별도의 YES/NO 승인 메일이 발송됩니다.";
             document.getElementById("loginPassword").value = "";
           }
-        } catch (e) { errEl.textContent = "회원가입 실패: " + e.message; }
+        } catch (e) {
+          const signupMessage = {
+            invalid_email: "올바른 이메일 주소를 입력해 주세요.",
+            weak_password: "비밀번호는 6자 이상이어야 합니다. Supabase 비밀번호 정책도 확인해 주세요.",
+            rate_limited: "가입 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
+            account_unavailable: "계정을 만들 수 없습니다. 이미 가입한 주소라면 Login을 이용해 주세요.",
+            mail_config: "네이버 SMTP 발송 설정을 확인할 수 없습니다. 관리자 설정을 확인해 주세요.",
+            mail: "계정 생성 확인 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.",
+            profile_save_failed: "계정 프로필을 저장하지 못했습니다. 다시 시도해 주세요.",
+            account_create_incomplete: "계정 생성이 완료되지 않았습니다. 다시 시도해 주세요."
+          }[e.code || e.message] || ("회원가입 실패: " + String(e.message || "unknown"));
+          errEl.textContent = signupMessage;
+        }
         finally { loginPending = false; }
       });
 
