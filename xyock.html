@@ -1208,10 +1208,27 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
 </style>
 </head>
 
-<body><aside id="xySidebar" aria-label="xyock sidebar"><button class="xy-side-logo" id="xyMenuOpen" type="button" title="메뉴" aria-label="메뉴 열기" aria-expanded="false"><img src="logo.png" alt="xyock"><span class="xy-side-menu-glyph" aria-hidden="true">☰</span></button><div class="xy-side-tools"><button class="xy-side-btn" id="xySidebarPlugins" type="button" title="플러그인" aria-label="플러그인"><svg viewBox="0 0 24 24"><path d="M8 7V4a2 2 0 0 1 4 0v3m4 0V4a2 2 0 0 1 4 0v3M5 7h14v4a3 3 0 0 1-3 3h-2v6H9v-6H8a3 3 0 0 1-3-3V7Z"/></svg></button><button class="xy-side-btn" id="xySidebarSearch" type="button" title="대화에서 검색" aria-label="대화에서 검색"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="xy-side-btn xy-side-ai-btn" id="xySidebarAI" type="button" title="AI 모델 선택" aria-label="AI 모델 선택" aria-expanded="false"><span>AI</span></button><button class="xy-side-btn xy-side-reasoning-btn" id="xySidebarReasoning" type="button" title="추론 강도" aria-label="추론 강도 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8a3 3 0 0 0-3 3v.4a3.2 3.2 0 0 0-1.5 5.7 3.1 3.1 0 0 0 2.3 5.2A3.2 3.2 0 0 0 12 20V5.5a2.2 2.2 0 0 0-3-1.7Zm6 0a3 3 0 0 1 3 3v.4a3.2 3.2 0 0 1 1.5 5.7 3.1 3.1 0 0 1-2.3 5.2A3.2 3.2 0 0 1 12 20V5.5a2.2 2.2 0 0 1 3-1.7Z"/></svg></button><button class="xy-side-btn xy-side-newchat-btn" id="xySidebarNewChat" type="button" title="새 채팅" aria-label="새 채팅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="xy-side-btn xy-api-key-btn" id="xySidebarApiKey" type="button" title="API & Developers" aria-label="API & Developers"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/></svg><span class="xy-api-key-sparkle" aria-hidden="true">✦</span></button><button class="xy-side-btn xy-side-language-btn" id="xySidebarLanguageButton" type="button" title="Language" aria-label="Language" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button></div><div id="xySideAccountSlot" class="xy-side-account"></div></aside><div id="xySidebarLanguagePopover" class="xy-sidebar-language-popover xy-language-control" hidden role="dialog" aria-label="Language selector"><label for="xySidebarLanguage" data-i18n="language">Language</label><select id="xySidebarLanguage" class="xy-language-select" data-xy-language-select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option></select></div><div id="xyReasoningPopover" class="xy-reasoning-popover" hidden role="dialog" aria-label="추론 강도 선택"><div class="xy-reasoning-head"><strong>추론 강도</strong><button type="button" id="xyReasoningClose" aria-label="닫기">×</button></div><p>답변의 속도와 설명 깊이를 선택합니다.</p><div class="xy-reasoning-options"><button type="button" data-reasoning-level="fast"><strong>패스트</strong><small>빠른 응답 · 핵심 위주</small></button><button type="button" data-reasoning-level="balanced"><strong>밸런스</strong><small>속도와 설명의 균형 · 기본값</small></button><button type="button" data-reasoning-level="expert"><strong>엑스퍼트 <span class="xy-reasoning-login-mark" aria-label="로그인 필요">↪</span></strong><small>더 깊은 검토와 자세한 설명 · 로그인 필요</small></button></div><small class="xy-reasoning-note">모델이 지원하는 범위에서 답변의 검토 수준과 설명 깊이를 조정합니다.</small></div><div id="xyAiModelPopover" class="xy-ai-model-popover" hidden role="dialog" aria-label="AI model selection"><div class="xy-ai-model-head"><div><strong>AI Models</strong><small>선택한 모델로 대화합니다.</small></div><button type="button" id="xyAiModelClose" aria-label="닫기">×</button></div><div id="xyAiModelList" class="xy-ai-model-list"><button type="button" data-kilo-model="kilo-auto/free"><strong>Auto Free</strong><span>Kilo · 자동 라우팅 · 무료</span></button></div><p class="xy-ai-model-foot" id="xyAiModelStatus" aria-live="polite">Kilo 실시간 무료 모델 목록을 불러오는 중…</p></div><div id="xyConversationSearch" class="xy-search-pop" hidden role="dialog" aria-label="현재 대화 검색"><div class="xy-search-pop-head"><strong>대화 검색</strong><button id="xySearchClose" type="button" aria-label="닫기">×</button></div><input id="xyConversationSearchInput" type="search" placeholder="이 대화에서 찾기…" autocomplete="off"><div id="xyConversationSearchResults" aria-live="polite"></div></div>
+<body><aside id="xySidebar" aria-label="xyock sidebar"><button class="xy-side-logo" id="xyMenuOpen" type="button" title="메뉴" aria-label="메뉴 열기" aria-expanded="false"><img src="logo.png" alt="xyock"><span class="xy-side-menu-glyph" aria-hidden="true">☰</span></button><div class="xy-side-tools"><button class="xy-side-btn" id="xySidebarPlugins" type="button" title="플러그인" aria-label="플러그인"><svg viewBox="0 0 24 24"><path d="M8 7V4a2 2 0 0 1 4 0v3m4 0V4a2 2 0 0 1 4 0v3M5 7h14v4a3 3 0 0 1-3 3h-2v6H9v-6H8a3 3 0 0 1-3-3V7Z"/></svg></button><button class="xy-side-btn" id="xySidebarSearch" type="button" title="대화에서 검색" aria-label="대화에서 검색"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="xy-side-btn xy-side-voice-btn" id="xySidebarVoiceAssistant" type="button" title="XYOCK 음성 대화" aria-label="XYOCK 음성 대화" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v7.1a3.8 3.8 0 0 1-3.8 3.8h-5.1l-4.8 4v-4.1a3.8 3.8 0 0 1-2.3-3.5V5.8Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9.1v2.1m3-4v5.9m3-4.4v2.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><button class="xy-side-btn xy-side-ai-btn" id="xySidebarAI" type="button" title="AI 모델 선택" aria-label="AI 모델 선택" aria-expanded="false"><span>AI</span></button><button class="xy-side-btn xy-side-reasoning-btn" id="xySidebarReasoning" type="button" title="추론 강도" aria-label="추론 강도 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8a3 3 0 0 0-3 3v.4a3.2 3.2 0 0 0-1.5 5.7 3.1 3.1 0 0 0 2.3 5.2A3.2 3.2 0 0 0 12 20V5.5a2.2 2.2 0 0 0-3-1.7Zm6 0a3 3 0 0 1 3 3v.4a3.2 3.2 0 0 1 1.5 5.7 3.1 3.1 0 0 1-2.3 5.2A3.2 3.2 0 0 1 12 20V5.5a2.2 2.2 0 0 1 3-1.7Z"/></svg></button><button class="xy-side-btn xy-side-newchat-btn" id="xySidebarNewChat" type="button" title="새 채팅" aria-label="새 채팅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="xy-side-btn xy-api-key-btn" id="xySidebarApiKey" type="button" title="API & Developers" aria-label="API & Developers"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/></svg><span class="xy-api-key-sparkle" aria-hidden="true">✦</span></button><button class="xy-side-btn xy-side-language-btn" id="xySidebarLanguageButton" type="button" title="Language" aria-label="Language" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button></div><div id="xySideAccountSlot" class="xy-side-account"></div></aside><div id="xySidebarLanguagePopover" class="xy-sidebar-language-popover xy-language-control" hidden role="dialog" aria-label="Language selector"><label for="xySidebarLanguage" data-i18n="language">Language</label><select id="xySidebarLanguage" class="xy-language-select" data-xy-language-select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option></select></div><div id="xyReasoningPopover" class="xy-reasoning-popover" hidden role="dialog" aria-label="추론 강도 선택"><div class="xy-reasoning-head"><strong>추론 강도</strong><button type="button" id="xyReasoningClose" aria-label="닫기">×</button></div><p>답변의 속도와 설명 깊이를 선택합니다.</p><div class="xy-reasoning-options"><button type="button" data-reasoning-level="fast"><strong>패스트</strong><small>빠른 응답 · 핵심 위주</small></button><button type="button" data-reasoning-level="balanced"><strong>밸런스</strong><small>속도와 설명의 균형 · 기본값</small></button><button type="button" data-reasoning-level="expert"><strong>엑스퍼트 <span class="xy-reasoning-login-mark" aria-label="로그인 필요">↪</span></strong><small>더 깊은 검토와 자세한 설명 · 로그인 필요</small></button></div><small class="xy-reasoning-note">모델이 지원하는 범위에서 답변의 검토 수준과 설명 깊이를 조정합니다.</small></div><div id="xyAiModelPopover" class="xy-ai-model-popover" hidden role="dialog" aria-label="AI model selection"><div class="xy-ai-model-head"><div><strong>AI Models</strong><small>선택한 모델로 대화합니다.</small></div><button type="button" id="xyAiModelClose" aria-label="닫기">×</button></div><div id="xyAiModelList" class="xy-ai-model-list"><button type="button" data-kilo-model="kilo-auto/free"><strong>Auto Free</strong><span>Kilo · 자동 라우팅 · 무료</span></button></div><p class="xy-ai-model-foot" id="xyAiModelStatus" aria-live="polite">Kilo 실시간 무료 모델 목록을 불러오는 중…</p></div><div id="xyConversationSearch" class="xy-search-pop" hidden role="dialog" aria-label="현재 대화 검색"><div class="xy-search-pop-head"><strong>대화 검색</strong><button id="xySearchClose" type="button" aria-label="닫기">×</button></div><input id="xyConversationSearchInput" type="search" placeholder="이 대화에서 찾기…" autocomplete="off"><div id="xyConversationSearchResults" aria-live="polite"></div></div>
   <header><div class="header-icons"><span class="mode-indicator" id="modeIndicator">xyock</span><div class="auth-col"><button class="login-btn" id="loginBtn" type="button" hidden onclick="if(typeof openLoginModal==='function')openLoginModal();else document.getElementById('loginModal')?.classList.add('show')">login</button><button class="xy-header-secret" id="xyHeaderSecretChat" type="button" data-xy-go="secret" title="Secret Chat" aria-label="Secret Chat 시작"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5c1.7-3.1 4.7-5 9-5s7.3 1.9 9 5M5 10.5h14l-1.2 5.2a2 2 0 0 1-2 1.5h-1.2a2 2 0 0 1-1.9-1.4L12 14l-.7 1.8a2 2 0 0 1-1.9 1.4H8.2a2 2 0 0 1-2-1.5L5 10.5Z"/><path d="M8 10.5v1m8-1v1"/></svg></button></div></div></header>
 
-<section class="xy-screen" id="xyMenu"><div class="xy-screen-head"><div class="xy-screen-title" data-i18n="menu">메뉴</div><button class="xy-close" data-xy-close="xyMenu">닫기 ✕</button></div><nav class="xy-menu-list"><div class="xy-chats-section"><div class="xy-chats-heading" data-i18n="chats">Chats</div><div id="xyChatsList" class="xy-chats-list" aria-live="polite"><div class="xy-chats-empty" data-i18n="chatsEmpty">로그인하면 대화가 여기에 표시됩니다.</div></div></div><button class="xy-menu-link xy-menu-newchat" data-xy-go="newchat"><span class="xy-menu-link-label"><svg class="xy-menu-newchat-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.2H4.7A1.7 1.7 0 0 0 3 4.9v10.4A1.7 1.7 0 0 0 4.7 17h10.4a1.7 1.7 0 0 0 1.7-1.7V8.2M8 12l.5-2.5 7.7-7.7a1.8 1.8 0 0 1 2.5 2.5L11 11.9 8 12Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="newchat">새 대화</span></span><span>›</span></button><button class="xy-menu-link xy-menu-ai-model-link" id="xyMenuAIModelBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span>◉　AI 모델</span><span id="xyMenuAIModelValue">Auto Free　›</span></button><button class="xy-menu-link xy-reasoning-menu-link" id="xyReasoningMenuBtn" type="button"><span data-i18n="reasoning">◈　추론 강도</span><span id="xyReasoningMenuValue">밸런스　›</span></button><div class="xy-nav-label" data-i18n="workspace">WORKSPACE</div><button class="xy-menu-link" data-xy-go="project"><span data-i18n="project">⌂　Project</span><span>›</span></button><button class="xy-menu-link" data-xy-go="codes"><span data-i18n="code">⌘　Code</span><span>›</span></button><button class="xy-menu-link" data-xy-go="plugins"><span data-i18n="plugins">⌘　Plugins</span><span>›</span></button><button class="xy-menu-link xy-api-menu-btn" id="xyApiKeyMenuBtn" type="button" aria-label="API & Developers"><span class="xy-menu-link-label"><svg class="xy-api-menu-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>API &amp; Developers</span><span class="xy-api-menu-sparkle" aria-hidden="true">✦</span></span><span>›</span></button><button class="xy-menu-link" data-xy-go="review"><span>✓　Review</span><span>›</span></button><div class="xy-nav-label" data-i18n="personal">PERSONAL</div><button class="xy-menu-link" data-xy-go="secret"><span data-i18n="secret">◉　Secret Chat</span><span class="xy-secret-tag" data-i18n="privateSession">PRIVATE SESSION</span></button><button class="xy-menu-link" data-xy-go="readme"><span data-i18n="documentation">Documentation</span><span>↗</span></button><div class="xy-menu-language-control xy-language-control"><label for="xyMenuLanguage" data-i18n="language">Language</label><select id="xyMenuLanguage" class="xy-language-select" data-xy-language-select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option></select></div></nav><div class="xy-menu-footer"><button type="button" id="xyProfileTrigger" class="xy-profile-trigger" aria-haspopup="true" aria-expanded="false"><span class="xy-profile-avatar" id="xyProfileAvatar">◉</span><span class="xy-profile-identity"><strong id="xyProfileName">로그인</strong><small id="xyProfileProvider">계정 프로필</small></span><span class="xy-profile-chevron">⌃</span></button><div class="xy-profile-popover" id="xyProfilePopover" hidden><button type="button" data-profile-open="account" data-i18n="settings">Account settings</button><button type="button" data-profile-open="personalize" data-i18n="personalize">Personalize</button><button type="button" id="xyProfileLoginAction" data-i18n="login">Log in</button></div></div></section>
+<section class="xy-screen" id="xyMenu"><div class="xy-screen-head"><div class="xy-screen-title" data-i18n="menu">메뉴</div><button class="xy-close" data-xy-close="xyMenu">닫기 ✕</button></div><nav class="xy-menu-list"><div class="xy-chats-section"><div class="xy-chats-heading" data-i18n="chats">Chats</div><div id="xyChatsList" class="xy-chats-list" aria-live="polite"><div class="xy-chats-empty" data-i18n="chatsEmpty">로그인하면 대화가 여기에 표시됩니다.</div></div></div><button class="xy-menu-link xy-menu-newchat" data-xy-go="newchat"><span class="xy-menu-link-label"><svg class="xy-menu-newchat-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.8 3.2H4.7A1.7 1.7 0 0 0 3 4.9v10.4A1.7 1.7 0 0 0 4.7 17h10.4a1.7 1.7 0 0 0 1.7-1.7V8.2M8 12l.5-2.5 7.7-7.7a1.8 1.8 0 0 1 2.5 2.5L11 11.9 8 12Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="newchat">새 대화</span></span><span>›</span></button><button class="xy-menu-link xy-voice-menu-link" id="xyMenuVoiceAssistant" type="button" aria-haspopup="dialog"><span class="xy-menu-action-label"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v7.1a3.8 3.8 0 0 1-3.8 3.8h-5.1l-4.8 4v-4.1a3.8 3.8 0 0 1-2.3-3.5V5.8Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9.1v2.1m3-4v5.9m3-4.4v2.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>음성 대화</span></span><span class="xy-voice-menu-tag">VOICE</span></button><button class="xy-menu-link xy-menu-ai-model-link" id="xyMenuAIModelBtn" type="button" aria-haspopup="dialog" aria-expanded="false"><span>◉　AI 모델</span><span id="xyMenuAIModelValue">Auto Free　›</span></button><button class="xy-menu-link xy-reasoning-menu-link" id="xyReasoningMenuBtn" type="button"><span data-i18n="reasoning">◈　추론 강도</span><span id="xyReasoningMenuValue">밸런스　›</span></button><div class="xy-nav-label" data-i18n="workspace">WORKSPACE</div><button class="xy-menu-link" data-xy-go="project"><span data-i18n="project">⌂　Project</span><span>›</span></button><button class="xy-menu-link" data-xy-go="codes"><span data-i18n="code">⌘　Code</span><span>›</span></button><button class="xy-menu-link" data-xy-go="plugins"><span data-i18n="plugins">⌘　Plugins</span><span>›</span></button><button class="xy-menu-link xy-api-menu-btn" id="xyApiKeyMenuBtn" type="button" aria-label="API & Developers"><span class="xy-menu-link-label"><svg class="xy-api-menu-key" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>API &amp; Developers</span><span class="xy-api-menu-sparkle" aria-hidden="true">✦</span></span><span>›</span></button><button class="xy-menu-link" data-xy-go="review"><span>✓　Review</span><span>›</span></button><div class="xy-nav-label" data-i18n="personal">PERSONAL</div><button class="xy-menu-link" data-xy-go="secret"><span data-i18n="secret">◉　Secret Chat</span><span class="xy-secret-tag" data-i18n="privateSession">PRIVATE SESSION</span></button><button class="xy-menu-link" data-xy-go="readme"><span data-i18n="documentation">Documentation</span><span>↗</span></button><div class="xy-menu-language-control xy-language-control"><label for="xyMenuLanguage" data-i18n="language">Language</label><select id="xyMenuLanguage" class="xy-language-select" data-xy-language-select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option></select></div></nav><div class="xy-menu-footer"><button type="button" id="xyProfileTrigger" class="xy-profile-trigger" aria-haspopup="true" aria-expanded="false"><span class="xy-profile-avatar" id="xyProfileAvatar">◉</span><span class="xy-profile-identity"><strong id="xyProfileName">로그인</strong><small id="xyProfileProvider">계정 프로필</small></span><span class="xy-profile-chevron">⌃</span></button><div class="xy-profile-popover" id="xyProfilePopover" hidden><button type="button" data-profile-open="account" data-i18n="settings">Account settings</button><button type="button" data-profile-open="personalize" data-i18n="personalize">Personalize</button><button type="button" id="xyProfileLoginAction" data-i18n="login">Log in</button></div></div></section>
+<div id="xyVoiceAssistant" class="xy-voice-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="xyVoiceTitle">
+  <section class="xy-voice-panel" id="xyVoicePanel" data-phase="ready">
+    <div class="xy-voice-head">
+      <div><span class="xy-voice-eyebrow">XYOCK · VOICE MODE</span><h2 id="xyVoiceTitle">음성 대화</h2></div>
+      <button type="button" id="xyVoiceClose" class="xy-voice-close" aria-label="음성 대화 닫기">×</button>
+    </div>
+    <div class="xy-voice-mascot-wrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" src="voice-assistant-mascot.svg" alt="XYOCK 캐릭터"></div>
+    <div id="xyVoiceStatus" class="xy-voice-status" role="status" aria-live="polite">말해 봐. 듣고 있을게.</div>
+    <p id="xyVoiceTranscript" class="xy-voice-transcript">목소리로 질문하면 XYOCK이 답해 줄게.</p>
+    <div id="xyVoiceAnswer" class="xy-voice-answer" aria-live="polite"></div>
+    <div class="xy-voice-controls">
+      <button type="button" id="xyVoiceMicButton" class="xy-voice-mic-button"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v7.1a3.8 3.8 0 0 1-3.8 3.8h-5.1l-4.8 4v-4.1a3.8 3.8 0 0 1-2.3-3.5V5.8Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9.1v2.1m3-4v5.9m3-4.4v2.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg><span>말하기</span></button>
+      <button type="button" id="xyVoiceEndButton" class="xy-voice-end-button">대화 종료</button>
+    </div>
+    <p class="xy-voice-footnote">마이크 권한을 허용해 줘. 답변은 기기의 음성으로 읽어 줘.</p>
+  </section>
+</div>
 <section class="xy-screen" id="xyApiKeys" aria-label="API & Developers">
   <div class="xy-api-wrap">
     <div class="xy-screen-head xy-api-page-head">
@@ -1722,6 +1739,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       renderAIContent(bubble, text).then(() => {
         appendAnswerFeedback(bubble);
         appendGuestLoginFooter(bubble);
+        window.xyockVoiceAssistant?.speakResponse?.(String(text ?? ""));
         if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
       }).catch(error => console.error("AI response rendering failed:", error));
     }
@@ -3498,6 +3516,7 @@ int main() {
           appendGuestLoginFooter(pending);
           if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
           scrollToBottom();
+          window.xyockVoiceAssistant?.speakResponse?.(answer);
         } catch (error) {
           const message = "XYOCK AI 오류: " + (error?.message || "브라우저 추론을 완료하지 못했습니다.");
           pending.dataset.rawContent = message;
@@ -3507,6 +3526,7 @@ int main() {
           appendGuestLoginFooter(pending);
           if (!restoringConversation && !window.__xyockSecretMode) queueSaveConversation();
           console.error("XYOCK AI browser inference failed:", error);
+          window.xyockVoiceAssistant?.speakResponse?.(message);
         }
         return;
       }
@@ -3761,6 +3781,7 @@ int main() {
         pending.dataset.rawContent = parsedPlan.visibleText || "변경 요청을 처리했습니다.";
         pending.dataset.sources = JSON.stringify(responseSources);
         await renderAIContent(pending, pending.dataset.rawContent);
+        window.xyockVoiceAssistant?.speakResponse?.(pending.dataset.rawContent);
         appendAnswerFeedback(pending);
         setWorkStage("completed");
         if (githubCommitReady) {
@@ -3797,6 +3818,7 @@ int main() {
         pending.parentElement?.classList.add("error");
         // Keep local answer-feedback controls available when the AI request fails too.
         appendAnswerFeedback(pending);
+        window.xyockVoiceAssistant?.speakResponse?.(pending.textContent || "");
       }
 
       if (!window.__xyockSecretMode) queueSaveConversation();
@@ -6084,6 +6106,284 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
       console.warn("xyock voice recognition start failed:", error);
     }
   });
+})();
+</script>
+
+
+<style id="xyock-voice-assistant-style">
+.xy-side-voice-btn{border:1px solid #315843!important;background:linear-gradient(145deg,#14251e,#0e1712)!important;color:#bfead0!important;box-shadow:0 0 13px rgba(45,125,78,.13)}
+.xy-side-voice-btn svg{width:23px!important;height:23px!important;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xy-side-voice-btn:hover{border-color:#79dca1!important;color:#e0ffeb!important;box-shadow:0 0 18px rgba(75,180,111,.28)!important}
+.xy-voice-menu-link{margin:8px 0 4px!important;border:1px solid #315843!important;border-radius:13px!important;padding:13px 12px!important;background:linear-gradient(100deg,#14251e,#101914)!important;color:#c9efd7!important}
+.xy-voice-menu-link:hover{background:#1b3024!important;border-color:#70c991!important;color:#effff4!important}
+.xy-voice-menu-link .xy-menu-action-label{display:inline-flex;align-items:center;gap:11px}
+.xy-voice-menu-link svg{width:20px;height:20px;flex:0 0 20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.xy-voice-menu-tag{font-size:9px;letter-spacing:1.3px;color:#87c99f}
+.xy-voice-overlay{position:fixed;inset:0;z-index:120500;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(3,8,5,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.xy-voice-overlay[hidden]{display:none!important}
+.xy-voice-panel{position:relative;width:min(440px,100%);max-height:min(90dvh,780px);overflow:auto;padding:23px 25px 19px;border:1px solid #345742;border-radius:28px;background:radial-gradient(ellipse at 50% 18%,rgba(49,110,72,.2),transparent 44%),linear-gradient(155deg,#111b15,#080d0a 75%);color:#e9f5ed;box-shadow:0 26px 90px #000c,0 0 28px rgba(49,132,79,.13);text-align:center}
+.xy-voice-head{display:flex;align-items:center;justify-content:space-between;text-align:left}
+.xy-voice-eyebrow{display:block;color:#80bc91;font-size:9px;font-weight:750;letter-spacing:2px}
+.xy-voice-head h2{margin:4px 0 0;color:#effaf2;font-size:21px;font-weight:570;letter-spacing:-.4px}
+.xy-voice-close{width:34px;height:34px;border:1px solid #33453a;border-radius:11px;background:#131d16;color:#bfd0c4;font-size:22px;line-height:1;cursor:pointer}
+.xy-voice-mascot-wrap{position:relative;display:grid;place-items:center;width:230px;height:205px;margin:8px auto 0}
+.xy-voice-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(81,176,110,.2),rgba(52,123,77,.06) 58%,transparent 73%);filter:blur(3px);animation:xyVoiceGlow 3.2s ease-in-out infinite}
+.xy-voice-mascot{position:relative;z-index:1;width:205px;height:190px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(0,0,0,.3))}
+.xy-voice-panel[data-phase="listening"] .xy-voice-glow{animation-duration:1.25s;background:radial-gradient(circle,rgba(100,213,144,.3),rgba(52,151,88,.1) 58%,transparent 73%)}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-glow{animation-duration:.85s;background:radial-gradient(circle,rgba(119,203,152,.28),rgba(52,151,88,.08) 58%,transparent 73%)}
+@keyframes xyVoiceGlow{0%,100%{transform:scale(.88);opacity:.58}50%{transform:scale(1.12);opacity:1}}
+.xy-voice-status{min-height:25px;margin:0;color:#d8f2e0;font-size:16px;font-weight:650;letter-spacing:-.2px}
+.xy-voice-transcript{min-height:24px;margin:10px 0 0;color:#9fb4a5;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.xy-voice-answer{max-height:112px;overflow:auto;margin:8px 0 0;padding:0 7px;color:#cbd9cf;font-size:12px;line-height:1.6;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere}
+.xy-voice-controls{display:flex;gap:9px;margin-top:18px}
+.xy-voice-controls button{min-height:46px;border-radius:14px;font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s,transform .18s}
+.xy-voice-mic-button{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;border:1px solid #548866;background:linear-gradient(130deg,#1d432b,#14291c);color:#d9f7e2;box-shadow:0 0 17px rgba(51,148,83,.14)}
+.xy-voice-mic-button:hover{border-color:#8bd4a4;box-shadow:0 0 20px rgba(70,177,105,.24)}
+.xy-voice-mic-button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.xy-voice-end-button{flex:0 0 112px;border:1px solid #39463d;background:#121914;color:#b7c6bc}
+.xy-voice-end-button:hover{border-color:#82998a;background:#1a251d;color:#f1f7f2}
+.xy-voice-footnote{margin:13px 0 0;color:#718178;font-size:10px;line-height:1.5}
+@media(max-width:620px){
+ .xy-voice-overlay{align-items:flex-end;padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 10px)}
+ .xy-voice-panel{width:100%;max-height:min(86dvh,720px);padding:18px 18px 15px;border-radius:25px}
+ .xy-voice-mascot-wrap{height:172px;width:200px;margin-top:2px}
+ .xy-voice-mascot{width:175px;height:164px}
+ .xy-voice-glow{width:135px;height:135px}
+ .xy-voice-status{font-size:15px}
+ .xy-voice-end-button{flex-basis:104px}
+}
+@media(prefers-reduced-motion:reduce){.xy-voice-glow{animation:none!important}}
+body.xy-light .xy-voice-overlay{background:rgba(234,243,237,.76)}
+body.xy-light .xy-voice-panel{background:radial-gradient(ellipse at 50% 18%,rgba(75,155,103,.13),transparent 44%),linear-gradient(155deg,#fafffb,#edf5ef 75%);color:#1a2c20;border-color:#b9d5c2}
+body.xy-light .xy-voice-head h2,body.xy-light .xy-voice-status{color:#1e3c29}
+body.xy-light .xy-voice-transcript{color:#617c6a}
+body.xy-light .xy-voice-answer{color:#334c3a}
+body.xy-light .xy-voice-close,body.xy-light .xy-voice-end-button{background:#f4faf5;color:#415a49;border-color:#cadbcf}
+body.xy-light .xy-voice-footnote{color:#75877a}
+body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7fbf8)!important;color:#285c3c!important}
+</style>
+<script id="xyock-voice-assistant-controller">
+(() => {
+  if (window.__xyockVoiceAssistantInstalled) return;
+  window.__xyockVoiceAssistantInstalled = true;
+  const overlay = document.getElementById("xyVoiceAssistant");
+  const panel = document.getElementById("xyVoicePanel");
+  const status = document.getElementById("xyVoiceStatus");
+  const transcript = document.getElementById("xyVoiceTranscript");
+  const answer = document.getElementById("xyVoiceAnswer");
+  const micButton = document.getElementById("xyVoiceMicButton");
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const openButtons = [
+    document.getElementById("xySidebarVoiceAssistant"),
+    document.getElementById("xyMenuVoiceAssistant")
+  ].filter(Boolean);
+  let active = false;
+  let phase = "ready";
+  let recognition = null;
+  let lastError = "";
+  let finalText = "";
+  let interimText = "";
+  let restartHandle = 0;
+
+  const locale = () => {
+    const selected = document.querySelector("[data-xy-language-select]")?.value || document.documentElement.lang || navigator.language || "ko";
+    return ({ko:"ko-KR",en:"en-US",ja:"ja-JP","zh-CN":"zh-CN",es:"es-ES",fr:"fr-FR",de:"de-DE","pt-BR":"pt-BR"})[selected] || selected;
+  };
+  const setPhase = (next, message) => {
+    phase = next;
+    if (panel) panel.dataset.phase = next;
+    if (status) status.textContent = message;
+    if (micButton) {
+      micButton.querySelector("span").textContent =
+        next === "listening" ? "듣는 중 · 중지" :
+        next === "speaking" ? "건너뛰고 말하기" :
+        next === "thinking" ? "답변 준비 중…" : "다시 말하기";
+      micButton.disabled = next === "thinking";
+    }
+  };
+  const clearRestart = () => {
+    if (restartHandle) window.clearTimeout(restartHandle);
+    restartHandle = 0;
+  };
+  const stopRecognition = () => {
+    const current = recognition;
+    recognition = null;
+    if (current) {
+      current.onend = null;
+      try { current.abort(); } catch (_) {}
+    }
+  };
+  const close = () => {
+    active = false;
+    clearRestart();
+    stopRecognition();
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+    if (overlay) overlay.hidden = true;
+    setPhase("ready", "말해 봐. 듣고 있을게.");
+  };
+  const show = () => {
+    if (!overlay) return;
+    overlay.hidden = false;
+    active = true;
+    if (transcript) transcript.textContent = "목소리로 질문하면 XYOCK이 답해 줄게.";
+    if (answer) answer.textContent = "";
+    if (!Recognition) {
+      setPhase("unsupported", "이 브라우저에서는 음성 인식을 사용할 수 없어.");
+      if (transcript) transcript.textContent = "음성 인식이 지원되는 최신 Safari 또는 Chrome에서 사용해 줘.";
+      return;
+    }
+    startListening();
+  };
+  const sendRecognizedText = text => {
+    const phrase = String(text || "").trim();
+    if (!phrase || !active) return;
+    const input = document.getElementById("searchInput");
+    const sendButton = document.getElementById("sendBtn");
+    if (!input || !sendButton) {
+      setPhase("ready", "채팅 입력창을 찾지 못했어. 다시 시도해 줘.");
+      return;
+    }
+    input.value = phrase;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    if (sendButton.disabled) {
+      setPhase("ready", "현재 답변을 마친 뒤 다시 말해 줘.");
+      return;
+    }
+    setPhase("thinking", "질문을 보냈어. 답변을 준비하고 있어…");
+    sendButton.click();
+  };
+  function startListening() {
+    if (!active || !Recognition) return;
+    clearRestart();
+    if (recognition) return;
+    try { window.speechSynthesis?.cancel(); } catch (_) {}
+    finalText = "";
+    interimText = "";
+    lastError = "";
+    if (transcript) transcript.textContent = "말하는 동안 여기에 인식된 내용이 표시돼.";
+    const instance = new Recognition();
+    recognition = instance;
+    instance.lang = locale();
+    instance.continuous = false;
+    instance.interimResults = true;
+    instance.maxAlternatives = 1;
+    instance.onstart = () => {
+      if (active) setPhase("listening", "듣고 있어. 편하게 말해 줘.");
+    };
+    instance.onresult = event => {
+      let finalPart = "";
+      let interimPart = "";
+      for (let i = event.resultIndex || 0; i < event.results.length; i++) {
+        const item = event.results[i];
+        const value = String(item?.[0]?.transcript || "");
+        if (item?.isFinal) finalPart += value;
+        else interimPart += value;
+      }
+      if (finalPart) finalText += finalPart;
+      interimText = interimPart;
+      if (transcript) transcript.textContent = (finalText + " " + interimText).trim() || "듣고 있어…";
+    };
+    instance.onerror = event => {
+      lastError = event.error || "unknown";
+      const messages = {
+        "not-allowed":"마이크 권한을 허용해 줘.",
+        "service-not-allowed":"브라우저의 음성 인식 서비스를 사용할 수 없어.",
+        "network":"음성 인식 서비스 연결을 확인해 줘.",
+        "no-speech":"목소리가 들리지 않았어. 다시 말해 줘.",
+        "audio-capture":"사용할 수 있는 마이크를 찾지 못했어."
+      };
+      if (active) setPhase("ready", messages[lastError] || "음성을 인식하지 못했어. 다시 시도해 줘.");
+    };
+    instance.onend = () => {
+      if (recognition === instance) recognition = null;
+      if (!active) return;
+      const phrase = finalText.trim();
+      if (phrase) sendRecognizedText(phrase);
+      else if (phase === "listening" || lastError) setPhase("ready", lastError ? (status?.textContent || "다시 말해 줘.") : "음성을 듣지 못했어. 다시 말하기를 눌러 줘.");
+    };
+    try { instance.start(); }
+    catch (error) {
+      recognition = null;
+      setPhase("ready", "마이크를 시작하지 못했어. 브라우저 권한을 확인해 줘.");
+      console.warn("XYOCK voice assistant recognition start failed:", error);
+    }
+  }
+  const cleanForSpeech = value => {
+    let text = String(value || "");
+    text = text.replace(/<<<XYOCK_FILE[\s\S]*?<<<END_XYOCK_FILE>>>/g, "첨부 파일을 만들었어. 화면에서 확인해 줘.");
+    text = text.replace(/\x60{3}[\s\S]*?\x60{3}/g, "코드는 화면에서 확인해 줘.");
+    text = text.replace(/<[^>]*>/g, " ");
+    text = text.replace(/\[([^\]]+)\]\((?:https?:\/\/)[^)]+\)/g, "$1");
+    text = text.replace(/https?:\/\/\S+/g, "링크");
+    text = text.replace(/(^|\s)[#>*_~\x60]+/g, " ");
+    text = text.replace(/[\t ]+/g, " ").replace(/\n{2,}/g, ". ").trim();
+    if (text.length > 1500) text = text.slice(0, 1500) + ". 자세한 내용은 화면에서 확인해 줘.";
+    return text;
+  };
+  const speakResponse = value => {
+    if (!active) return;
+    clearRestart();
+    const spoken = cleanForSpeech(value);
+    if (answer) answer.textContent = String(value || "").replace(/\s+/g, " ").slice(0, 240);
+    if (!spoken) {
+      setPhase("ready", "답변이 끝났어. 다시 말해 줘.");
+      restartHandle = window.setTimeout(startListening, 550);
+      return;
+    }
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance !== "function") {
+      setPhase("ready", "답변은 화면에 표시했어. 다시 말하려면 버튼을 눌러 줘.");
+      return;
+    }
+    try {
+      stopRecognition();
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(spoken);
+      utterance.lang = locale();
+      utterance.rate = 1.02;
+      utterance.pitch = 1;
+      const voices = window.speechSynthesis.getVoices?.() || [];
+      const wanted = locale().toLowerCase();
+      const voice = voices.find(item => String(item.lang || "").toLowerCase() === wanted) ||
+        voices.find(item => String(item.lang || "").toLowerCase().startsWith(wanted.split("-")[0]));
+      if (voice) utterance.voice = voice;
+      utterance.onstart = () => { if (active) setPhase("speaking", "XYOCK이 대답하고 있어."); };
+      utterance.onend = () => {
+        if (!active) return;
+        setPhase("ready", "다시 말해 봐. 계속 듣고 있을게.");
+        restartHandle = window.setTimeout(startListening, 650);
+      };
+      utterance.onerror = () => {
+        if (!active) return;
+        setPhase("ready", "답변을 소리 내어 읽지 못했어. 다시 말하려면 버튼을 눌러 줘.");
+      };
+      window.speechSynthesis.speak(utterance);
+    } catch (error) {
+      console.warn("XYOCK speech synthesis failed:", error);
+      setPhase("ready", "답변은 화면에 표시했어. 다시 말하려면 버튼을 눌러 줘.");
+    }
+  };
+
+  openButtons.forEach(button => button.addEventListener("click", () => {
+    if (active) close();
+    else show();
+  }));
+  document.getElementById("xyVoiceClose")?.addEventListener("click", close);
+  document.getElementById("xyVoiceEndButton")?.addEventListener("click", close);
+  micButton?.addEventListener("click", () => {
+    if (!active) return;
+    if (phase === "listening" && recognition) {
+      recognition.stop();
+      return;
+    }
+    if (phase === "speaking") {
+      try { window.speechSynthesis?.cancel(); } catch (_) {}
+    }
+    startListening();
+  });
+  overlay?.addEventListener("click", event => { if (event.target === overlay) close(); });
+  document.addEventListener("keydown", event => { if (event.key === "Escape" && active) close(); });
+
+  window.xyockVoiceAssistant = { start: show, stop: close, speakResponse, isActive: () => active };
 })();
 </script>
 
