@@ -1,0 +1,166 @@
+import { createClient } from "npm:@supabase/supabase-js@2.49.1";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "https://xyock.github.io",
+  "Vary": "Origin",
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Cache-Control": "no-store",
+};
+
+const env = (key: string) => Deno.env.get(key) ?? "";
+const APP_REDIRECT = "https://xyock.github.io/xyock/xyock.html";
+const HOUR_MS = 60 * 60 * 1000;
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+  });
+}
+
+async function hash(value: string) {
+  const input = new TextEncoder().encode(env("SUPABASE_SERVICE_ROLE_KEY") + ":" + value);
+  const digest = await crypto.subtle.digest("SHA-256", input);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function getClientIp(req: Request) {
+  const raw = req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-real-ip") ||
+    (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+  return raw && raw.length <= 80 ? raw : "";
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== "POST") return json({ error: "method" }, 405);
+
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return json({ error: "invalid_request" }, 400);
+  }
+
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+    return json({ error: "invalid_email" }, 400);
+  }
+  if (password.length < 6 || password.length > 128) {
+    return json({ error: "weak_password" }, 400);
+  }
+
+  const supabaseUrl = env("SUPABASE_URL");
+  const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
+  if (!supabaseUrl || !serviceKey) {
+    console.error("CREATE_ACCOUNT_SERVER_CONFIG_MISSING");
+    return json({ error: "server" }, 503);
+  }
+
+  const admin = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const emailHash = await hash("email:" + email);
+  const ip = getClientIp(req);
+  const ipHash = ip ? await hash("ip:" + ip) : null;
+  const since = new Date(Date.now() - HOUR_MS).toISOString();
+
+  try {
+    const emailAttempts = await admin.from("xyock_signup_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("email_hash", emailHash)
+      .gte("created_at", since);
+    if (emailAttempts.error) throw emailAttempts.error;
+
+    if (ipHash) {
+      const ipAttempts = await admin.from("xyock_signup_attempts")
+        .select("id", { count: "exact", head: true })
+        .eq("ip_hash", ipHash)
+        .gte("created_at", since);
+      if (ipAttempts.error) throw ipAttempts.error;
+      if ((ipAttempts.count ?? 0) >= 25) {
+        return json({ error: "rate_limited" }, 429);
+      }
+    }
+
+    if ((emailAttempts.count ?? 0) >= 5) {
+      return json({ error: "rate_limited" }, 429);
+    }
+
+    const { error: rateInsertError } = await admin.from("xyock_signup_attempts").insert({
+      email_hash: emailHash,
+      ip_hash: ipHash,
+    });
+    if (rateInsertError) throw rateInsertError;
+
+    await admin.from("xyock_signup_attempts")
+      .delete()
+      .lt("created_at", new Date(Date.now() - 48 * HOUR_MS).toISOString());
+
+    const { data, error } = await admin.auth.admin.generateLink({
+      type: "signup",
+      email,
+      password,
+      options: { redirectTo: APP_REDIRECT },
+    });
+
+    if (error || !data?.user?.id || !data?.properties?.action_link) {
+      const message = String(error?.message ?? "").toLowerCase();
+      if (message.includes("password") || message.includes("weak")) {
+        return json({ error: "weak_password" }, 400);
+      }
+      if (message.includes("already") || message.includes("exists") || message.includes("registered")) {
+        return json({ error: "account_unavailable" }, 409);
+      }
+      console.error("CREATE_ACCOUNT_AUTH_FAILED", error?.code || "auth_error");
+      return json({ error: "account_create_failed" }, 400);
+    }
+
+    const userId = data.user.id;
+    const userEmail = data.user.email || email;
+    const { error: profileError } = await admin.from("profiles").upsert({
+      id: userId,
+      email: userEmail,
+    }, { onConflict: "id" });
+
+    if (profileError) {
+      console.error("CREATE_ACCOUNT_PROFILE_SAVE_FAILED", profileError.code || "db_error");
+      await admin.from("profiles").delete().eq("id", userId);
+      await admin.auth.admin.deleteUser(userId);
+      return json({ error: "profile_save_failed" }, 500);
+    }
+
+    const mailResponse = await fetch(supabaseUrl + "/functions/v1/xyock-mailer", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + serviceKey,
+        "apikey": serviceKey,
+      },
+      body: JSON.stringify({
+        template: "signup_confirmation",
+        to: userEmail,
+        actionLink: data.properties.action_link,
+      }),
+    });
+    const mailResult = await mailResponse.json().catch(() => ({}));
+
+    if (!mailResponse.ok || !mailResult.sent) {
+      console.error("CREATE_ACCOUNT_CONFIRMATION_MAIL_FAILED", mailResult.error || mailResponse.status);
+      await admin.from("profiles").delete().eq("id", userId);
+      await admin.auth.admin.deleteUser(userId);
+      return json({ error: mailResult.error === "mail_config" ? "mail_config" : "mail" }, 503);
+    }
+
+    return json({
+      ok: true,
+      created: true,
+      emailSent: true,
+      message: "계정 정보가 저장되었고 이메일 확인 링크를 보냈습니다.",
+    });
+  } catch (error) {
+    console.error("CREATE_ACCOUNT_FAILED", error instanceof Error ? error.message : "unknown");
+    return json({ error: "server" }, 500);
+  }
+});
