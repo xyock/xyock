@@ -1444,7 +1444,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
         <button class="btn-social btn-naver" id="naverLogin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h5.2l5.6 8V3H20v18h-5.2l-5.6-8v8H4z"/></svg>네이버로 로그인</button>
         <button class="btn-github" id="githubLogin" type="button"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-.97-2.7-.97-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.71 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z</svg>GitHub로 로그인</button>
       </div>
-      <p id="naverLoginNotice" style="margin-top:10px;color:#888;font-size:.78em;line-height:1.5;text-align:center">네이버 로그인은 Supabase의 기본 OAuth 공급자에 포함되지 않아 별도 Custom OAuth/OIDC 연동이 필요합니다.</p>
+      <p id="naverLoginNotice" style="margin-top:10px;color:#888;font-size:.78em;line-height:1.5;text-align:center">네이버 계정으로 간편하게 로그인할 수 있습니다.</p>
       <button class="modal-btn" id="loginCancel" type="button" style="width:100%;margin-top:12px">취소</button>
     </div>
   </div>
@@ -4857,14 +4857,24 @@ int main() {
         finally { loginPending = false; }
       });
 
-      const oauthRedirect = encodeURIComponent(location.origin + location.pathname);
+      const oauthRedirect = location.origin + location.pathname;
+      const startSocialOAuth = provider => {
+        const authorizeUrl = new URL(AUTH_URL + "/authorize");
+        authorizeUrl.searchParams.set("provider", provider);
+        authorizeUrl.searchParams.set("redirect_to", oauthRedirect);
+        location.assign(authorizeUrl.toString());
+      };
       document.getElementById("googleLogin").addEventListener("click", () => {
-        location.href = AUTH_URL + "/authorize?provider=google&redirect_to=" + oauthRedirect;
+        startSocialOAuth("google");
       });
       document.getElementById("naverLogin").addEventListener("click", () => {
-        document.getElementById("naverLoginNotice").textContent = "네이버 로그인을 사용하려면 Supabase 프로젝트에 Naver Custom OAuth/OIDC 공급자와 네이버 앱 Client ID/Secret을 먼저 연결해야 합니다. 현재는 아직 인증 서버 연결 전입니다.";
+        const notice = document.getElementById("naverLoginNotice");
+        if (notice) notice.textContent = "네이버 계정 인증 페이지로 이동합니다…";
+        startSocialOAuth("custom:naver");
       });
-      document.getElementById("githubLogin").addEventListener("click", () => { location.href = AUTH_URL + "/authorize?provider=github&redirect_to=" + oauthRedirect; });
+      document.getElementById("githubLogin").addEventListener("click", () => {
+        startSocialOAuth("github");
+      });
       document.getElementById("loginCancel").addEventListener("click", closeLoginModal);
 
       document.getElementById("loginEmail").addEventListener("keydown", e => {
