@@ -1218,7 +1218,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       <div><span class="xy-voice-eyebrow">XYOCK · VOICE MODE</span><h2 id="xyVoiceTitle">음성 대화</h2></div>
       <button type="button" id="xyVoiceClose" class="xy-voice-close" aria-label="음성 대화 닫기">×</button>
     </div>
-    <div class="xy-voice-mascot-wrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" src="voice-assistant-mascot.svg" alt="XYOCK 캐릭터"></div>
+    <div class="xy-voice-mascot-wrap" id="xyVoiceMascotWrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" id="xyVoiceMascot" src="./voice-assistant-mascot.svg" alt="XYOCK 캐릭터" decoding="async" fetchpriority="high"></div>
     <div id="xyVoiceStatus" class="xy-voice-status" role="status" aria-live="polite">말해 봐. 듣고 있을게.</div>
     <p id="xyVoiceTranscript" class="xy-voice-transcript">목소리로 질문하면 XYOCK이 답해 줄게.</p>
     <div id="xyVoiceAnswer" class="xy-voice-answer" aria-live="polite"></div>
@@ -6126,9 +6126,27 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 .xy-voice-eyebrow{display:block;color:#80bc91;font-size:9px;font-weight:750;letter-spacing:2px}
 .xy-voice-head h2{margin:4px 0 0;color:#effaf2;font-size:21px;font-weight:570;letter-spacing:-.4px}
 .xy-voice-close{width:34px;height:34px;border:1px solid #33453a;border-radius:11px;background:#131d16;color:#bfd0c4;font-size:22px;line-height:1;cursor:pointer}
-.xy-voice-mascot-wrap{position:relative;display:grid;place-items:center;width:230px;height:205px;margin:8px auto 0}
+.xy-voice-mascot-wrap{position:relative;display:grid;place-items:center;width:230px;height:205px;margin:8px auto 0;isolation:isolate}
 .xy-voice-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(81,176,110,.2),rgba(52,123,77,.06) 58%,transparent 73%);filter:blur(3px);animation:xyVoiceGlow 3.2s ease-in-out infinite}
-.xy-voice-mascot{position:relative;z-index:1;width:205px;height:190px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(0,0,0,.3))}
+.xy-voice-mascot{position:relative;z-index:1;width:205px;height:190px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(0,0,0,.3));transform-origin:50% 82%;will-change:transform;transition:filter .2s ease}
+.xy-voice-panel[data-phase="ready"] .xy-voice-mascot{animation:xyMascotIdle 3.2s ease-in-out infinite}
+.xy-voice-panel[data-phase="listening"] .xy-voice-mascot{animation:xyMascotListen 2.1s ease-in-out infinite}
+.xy-voice-panel[data-phase="thinking"] .xy-voice-mascot{animation:xyMascotThink 2.4s ease-in-out infinite}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot{animation:xyMascotSpeak .62s ease-in-out infinite}
+.xy-voice-mascot-wrap::before{content:"";position:absolute;z-index:3;display:none;align-items:center;justify-content:center;top:8px;right:20px;width:43px;height:30px;border-radius:18px;background:#f1fff5;color:#193b27;font-size:18px;font-weight:800;letter-spacing:3px;line-height:1;box-shadow:0 7px 18px rgba(0,0,0,.25)}
+.xy-voice-panel[data-phase="thinking"] .xy-voice-mascot-wrap::before{content:"···";display:flex;animation:xyThoughtPop .35s cubic-bezier(.2,.8,.2,1) both}
+.xy-voice-panel[data-phase="listening"] .xy-voice-mascot-wrap::before{content:"";display:block;top:46%;right:13px;width:17px;height:37px;border:0;border-right:3px solid #a7eac0;border-radius:50%;background:transparent;box-shadow:none;animation:xyListenMark 1.5s ease-in-out infinite}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot-wrap::before{content:")))";display:block;top:29px;right:12px;width:auto;height:auto;background:transparent;color:#a7eac0;font-size:27px;letter-spacing:-5px;box-shadow:none;transform:rotate(-8deg);animation:xySpeechMark .6s ease-in-out infinite alternate}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot-wrap::after{content:"";position:absolute;z-index:4;top:47%;left:50%;width:13px;height:8px;border-radius:50%;background:#f8fff9;box-shadow:0 1px 3px rgba(0,0,0,.55);transform:translateX(-50%);animation:xyVoiceMouth .28s ease-in-out infinite alternate}
+.xy-voice-mascot.xy-voice-mascot-fallback{object-fit:contain}
+@keyframes xyMascotIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes xyMascotListen{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
+@keyframes xyMascotThink{0%,100%{transform:translateX(0) rotate(-1deg)}35%{transform:translateX(-4px) rotate(-4deg)}70%{transform:translateX(3px) rotate(2deg)}}
+@keyframes xyMascotSpeak{0%,100%{transform:translateY(1px) scale(.995)}50%{transform:translateY(-4px) scale(1.015)}}
+@keyframes xyVoiceMouth{from{transform:translateX(-50%) scaleY(.55)}to{transform:translateX(-50%) scaleY(1.45)}}
+@keyframes xyThoughtPop{from{opacity:0;transform:translateY(5px) scale(.75)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes xyListenMark{0%,100%{opacity:.55;transform:scaleY(.88)}50%{opacity:1;transform:scaleY(1.12)}}
+@keyframes xySpeechMark{from{opacity:.55;transform:translateY(1px) rotate(-8deg)}to{opacity:1;transform:translateY(-3px) rotate(-8deg)}}
 .xy-voice-panel[data-phase="listening"] .xy-voice-glow{animation-duration:1.25s;background:radial-gradient(circle,rgba(100,213,144,.3),rgba(52,151,88,.1) 58%,transparent 73%)}
 .xy-voice-panel[data-phase="speaking"] .xy-voice-glow{animation-duration:.85s;background:radial-gradient(circle,rgba(119,203,152,.28),rgba(52,151,88,.08) 58%,transparent 73%)}
 @keyframes xyVoiceGlow{0%,100%{transform:scale(.88);opacity:.58}50%{transform:scale(1.12);opacity:1}}
@@ -6152,7 +6170,7 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
  .xy-voice-status{font-size:15px}
  .xy-voice-end-button{flex-basis:104px}
 }
-@media(prefers-reduced-motion:reduce){.xy-voice-glow{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.xy-voice-glow,.xy-voice-mascot,.xy-voice-mascot-wrap::before,.xy-voice-mascot-wrap::after{animation:none!important}.xy-voice-mascot{transition:none!important}}
 body.xy-light .xy-voice-overlay{background:rgba(234,243,237,.76)}
 body.xy-light .xy-voice-panel{background:radial-gradient(ellipse at 50% 18%,rgba(75,155,103,.13),transparent 44%),linear-gradient(155deg,#fafffb,#edf5ef 75%);color:#1a2c20;border-color:#b9d5c2}
 body.xy-light .xy-voice-head h2,body.xy-light .xy-voice-status{color:#1e3c29}
@@ -6172,6 +6190,8 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
   const transcript = document.getElementById("xyVoiceTranscript");
   const answer = document.getElementById("xyVoiceAnswer");
   const micButton = document.getElementById("xyVoiceMicButton");
+  const mascot = document.getElementById("xyVoiceMascot");
+  const mascotWrap = document.getElementById("xyVoiceMascotWrap");
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const openButtons = [
     document.getElementById("xySidebarVoiceAssistant"),
@@ -6184,6 +6204,23 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
   let finalText = "";
   let interimText = "";
   let restartHandle = 0;
+  let lastSpokenText = "";
+  let speechSequence = 0;
+  let mascotFallbackUsed = false;
+
+  const phaseLabels = {ready:"대기 중",listening:"목소리를 듣는 중",thinking:"답변을 생각하는 중",speaking:"답변을 말하는 중",unsupported:"음성 인식을 지원하지 않음"};
+  const fallbackMascotSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><ellipse cx="120" cy="225" rx="72" ry="9" fill="#dfe6e1"/><path d="M62 143c-16-3-27 9-27 25 0 16 13 26 30 23l24-16-6-25Z" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><path d="M177 145c18-5 31 7 32 24 1 16-11 29-29 28l-25-18 5-25Z" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><path d="M79 145c-11 18-18 42-17 67 1 21 24 30 58 30h14c33 0 57-9 58-30 1-25-6-49-18-67Z" fill="#fff" stroke="#111" stroke-width="9" stroke-linejoin="round"/><ellipse cx="82" cy="208" rx="28" ry="21" fill="#171719" stroke="#080808" stroke-width="7"/><ellipse cx="158" cy="208" rx="28" ry="21" fill="#171719" stroke="#080808" stroke-width="7"/><path d="M49 76c5-27 29-45 71-45h0c44 0 69 18 72 45l5 48c2 28-22 45-77 45s-80-17-78-45Z" fill="#fff" stroke="#111" stroke-width="9" stroke-linejoin="round"/><path d="M75 60c2-19 18-28 45-28s43 9 45 28" fill="none" stroke="#111" stroke-width="18" stroke-linecap="round"/><rect x="54" y="83" width="132" height="70" rx="34" fill="#111"/><path d="M79 118q13-22 26 0m30 0q13-22 26 0" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M102 137q18 11 36 0" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M26 85c-9 0-16 8-16 18v18c0 10 7 18 16 18h9V85Zm188 0c9 0 16 8 16 18v18c0 10-7 18-16 18h-9V85Z" fill="#171719" stroke="#080808" stroke-width="7"/><path d="M104 17h32l10 14h-52Z" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/></svg>';
+  const handleMascotError = () => {
+    if (!mascot || mascotFallbackUsed) {
+      if (mascotWrap) mascotWrap.classList.add("xy-voice-mascot-unavailable");
+      return;
+    }
+    mascotFallbackUsed = true;
+    mascot.classList.add("xy-voice-mascot-fallback");
+    mascot.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(fallbackMascotSvg);
+  };
+  mascot?.addEventListener("error", handleMascotError);
+  if (mascot?.complete && !mascot.naturalWidth) handleMascotError();
 
   const locale = () => {
     const selected = document.querySelector("[data-xy-language-select]")?.value || document.documentElement.lang || navigator.language || "ko";
@@ -6193,8 +6230,11 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     phase = next;
     if (panel) panel.dataset.phase = next;
     if (status) status.textContent = message;
+    if (mascot) mascot.alt = "XYOCK 캐릭터, " + (phaseLabels[next] || "현재 상태");
+    if (mascotWrap) mascotWrap.setAttribute("aria-label", "XYOCK 캐릭터, " + (phaseLabels[next] || "현재 상태"));
     if (micButton) {
-      micButton.querySelector("span").textContent =
+      const label = micButton.querySelector("span");
+      if (label) label.textContent =
         next === "listening" ? "듣는 중 · 중지" :
         next === "speaking" ? "건너뛰고 말하기" :
         next === "thinking" ? "답변 준비 중…" : "다시 말하기";
@@ -6217,6 +6257,7 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     active = false;
     clearRestart();
     stopRecognition();
+    speechSequence += 1;
     try { window.speechSynthesis?.cancel(); } catch (_) {}
     if (overlay) overlay.hidden = true;
     setPhase("ready", "말해 봐. 듣고 있을게.");
@@ -6249,13 +6290,15 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
       setPhase("ready", "현재 답변을 마친 뒤 다시 말해 줘.");
       return;
     }
-    setPhase("thinking", "질문을 보냈어. 답변을 준비하고 있어…");
+    lastSpokenText = "";
+    setPhase("thinking", "질문을 보냈어. 답변을 생각하고 있어…");
     sendButton.click();
   };
   function startListening() {
     if (!active || !Recognition) return;
     clearRestart();
     if (recognition) return;
+    speechSequence += 1;
     try { window.speechSynthesis?.cancel(); } catch (_) {}
     finalText = "";
     interimText = "";
@@ -6323,43 +6366,53 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
   const speakResponse = value => {
     if (!active) return;
     clearRestart();
-    const spoken = cleanForSpeech(value);
-    if (answer) answer.textContent = String(value || "").replace(/\s+/g, " ").slice(0, 240);
+    const raw = String(value || "").trim();
+    const spoken = cleanForSpeech(raw);
+    if (answer) answer.textContent = raw.replace(/\s+/g, " ").slice(0, 240);
     if (!spoken) {
       setPhase("ready", "답변이 끝났어. 다시 말해 줘.");
-      restartHandle = window.setTimeout(startListening, 550);
+      restartHandle = window.setTimeout(startListening, 650);
       return;
     }
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance !== "function") {
-      setPhase("ready", "답변은 화면에 표시했어. 다시 말하려면 버튼을 눌러 줘.");
+    if (spoken === lastSpokenText) return;
+    lastSpokenText = spoken;
+    const synthesis = window.speechSynthesis;
+    if (!synthesis || typeof SpeechSynthesisUtterance !== "function") {
+      setPhase("ready", "답변을 화면에 표시했어. 이 브라우저는 음성 읽기를 지원하지 않아.");
+      restartHandle = window.setTimeout(startListening, 1100);
       return;
     }
     try {
       stopRecognition();
-      window.speechSynthesis.cancel();
+      const sequence = ++speechSequence;
+      synthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(spoken);
       utterance.lang = locale();
-      utterance.rate = 1.02;
+      utterance.rate = 1;
       utterance.pitch = 1;
-      const voices = window.speechSynthesis.getVoices?.() || [];
+      const voices = synthesis.getVoices?.() || [];
       const wanted = locale().toLowerCase();
       const voice = voices.find(item => String(item.lang || "").toLowerCase() === wanted) ||
         voices.find(item => String(item.lang || "").toLowerCase().startsWith(wanted.split("-")[0]));
       if (voice) utterance.voice = voice;
-      utterance.onstart = () => { if (active) setPhase("speaking", "XYOCK이 대답하고 있어."); };
+      utterance.onstart = () => {
+        if (active && sequence === speechSequence) setPhase("speaking", "XYOCK이 대답하고 있어.");
+      };
       utterance.onend = () => {
-        if (!active) return;
-        setPhase("ready", "다시 말해 봐. 계속 듣고 있을게.");
-        restartHandle = window.setTimeout(startListening, 650);
+        if (!active || sequence !== speechSequence) return;
+        setPhase("ready", "답변을 마쳤어. 계속 듣고 있을게.");
+        restartHandle = window.setTimeout(startListening, 700);
       };
       utterance.onerror = () => {
-        if (!active) return;
-        setPhase("ready", "답변을 소리 내어 읽지 못했어. 다시 말하려면 버튼을 눌러 줘.");
+        if (!active || sequence !== speechSequence) return;
+        setPhase("ready", "답변을 소리 내어 읽지 못했어. 다시 말해 줘.");
+        restartHandle = window.setTimeout(startListening, 1100);
       };
-      window.speechSynthesis.speak(utterance);
+      synthesis.speak(utterance);
     } catch (error) {
       console.warn("XYOCK speech synthesis failed:", error);
       setPhase("ready", "답변은 화면에 표시했어. 다시 말하려면 버튼을 눌러 줘.");
+      restartHandle = window.setTimeout(startListening, 1100);
     }
   };
 
@@ -6376,6 +6429,7 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
       return;
     }
     if (phase === "speaking") {
+      speechSequence += 1;
       try { window.speechSynthesis?.cancel(); } catch (_) {}
     }
     startListening();
