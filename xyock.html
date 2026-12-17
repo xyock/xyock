@@ -6287,11 +6287,11 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     input.value = phrase;
     input.dispatchEvent(new Event("input", { bubbles: true }));
     if (sendButton.disabled) {
-      setPhase("ready", "현재 답변을 마친 뒤 다시 말해 줘.");
+      setPhase("ready", "Please tell me again after you finish answering..");
       return;
     }
     lastSpokenText = "";
-    setPhase("thinking", "질문을 보냈어. 답변을 생각하고 있어…");
+    setPhase("thinking", "thinking…");
     sendButton.click();
   };
   function startListening() {
@@ -6303,7 +6303,7 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     finalText = "";
     interimText = "";
     lastError = "";
-    if (transcript) transcript.textContent = "말하는 동안 여기에 인식된 내용이 표시돼.";
+    if (transcript) transcript.textContent = "the recognized content is displayed here.";
     const instance = new Recognition();
     recognition = instance;
     instance.lang = locale();
@@ -6311,7 +6311,7 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     instance.interimResults = true;
     instance.maxAlternatives = 1;
     instance.onstart = () => {
-      if (active) setPhase("listening", "듣고 있어. 편하게 말해 줘.");
+      if (active) setPhase("listening", "listening...");
     };
     instance.onresult = event => {
       let finalPart = "";
@@ -6329,25 +6329,25 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     instance.onerror = event => {
       lastError = event.error || "unknown";
       const messages = {
-        "not-allowed":"마이크 권한을 허용해 줘.",
-        "service-not-allowed":"브라우저의 음성 인식 서비스를 사용할 수 없어.",
-        "network":"음성 인식 서비스 연결을 확인해 줘.",
-        "no-speech":"목소리가 들리지 않았어. 다시 말해 줘.",
-        "audio-capture":"사용할 수 있는 마이크를 찾지 못했어."
+        "not-allowed":"check the microphone authority.",
+        "service-not-allowed":"I can't use the browser's voice recognition service.",
+        "network":"check the voice recognition service connection.",
+        "no-speech":"I couldn't hear your voice.",
+        "audio-capture":"I couldn't find a available microphone."
       };
-      if (active) setPhase("ready", messages[lastError] || "음성을 인식하지 못했어. 다시 시도해 줘.");
+      if (active) setPhase("ready", messages[lastError] || "I couldn't recongnize your voice.");
     };
     instance.onend = () => {
       if (recognition === instance) recognition = null;
       if (!active) return;
       const phrase = finalText.trim();
       if (phrase) sendRecognizedText(phrase);
-      else if (phase === "listening" || lastError) setPhase("ready", lastError ? (status?.textContent || "다시 말해 줘.") : "음성을 듣지 못했어. 다시 말하기를 눌러 줘.");
+      else if (phase === "listening" || lastError) setPhase("ready", lastError ? (status?.textContent || "please speak again.") : "I couldn't hear your voice.press speak again.");
     };
     try { instance.start(); }
     catch (error) {
       recognition = null;
-      setPhase("ready", "마이크를 시작하지 못했어. 브라우저 권한을 확인해 줘.");
+      setPhase("ready", "I couldn't start the microphone.please check your microphone authority");
       console.warn("XYOCK voice assistant recognition start failed:", error);
     }
   }
