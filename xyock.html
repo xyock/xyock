@@ -6235,9 +6235,9 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     if (micButton) {
       const label = micButton.querySelector("span");
       if (label) label.textContent =
-        next === "listening" ? "듣는 중 · 중지" :
-        next === "speaking" ? "건너뛰고 말하기" :
-        next === "thinking" ? "답변 준비 중…" : "다시 말하기";
+        next === "listening" ? "listening · pause" :
+        next === "speaking" ? "skip and speak" :
+        next === "thinking" ? "preaparing…" : "speak again";
       micButton.disabled = next === "thinking";
     }
   };
@@ -6260,17 +6260,17 @@ body.xy-light .xy-voice-menu-link{background:linear-gradient(100deg,#e9f6ed,#f7f
     speechSequence += 1;
     try { window.speechSynthesis?.cancel(); } catch (_) {}
     if (overlay) overlay.hidden = true;
-    setPhase("ready", "말해 봐. 듣고 있을게.");
+    setPhase("ready", "always here to listen.");
   };
   const show = () => {
     if (!overlay) return;
     overlay.hidden = false;
     active = true;
-    if (transcript) transcript.textContent = "목소리로 질문하면 XYOCK이 답해 줄게.";
+    if (transcript) transcript.textContent = "speak and XYOCK will answer.";
     if (answer) answer.textContent = "";
     if (!Recognition) {
-      setPhase("unsupported", "이 브라우저에서는 음성 인식을 사용할 수 없어.");
-      if (transcript) transcript.textContent = "음성 인식이 지원되는 최신 Safari 또는 Chrome에서 사용해 줘.";
+      setPhase("unsupported", "couldn't use microphone in this browser.");
+      if (transcript) transcript.textContent = "use the newest version of safari or chrome.";
       return;
     }
     startListening();
