@@ -1,4 +1,4 @@
-name: Publish XYOCK mystery-version release
+name: Publish XYOCK release
 
 on:
   push:
@@ -34,18 +34,21 @@ jobs:
           body: |
             ## ✦ XYOCK ${{ steps.version.outputs.tag }} ✦
 
-            ### Highlights
-            - Added the XYOCK API & Developers key-management area.
-            - Added secure account-scoped key creation, listing, and revocation.
-            - Added key reveal/hide, copy, and download controls.
-            - Updated project documentation in English and Korean.
+            ### Voice experience
+            - Added a Siri-style XYOCK voice conversation mode.
+            - Added microphone-based speech recognition so spoken questions can be sent to chat.
+            - Added spoken playback of XYOCK responses using available device voices.
+            - Added voice conversation controls and live listening/speaking status.
 
-            ### Security
-            - API keys use the `xyock_` prefix and cryptographically secure random characters.
-            - Plaintext keys are returned once; only a SHA-256 hash and last four characters are stored.
-            - Up to five active keys per account, with configurable expiration.
+            ### Voice mascot
+            - Added the official uploaded XYOCK voice mascot.
+            - Improved mascot gestures and voice-response presentation.
+            - Fixed mascot image rendering in Safari.
+            - Improved the preference for a natural-sounding male voice where the device provides a suitable voice.
 
-            **Scope note:** This release includes API-key management. A public third-party inference endpoint and usage metering are not included yet.
+            ### Compatibility
+            - Speech recognition and speech playback depend on browser support, available device voices, and microphone permissions.
+            - AI responses, sign-in, and cloud data continue to use XYOCK's online services.
           draft: false
           prerelease: false
           make_latest: true
