@@ -3263,7 +3263,7 @@ int main() {
       const attachments = selectedAttachments.slice();
 
       if (!query && attachments.length === 0) return;
-      if (!window.__xyockSecretMode && !isLoggedIn() && window.xyockGuestCanSendQuestion?.() === false) {
+      if (!isLoggedIn() && window.xyockGuestCanSendQuestion?.() === false) {
         window.xyockShowGuestLimitNotice?.();
         return;
       }
@@ -3273,7 +3273,7 @@ int main() {
       lastActivity = Date.now();
       if (query && !window.__xyockSecretMode) rememberUserPreference(query);
 
-      if (!window.__xyockSecretMode && !isLoggedIn()) {
+      if (!isLoggedIn()) {
         if (window.xyockRecordGuestQuestion?.() === false) {
           window.xyockShowGuestLimitNotice?.();
           return;
@@ -3791,7 +3791,7 @@ int main() {
           data = await response.json().catch(() => ({}));
         }
 
-        if (!window.__xyockSecretMode && !isLoggedIn() && typeof data.remaining === "number") {
+        if (!isLoggedIn() && typeof data.remaining === "number") {
           window.xyockSyncGuestRemaining?.(data.remaining);
         }
         if (streamedError) throw new Error(streamedError);
@@ -3854,7 +3854,7 @@ int main() {
     function updateSendButton() {
       const button = document.getElementById("sendBtn");
       const input = document.getElementById("searchInput");
-      const guestLimitReached = !window.__xyockSecretMode && !isLoggedIn() &&
+      const guestLimitReached = !isLoggedIn() &&
         window.xyockGuestCanSendQuestion?.() === false;
       button.disabled = xyockSendPending || (input.value.trim() === "" && selectedAttachments.length === 0) || guestLimitReached;
       button.title = guestLimitReached ? "오늘의 무료 질문 100회를 모두 사용했습니다." : "";
@@ -5743,8 +5743,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
     return used;
   };
   const isLoggedIn=()=>!!window.__xyockSessionProfile?.user_id;
-  const isSecret=()=>!!window.__xyockSecretMode||document.body.classList.contains("xy-secret-active");
-  const canSend=()=>isLoggedIn()||isSecret()||readUsed()<DAILY_LIMIT;
+  const canSend=()=>isLoggedIn()||readUsed()<DAILY_LIMIT;
 
   const resetTimeLabel=()=>{
     const now=new Date();
@@ -5757,7 +5756,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   };
   const update=()=>{
     if(!meter||!fill)return;
-    const visible=!isLoggedIn()&&!isSecret();
+    const visible=!isLoggedIn();
     meter.hidden=!visible;
     if(!visible){
       window.xyockRefreshSendButton?.();
@@ -5774,7 +5773,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
     window.xyockRefreshSendButton?.();
   };
   const recordQuestion=()=>{
-    if(isLoggedIn()||isSecret())return true;
+    if(isLoggedIn())return true;
     const used=readUsed();
     if(used>=DAILY_LIMIT){update();return false}
     writeUsed(used+1);
