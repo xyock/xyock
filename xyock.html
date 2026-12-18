@@ -6257,24 +6257,32 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 .xy-voice-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(81,176,110,.2),rgba(52,123,77,.06) 58%,transparent 73%);filter:blur(3px);animation:xyVoiceGlow 3.2s ease-in-out infinite}
 .xy-voice-mascot{position:relative;z-index:1;width:205px;height:190px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(0,0,0,.3));transform-origin:50% 82%;will-change:transform;transition:filter .2s ease}
 .xy-voice-gesture-arm{position:absolute;z-index:2;left:calc(50% + 1px);top:calc(50% - 3px);width:58px;height:58px;overflow:visible;pointer-events:none;opacity:0;transform:rotate(20deg);transform-origin:11px 12px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.xy-voice-panel[data-phase="listening"] .xy-voice-gesture-arm{opacity:1;animation:xyArmListen 3.1s cubic-bezier(.35,0,.25,1) infinite}
 .xy-voice-panel[data-phase="thinking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmThink 2.4s cubic-bezier(.45,0,.25,1) infinite}
-.xy-voice-panel[data-phase="speaking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmExplain 1.55s cubic-bezier(.35,0,.25,1) infinite}
-.xy-voice-panel[data-phase="ready"] .xy-voice-mascot{animation:xyMascotIdle 3.2s ease-in-out infinite}
-.xy-voice-panel[data-phase="listening"] .xy-voice-mascot{animation:xyMascotListen 2.25s ease-in-out infinite}
-.xy-voice-panel[data-phase="thinking"] .xy-voice-mascot{animation:xyMascotThink 2.4s ease-in-out infinite}
-.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot{animation:xyMascotSpeak .9s ease-in-out infinite}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmExplain 1.7s cubic-bezier(.32,0,.2,1) infinite}
+.xy-voice-panel[data-phase="ready"] .xy-voice-mascot{animation:xyMascotIdle 3.6s ease-in-out infinite}
+.xy-voice-panel[data-phase="listening"] .xy-voice-mascot{animation:xyMascotListen 3.1s cubic-bezier(.25,.1,.25,1) infinite}
+.xy-voice-panel[data-phase="thinking"] .xy-voice-mascot{animation:xyMascotThink 2.7s ease-in-out infinite}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot{animation:xyMascotSpeak 1.7s cubic-bezier(.3,0,.2,1) infinite}
 .xy-voice-mascot-wrap::before{content:"";position:absolute;z-index:3;display:none;align-items:center;justify-content:center;top:8px;right:20px;width:43px;height:30px;border-radius:18px;background:#f1fff5;color:#193b27;font-size:18px;font-weight:800;letter-spacing:3px;line-height:1;box-shadow:0 7px 18px rgba(0,0,0,.25)}
 
 
 
 .xy-voice-panel[data-phase="speaking"] .xy-voice-mascot-wrap::after{content:"";position:absolute;z-index:4;top:47%;left:50%;width:13px;height:8px;border-radius:50%;background:#f8fff9;box-shadow:0 1px 3px rgba(0,0,0,.55);transform:translateX(-50%);animation:xyVoiceMouth .28s ease-in-out infinite alternate}
 .xy-voice-mascot.xy-voice-mascot-fallback{object-fit:contain}
-@keyframes xyMascotIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes xyMascotListen{0%,100%{transform:translate(0,0) rotate(0) scale(1)}18%{transform:translate(-2px,-2px) rotate(-2deg) scale(1.01)}42%{transform:translate(-5px,2px) rotate(-6deg) scale(1.025)}58%{transform:translate(-4px,0) rotate(-4deg) scale(1.015)}78%{transform:translate(-1px,-1px) rotate(-1deg) scale(1.005)}}
-@keyframes xyMascotThink{0%,100%{transform:translateY(0) rotate(0) scale(1)}30%{transform:translateY(-3px) rotate(-3deg) scale(1.01)}58%{transform:translateY(1px) rotate(-5deg) scale(1.015)}78%{transform:translateY(-1px) rotate(-2deg) scale(1.005)}}
-@keyframes xyMascotSpeak{0%,100%{transform:translateY(1px) scale(1) rotate(0)}24%{transform:translateY(-3px) scale(1.015) rotate(-1deg)}48%{transform:translateY(-5px) scale(1.025) rotate(1deg)}72%{transform:translateY(-2px) scale(1.01) rotate(0)}}
-@keyframes xyArmThink{0%,100%{transform:rotate(20deg) translate(0,0)}32%{transform:rotate(-116deg) translate(-1px,-3px)}58%{transform:rotate(-132deg) translate(-2px,-2px)}78%{transform:rotate(-92deg) translate(0,-1px)}}
-@keyframes xyArmExplain{0%,100%{transform:rotate(20deg) translate(0,0)}22%{transform:rotate(-42deg) translate(0,-2px)}42%{transform:rotate(-82deg) translate(-2px,-5px)}58%{transform:rotate(-68deg) translate(-1px,-4px)}78%{transform:rotate(-34deg) translate(0,-2px)}}
+@keyframes xyMascotIdle{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-2px) scale(1.008)}}
+/* Listening: lean toward the speaker, make one gentle listening nod, then hold. */
+@keyframes xyMascotListen{0%,12%,100%{transform:translateY(0) rotate(0) scale(1)}24%{transform:translateY(-3px) rotate(-2deg) scale(1.012)}36%{transform:translateY(2px) rotate(-2deg) scale(1.012)}48%{transform:translateY(-3px) rotate(-1deg) scale(1.01)}72%,88%{transform:translateY(-1px) rotate(-1deg) scale(1.008)}}
+/* Thinking: pause, tilt, and bring the hand up to the chin. */
+@keyframes xyMascotThink{0%,100%{transform:translateY(0) rotate(0) scale(1)}24%{transform:translateY(-2px) rotate(-3deg) scale(1.01)}46%,64%{transform:translateY(1px) rotate(-4deg) scale(1.012)}82%{transform:translateY(-1px) rotate(-2deg) scale(1.006)}}
+/* Speaking: lean forward, lift the body with the phrase, gesture, then settle. */
+@keyframes xyMascotSpeak{0%,100%{transform:translateY(0) scale(1) rotate(0)}16%{transform:translateY(-2px) scale(1.008) rotate(-1deg)}34%{transform:translateY(-7px) scale(1.03) rotate(-1deg)}48%{transform:translateY(-5px) scale(1.02) rotate(0)}66%{transform:translateY(-2px) scale(1.01) rotate(0)}82%{transform:translateY(0) scale(1) rotate(0)}}
+/* Listening arm rises beside the helmet like a hand cupped to an ear. */
+@keyframes xyArmListen{0%,10%{transform:rotate(20deg) translate(0,0)}25%{transform:rotate(-78deg) translate(-1px,-3px)}38%,68%{transform:rotate(-106deg) translate(-2px,-5px)}78%{transform:rotate(-98deg) translate(-2px,-4px)}90%,100%{transform:rotate(-104deg) translate(-2px,-5px)}}
+/* The thinking hand rests near the lower edge of the visor/chin. */
+@keyframes xyArmThink{0%,100%{transform:rotate(20deg) translate(0,0)}28%{transform:rotate(-104deg) translate(-1px,-2px)}48%,66%{transform:rotate(-132deg) translate(-2px,-2px)}82%{transform:rotate(-96deg) translate(0,-1px)}}
+/* Speaking arm opens outward in a short explanatory gesture and returns. */
+@keyframes xyArmExplain{0%,100%{transform:rotate(20deg) translate(0,0)}18%{transform:rotate(-22deg) translate(0,-2px)}34%{transform:rotate(-48deg) translate(-1px,-4px)}52%{transform:rotate(-8deg) translate(1px,-2px)}68%{transform:rotate(-38deg) translate(-1px,-4px)}84%{transform:rotate(-12deg) translate(0,-2px)}}
 @keyframes xyVoiceMouth{from{transform:translateX(-50%) scaleY(.55)}to{transform:translateX(-50%) scaleY(1.45)}}
 
 
