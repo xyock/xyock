@@ -1214,10 +1214,11 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
 #xyGuestUsageMeter{display:block;position:relative;width:100%;height:2px;overflow:hidden;background:rgba(136,157,145,.16);z-index:35;pointer-events:none;opacity:.94}
 #xyGuestUsageMeter[hidden]{display:none!important}
 #xyGuestUsageMeterFill{display:block;width:var(--xy-guest-usage-progress,0%);height:100%;border-radius:0 2px 2px 0;background:linear-gradient(90deg,#48c994,#8be5b3);box-shadow:0 0 8px rgba(72,201,148,.38);transition:width .32s cubic-bezier(.2,.75,.25,1)}
+#xyGuestUsageMeter[data-limit-reached="true"] #xyGuestUsageMeterFill{background:linear-gradient(90deg,#d97757,#ef866b);box-shadow:0 0 8px rgba(239,134,107,.5)}
 body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
 @media(prefers-reduced-motion:reduce){#xyGuestUsageMeterFill{transition:none}}
 </style>
-<div id="xyGuestUsageMeter" hidden role="progressbar" aria-label="무료 사용량" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" title="무료 사용량">
+<div id="xyGuestUsageMeter" hidden role="progressbar" aria-label="일일 무료 사용량" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" title="일일 무료 사용량">
   <span id="xyGuestUsageMeterFill"></span>
 </div>
 
@@ -3262,6 +3263,10 @@ int main() {
       const attachments = selectedAttachments.slice();
 
       if (!query && attachments.length === 0) return;
+      if (!window.__xyockSecretMode && !isLoggedIn() && window.xyockGuestCanSendQuestion?.() === false) {
+        window.xyockShowGuestLimitNotice?.();
+        return;
+      }
       xyockSendPending = true;
       try {
 
@@ -3269,6 +3274,10 @@ int main() {
       if (query && !window.__xyockSecretMode) rememberUserPreference(query);
 
       if (!window.__xyockSecretMode && !isLoggedIn()) {
+        if (window.xyockRecordGuestQuestion?.() === false) {
+          window.xyockShowGuestLimitNotice?.();
+          return;
+        }
         try {
           const key = "xyock_guest_question_count_v1";
           const count = Number(localStorage.getItem(key) || 0) + 1;
@@ -3739,7 +3748,8 @@ int main() {
           data = await response.json().catch(() => ({}));
           const details = data.error || ("서버 오류 (" + response.status + ")");
           if (response.status === 429) {
-            showToast("Limit reached");
+            window.xyockSyncGuestRemaining?.(0);
+            window.xyockShowGuestLimitNotice?.();
             pending.parentElement?.remove();
             return;
           }
@@ -3781,6 +3791,9 @@ int main() {
           data = await response.json().catch(() => ({}));
         }
 
+        if (!window.__xyockSecretMode && !isLoggedIn() && typeof data.remaining === "number") {
+          window.xyockSyncGuestRemaining?.(data.remaining);
+        }
         if (streamedError) throw new Error(streamedError);
         if (!data.answer) throw new Error("AI 응답 스트림이 정상적으로 끝나지 않았습니다.");
         setWorkStage("answering");
@@ -3839,9 +3852,14 @@ int main() {
     window.__xyockClearAttachments = function () { selectedAttachments = []; renderAttachments(); updateSendButton(); };
 
     function updateSendButton() {
-      document.getElementById("sendBtn").disabled =
-        xyockSendPending || (document.getElementById("searchInput").value.trim() === "" && selectedAttachments.length === 0);
+      const button = document.getElementById("sendBtn");
+      const input = document.getElementById("searchInput");
+      const guestLimitReached = !window.__xyockSecretMode && !isLoggedIn() &&
+        window.xyockGuestCanSendQuestion?.() === false;
+      button.disabled = xyockSendPending || (input.value.trim() === "" && selectedAttachments.length === 0) || guestLimitReached;
+      button.title = guestLimitReached ? "오늘의 무료 질문 100회를 모두 사용했습니다." : "";
     }
+    window.xyockRefreshSendButton = updateSendButton;
 
     function renderAttachments() {
       const list = document.getElementById("attachmentList");
@@ -5704,39 +5722,99 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
 (()=>{
   const meter=document.getElementById("xyGuestUsageMeter");
   const fill=document.getElementById("xyGuestUsageMeterFill");
-  const STORAGE_KEY="xyock_guest_question_count_v1";
-  const CYCLE_LIMIT=15;
-  const getCount=()=>{
+  const STORAGE_KEY="xyock_guest_daily_usage_v1";
+  const DAILY_LIMIT=100;
+  let resetTimer=0;
+
+  // The server quota uses UTC dates, so the client meter resets on the same boundary.
+  const utcDay=()=>new Date().toISOString().slice(0,10);
+  const readUsed=()=>{
     try{
-      const value=Number(localStorage.getItem(STORAGE_KEY)||0);
-      return Number.isFinite(value)&&value>0?Math.floor(value):0;
+      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+      if(!saved||saved.day!==utcDay())return 0;
+      const value=Number(saved.used);
+      return Number.isFinite(value)?Math.max(0,Math.min(DAILY_LIMIT,Math.floor(value))):0;
     }catch{return 0}
+  };
+  const writeUsed=value=>{
+    const used=Math.max(0,Math.min(DAILY_LIMIT,Math.floor(Number(value)||0)));
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({day:utcDay(),used}))}
+    catch(error){console.warn("Guest daily usage could not be saved",error)}
+    return used;
+  };
+  const isLoggedIn=()=>!!window.__xyockSessionProfile?.user_id;
+  const isSecret=()=>!!window.__xyockSecretMode||document.body.classList.contains("xy-secret-active");
+  const canSend=()=>isLoggedIn()||isSecret()||readUsed()<DAILY_LIMIT;
+
+  const resetTimeLabel=()=>{
+    const now=new Date();
+    const nextReset=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1));
+    try{return new Intl.DateTimeFormat(navigator.language||"ko-KR",{hour:"numeric",minute:"2-digit"}).format(nextReset)}
+    catch{return nextReset.toLocaleTimeString()}
+  };
+  const showLimitNotice=()=>{
+    window.xyockToast?.("오늘의 무료 질문 100회를 모두 사용했어요. "+resetTimeLabel()+"에 초기화돼요. 로그인하면 계속 이용할 수 있어요.");
   };
   const update=()=>{
     if(!meter||!fill)return;
-    const loggedIn=!!window.__xyockSessionProfile?.user_id;
-    const secret=!!window.__xyockSecretMode||document.body.classList.contains("xy-secret-active");
-    const visible=!loggedIn&&!secret;
+    const visible=!isLoggedIn()&&!isSecret();
     meter.hidden=!visible;
-    if(!visible)return;
-    const total=getCount();
-    // The existing guest notice appears every 15 questions. The indicator
-    // visualizes that same 15-question usage cycle without adding a new quota.
-    const used=total===0?0:((total-1)%CYCLE_LIMIT)+1;
-    const percent=Math.min(100,(used/CYCLE_LIMIT)*100);
+    if(!visible){
+      window.xyockRefreshSendButton?.();
+      return;
+    }
+    const used=readUsed();
+    const percent=(used/DAILY_LIMIT)*100;
     meter.style.setProperty("--xy-guest-usage-progress",percent+"%");
+    meter.setAttribute("aria-valuemax",String(DAILY_LIMIT));
     meter.setAttribute("aria-valuenow",String(used));
-    meter.setAttribute("aria-valuetext",used+" / "+CYCLE_LIMIT+" guest questions used");
-    meter.title=used+" / "+CYCLE_LIMIT+" guest questions used";
+    meter.setAttribute("aria-valuetext",used+" / "+DAILY_LIMIT+" daily guest questions used");
+    meter.dataset.limitReached=used>=DAILY_LIMIT?"true":"false";
+    meter.title=used+" / "+DAILY_LIMIT+" · daily free questions";
+    window.xyockRefreshSendButton?.();
   };
-  window.addEventListener("xyock-guest-usage-updated",update);
+  const recordQuestion=()=>{
+    if(isLoggedIn()||isSecret())return true;
+    const used=readUsed();
+    if(used>=DAILY_LIMIT){update();return false}
+    writeUsed(used+1);
+    update();
+    return true;
+  };
+  const syncRemaining=remaining=>{
+    const value=Number(remaining);
+    if(!Number.isFinite(value))return;
+    const remainingCount=Math.max(0,Math.min(DAILY_LIMIT,Math.floor(value)));
+    const serverUsed=DAILY_LIMIT-remainingCount;
+    // Keep locally counted questions too (including browser-local quick answers),
+    // while syncing upward to the IP-based server quota across devices.
+    writeUsed(Math.max(readUsed(),serverUsed));
+    update();
+  };
+  const scheduleUtcReset=()=>{
+    if(resetTimer)window.clearTimeout(resetTimer);
+    const now=Date.now();
+    const current=new Date();
+    const next=Date.UTC(current.getUTCFullYear(),current.getUTCMonth(),current.getUTCDate()+1);
+    resetTimer=window.setTimeout(()=>{
+      update();
+      scheduleUtcReset();
+    },Math.max(1000,next-now+250));
+  };
+
+  window.xyockGuestCanSendQuestion=canSend;
+  window.xyockRecordGuestQuestion=recordQuestion;
+  window.xyockSyncGuestRemaining=syncRemaining;
+  window.xyockShowGuestLimitNotice=showLimitNotice;
+
   window.addEventListener("xyock-profile-updated",update);
+  window.addEventListener("xyock-guest-usage-updated",update);
   window.addEventListener("storage",event=>{if(event.key===STORAGE_KEY)update()});
   window.addEventListener("pageshow",update);
   window.addEventListener("focus",update);
   new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:["class"]});
   update();
-  window.xyockRefreshGuestUsageMeter=update;
+  scheduleUtcReset();
 })();
 </script>
 <style id="xy-guest-login-footer-style">
