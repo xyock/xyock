@@ -6261,9 +6261,9 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 .xy-voice-panel[data-phase="thinking"] .xy-voice-mascot{animation:xyMascotThink 2.4s ease-in-out infinite}
 .xy-voice-panel[data-phase="speaking"] .xy-voice-mascot{animation:xyMascotSpeak .62s ease-in-out infinite}
 .xy-voice-mascot-wrap::before{content:"";position:absolute;z-index:3;display:none;align-items:center;justify-content:center;top:8px;right:20px;width:43px;height:30px;border-radius:18px;background:#f1fff5;color:#193b27;font-size:18px;font-weight:800;letter-spacing:3px;line-height:1;box-shadow:0 7px 18px rgba(0,0,0,.25)}
-.xy-voice-panel[data-phase="thinking"] .xy-voice-mascot-wrap::before{content:"···";display:flex;animation:xyThoughtPop .35s cubic-bezier(.2,.8,.2,1) both}
-.xy-voice-panel[data-phase="listening"] .xy-voice-mascot-wrap::before{content:"";display:block;top:46%;right:13px;width:17px;height:37px;border:0;border-right:3px solid #a7eac0;border-radius:50%;background:transparent;box-shadow:none;animation:xyListenMark 1.5s ease-in-out infinite}
-.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot-wrap::before{content:")))";display:block;top:29px;right:12px;width:auto;height:auto;background:transparent;color:#a7eac0;font-size:27px;letter-spacing:-5px;box-shadow:none;transform:rotate(-8deg);animation:xySpeechMark .6s ease-in-out infinite alternate}
+
+
+
 .xy-voice-panel[data-phase="speaking"] .xy-voice-mascot-wrap::after{content:"";position:absolute;z-index:4;top:47%;left:50%;width:13px;height:8px;border-radius:50%;background:#f8fff9;box-shadow:0 1px 3px rgba(0,0,0,.55);transform:translateX(-50%);animation:xyVoiceMouth .28s ease-in-out infinite alternate}
 .xy-voice-mascot.xy-voice-mascot-fallback{object-fit:contain}
 @keyframes xyMascotIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -6271,9 +6271,9 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 @keyframes xyMascotThink{0%,100%{transform:translateX(0) rotate(-1deg)}35%{transform:translateX(-4px) rotate(-4deg)}70%{transform:translateX(3px) rotate(2deg)}}
 @keyframes xyMascotSpeak{0%,100%{transform:translateY(1px) scale(.995)}50%{transform:translateY(-4px) scale(1.015)}}
 @keyframes xyVoiceMouth{from{transform:translateX(-50%) scaleY(.55)}to{transform:translateX(-50%) scaleY(1.45)}}
-@keyframes xyThoughtPop{from{opacity:0;transform:translateY(5px) scale(.75)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes xyListenMark{0%,100%{opacity:.55;transform:scaleY(.88)}50%{opacity:1;transform:scaleY(1.12)}}
-@keyframes xySpeechMark{from{opacity:.55;transform:translateY(1px) rotate(-8deg)}to{opacity:1;transform:translateY(-3px) rotate(-8deg)}}
+
+
+
 .xy-voice-panel[data-phase="listening"] .xy-voice-glow{animation-duration:1.25s;background:radial-gradient(circle,rgba(100,213,144,.3),rgba(52,151,88,.1) 58%,transparent 73%)}
 .xy-voice-panel[data-phase="speaking"] .xy-voice-glow{animation-duration:.85s;background:radial-gradient(circle,rgba(119,203,152,.28),rgba(52,151,88,.08) 58%,transparent 73%)}
 @keyframes xyVoiceGlow{0%,100%{transform:scale(.88);opacity:.58}50%{transform:scale(1.12);opacity:1}}
