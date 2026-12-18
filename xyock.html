@@ -1229,7 +1229,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
       <div><span class="xy-voice-eyebrow">XYOCK · VOICE MODE</span><h2 id="xyVoiceTitle">음성 대화</h2></div>
       <button type="button" id="xyVoiceClose" class="xy-voice-close" aria-label="음성 대화 닫기">×</button>
     </div>
-    <div class="xy-voice-mascot-wrap" id="xyVoiceMascotWrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" id="xyVoiceMascot" src="./voice-assistant-mascot.webp" alt="XYOCK 캐릭터" decoding="async" fetchpriority="high"></div>
+    <div class="xy-voice-mascot-wrap" id="xyVoiceMascotWrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" id="xyVoiceMascot" src="./voice-assistant-mascot.webp" alt="XYOCK 캐릭터" decoding="async" fetchpriority="high"><svg class="xy-voice-gesture-arm" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M11 12 C17 18 25 27 34 37" fill="none" stroke="#090b0a" stroke-width="27" stroke-linecap="round"/><path d="M11 12 C17 18 25 27 34 37" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M29 28 C37 22 49 26 53 36 C57 46 50 56 40 56 C30 56 24 47 26 38 C26 34 27 31 29 28Z" fill="#fff" stroke="#090b0a" stroke-width="5" stroke-linejoin="round"/><path d="M37 31 Q43 28 47 34" fill="none" stroke="#171719" stroke-width="3.5" stroke-linecap="round"/></svg></div>
     <div id="xyVoiceStatus" class="xy-voice-status" role="status" aria-live="polite">말해 봐. 듣고 있을게.</div>
     <p id="xyVoiceTranscript" class="xy-voice-transcript">목소리로 질문하면 XYOCK이 답해 줄게.</p>
     <div id="xyVoiceAnswer" class="xy-voice-answer" aria-live="polite"></div>
@@ -6256,10 +6256,13 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 .xy-voice-mascot-wrap{position:relative;display:grid;place-items:center;width:230px;height:205px;margin:8px auto 0;isolation:isolate}
 .xy-voice-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(81,176,110,.2),rgba(52,123,77,.06) 58%,transparent 73%);filter:blur(3px);animation:xyVoiceGlow 3.2s ease-in-out infinite}
 .xy-voice-mascot{position:relative;z-index:1;width:205px;height:190px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(0,0,0,.3));transform-origin:50% 82%;will-change:transform;transition:filter .2s ease}
+.xy-voice-gesture-arm{position:absolute;z-index:2;left:calc(50% + 1px);top:calc(50% - 3px);width:58px;height:58px;overflow:visible;pointer-events:none;opacity:0;transform:rotate(20deg);transform-origin:11px 12px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.xy-voice-panel[data-phase="thinking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmThink 2.4s cubic-bezier(.45,0,.25,1) infinite}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmExplain 1.55s cubic-bezier(.35,0,.25,1) infinite}
 .xy-voice-panel[data-phase="ready"] .xy-voice-mascot{animation:xyMascotIdle 3.2s ease-in-out infinite}
-.xy-voice-panel[data-phase="listening"] .xy-voice-mascot{animation:xyMascotListen 2.1s ease-in-out infinite}
+.xy-voice-panel[data-phase="listening"] .xy-voice-mascot{animation:xyMascotListen 2.25s ease-in-out infinite}
 .xy-voice-panel[data-phase="thinking"] .xy-voice-mascot{animation:xyMascotThink 2.4s ease-in-out infinite}
-.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot{animation:xyMascotSpeak .62s ease-in-out infinite}
+.xy-voice-panel[data-phase="speaking"] .xy-voice-mascot{animation:xyMascotSpeak .9s ease-in-out infinite}
 .xy-voice-mascot-wrap::before{content:"";position:absolute;z-index:3;display:none;align-items:center;justify-content:center;top:8px;right:20px;width:43px;height:30px;border-radius:18px;background:#f1fff5;color:#193b27;font-size:18px;font-weight:800;letter-spacing:3px;line-height:1;box-shadow:0 7px 18px rgba(0,0,0,.25)}
 
 
@@ -6267,9 +6270,11 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 .xy-voice-panel[data-phase="speaking"] .xy-voice-mascot-wrap::after{content:"";position:absolute;z-index:4;top:47%;left:50%;width:13px;height:8px;border-radius:50%;background:#f8fff9;box-shadow:0 1px 3px rgba(0,0,0,.55);transform:translateX(-50%);animation:xyVoiceMouth .28s ease-in-out infinite alternate}
 .xy-voice-mascot.xy-voice-mascot-fallback{object-fit:contain}
 @keyframes xyMascotIdle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
-@keyframes xyMascotListen{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(-3px)}}
-@keyframes xyMascotThink{0%,100%{transform:translateX(0) rotate(-1deg)}35%{transform:translateX(-4px) rotate(-4deg)}70%{transform:translateX(3px) rotate(2deg)}}
-@keyframes xyMascotSpeak{0%,100%{transform:translateY(1px) scale(.995)}50%{transform:translateY(-4px) scale(1.015)}}
+@keyframes xyMascotListen{0%,100%{transform:translate(0,0) rotate(0) scale(1)}18%{transform:translate(-2px,-2px) rotate(-2deg) scale(1.01)}42%{transform:translate(-5px,2px) rotate(-6deg) scale(1.025)}58%{transform:translate(-4px,0) rotate(-4deg) scale(1.015)}78%{transform:translate(-1px,-1px) rotate(-1deg) scale(1.005)}}
+@keyframes xyMascotThink{0%,100%{transform:translateY(0) rotate(0) scale(1)}30%{transform:translateY(-3px) rotate(-3deg) scale(1.01)}58%{transform:translateY(1px) rotate(-5deg) scale(1.015)}78%{transform:translateY(-1px) rotate(-2deg) scale(1.005)}}
+@keyframes xyMascotSpeak{0%,100%{transform:translateY(1px) scale(1) rotate(0)}24%{transform:translateY(-3px) scale(1.015) rotate(-1deg)}48%{transform:translateY(-5px) scale(1.025) rotate(1deg)}72%{transform:translateY(-2px) scale(1.01) rotate(0)}}
+@keyframes xyArmThink{0%,100%{transform:rotate(20deg) translate(0,0)}32%{transform:rotate(-116deg) translate(-1px,-3px)}58%{transform:rotate(-132deg) translate(-2px,-2px)}78%{transform:rotate(-92deg) translate(0,-1px)}}
+@keyframes xyArmExplain{0%,100%{transform:rotate(20deg) translate(0,0)}22%{transform:rotate(-42deg) translate(0,-2px)}42%{transform:rotate(-82deg) translate(-2px,-5px)}58%{transform:rotate(-68deg) translate(-1px,-4px)}78%{transform:rotate(-34deg) translate(0,-2px)}}
 @keyframes xyVoiceMouth{from{transform:translateX(-50%) scaleY(.55)}to{transform:translateX(-50%) scaleY(1.45)}}
 
 
@@ -6297,7 +6302,7 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
  .xy-voice-status{font-size:15px}
  .xy-voice-end-button{flex-basis:104px}
 }
-@media(prefers-reduced-motion:reduce){.xy-voice-glow,.xy-voice-mascot,.xy-voice-mascot-wrap::before,.xy-voice-mascot-wrap::after{animation:none!important}.xy-voice-mascot{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.xy-voice-glow,.xy-voice-mascot,.xy-voice-gesture-arm,.xy-voice-mascot-wrap::before,.xy-voice-mascot-wrap::after{animation:none!important}.xy-voice-mascot{transition:none!important}.xy-voice-gesture-arm{opacity:0!important}}
 body.xy-light .xy-voice-overlay{background:rgba(234,243,237,.76)}
 body.xy-light .xy-voice-panel{background:radial-gradient(ellipse at 50% 18%,rgba(75,155,103,.13),transparent 44%),linear-gradient(155deg,#fafffb,#edf5ef 75%);color:#1a2c20;border-color:#b9d5c2}
 body.xy-light .xy-voice-head h2,body.xy-light .xy-voice-status{color:#1e3c29}
