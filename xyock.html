@@ -1229,7 +1229,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
       <div><span class="xy-voice-eyebrow">XYOCK · VOICE MODE</span><h2 id="xyVoiceTitle">음성 대화</h2></div>
       <button type="button" id="xyVoiceClose" class="xy-voice-close" aria-label="음성 대화 닫기">×</button>
     </div>
-    <div class="xy-voice-mascot-wrap" id="xyVoiceMascotWrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" id="xyVoiceMascot" src="./voice-assistant-mascot.webp" alt="XYOCK 캐릭터" decoding="async" fetchpriority="high"><svg class="xy-voice-gesture-arm" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M11 12 C17 18 25 27 34 37" fill="none" stroke="#090b0a" stroke-width="27" stroke-linecap="round"/><path d="M11 12 C17 18 25 27 34 37" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round"/><path d="M29 28 C37 22 49 26 53 36 C57 46 50 56 40 56 C30 56 24 47 26 38 C26 34 27 31 29 28Z" fill="#fff" stroke="#090b0a" stroke-width="5" stroke-linejoin="round"/><path d="M37 31 Q43 28 47 34" fill="none" stroke="#171719" stroke-width="3.5" stroke-linecap="round"/></svg></div>
+    <div class="xy-voice-mascot-wrap" id="xyVoiceMascotWrap"><div class="xy-voice-glow"></div><img class="xy-voice-mascot" id="xyVoiceMascot" src="./voice-assistant-mascot.webp" alt="XYOCK 캐릭터" decoding="async" fetchpriority="high"></div>
     <div id="xyVoiceStatus" class="xy-voice-status" role="status" aria-live="polite">말해 봐. 듣고 있을게.</div>
     <p id="xyVoiceTranscript" class="xy-voice-transcript">목소리로 질문하면 XYOCK이 답해 줄게.</p>
     <div id="xyVoiceAnswer" class="xy-voice-answer" aria-live="polite"></div>
@@ -6151,10 +6151,6 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 .xy-voice-mascot-wrap{position:relative;display:grid;place-items:center;width:230px;height:205px;margin:8px auto 0;isolation:isolate}
 .xy-voice-glow{position:absolute;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(81,176,110,.2),rgba(52,123,77,.06) 58%,transparent 73%);filter:blur(3px);animation:xyVoiceGlow 3.2s ease-in-out infinite}
 .xy-voice-mascot{position:relative;z-index:1;width:205px;height:190px;object-fit:contain;filter:drop-shadow(0 9px 22px rgba(0,0,0,.3));transform-origin:50% 82%;will-change:transform;transition:filter .2s ease}
-.xy-voice-gesture-arm{position:absolute;z-index:2;left:calc(50% + 1px);top:calc(50% - 3px);width:58px;height:58px;overflow:visible;pointer-events:none;opacity:0;transform:rotate(20deg);transform-origin:11px 12px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
-.xy-voice-panel[data-phase="listening"] .xy-voice-gesture-arm{opacity:1;animation:xyArmListen 3.1s cubic-bezier(.35,0,.25,1) infinite}
-.xy-voice-panel[data-phase="thinking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmThink 2.4s cubic-bezier(.45,0,.25,1) infinite}
-.xy-voice-panel[data-phase="speaking"] .xy-voice-gesture-arm{opacity:1;animation:xyArmExplain 1.7s cubic-bezier(.32,0,.2,1) infinite}
 .xy-voice-panel[data-phase="ready"] .xy-voice-mascot{animation:xyMascotIdle 3.6s ease-in-out infinite}
 .xy-voice-panel[data-phase="listening"] .xy-voice-mascot{animation:xyMascotListen 3.1s cubic-bezier(.25,.1,.25,1) infinite}
 .xy-voice-panel[data-phase="thinking"] .xy-voice-mascot{animation:xyMascotThink 2.7s ease-in-out infinite}
@@ -6172,12 +6168,6 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 @keyframes xyMascotThink{0%,100%{transform:translateY(0) rotate(0) scale(1)}24%{transform:translateY(-2px) rotate(-3deg) scale(1.01)}46%,64%{transform:translateY(1px) rotate(-4deg) scale(1.012)}82%{transform:translateY(-1px) rotate(-2deg) scale(1.006)}}
 /* Speaking: lean forward, lift the body with the phrase, gesture, then settle. */
 @keyframes xyMascotSpeak{0%,100%{transform:translateY(0) scale(1) rotate(0)}16%{transform:translateY(-2px) scale(1.008) rotate(-1deg)}34%{transform:translateY(-7px) scale(1.03) rotate(-1deg)}48%{transform:translateY(-5px) scale(1.02) rotate(0)}66%{transform:translateY(-2px) scale(1.01) rotate(0)}82%{transform:translateY(0) scale(1) rotate(0)}}
-/* Listening arm rises beside the helmet like a hand cupped to an ear. */
-@keyframes xyArmListen{0%,10%{transform:rotate(20deg) translate(0,0)}25%{transform:rotate(-78deg) translate(-1px,-3px)}38%,68%{transform:rotate(-106deg) translate(-2px,-5px)}78%{transform:rotate(-98deg) translate(-2px,-4px)}90%,100%{transform:rotate(-104deg) translate(-2px,-5px)}}
-/* The thinking hand rests near the lower edge of the visor/chin. */
-@keyframes xyArmThink{0%,100%{transform:rotate(20deg) translate(0,0)}28%{transform:rotate(-104deg) translate(-1px,-2px)}48%,66%{transform:rotate(-132deg) translate(-2px,-2px)}82%{transform:rotate(-96deg) translate(0,-1px)}}
-/* Speaking arm opens outward in a short explanatory gesture and returns. */
-@keyframes xyArmExplain{0%,100%{transform:rotate(20deg) translate(0,0)}18%{transform:rotate(-22deg) translate(0,-2px)}34%{transform:rotate(-48deg) translate(-1px,-4px)}52%{transform:rotate(-8deg) translate(1px,-2px)}68%{transform:rotate(-38deg) translate(-1px,-4px)}84%{transform:rotate(-12deg) translate(0,-2px)}}
 @keyframes xyVoiceMouth{from{transform:translateX(-50%) scaleY(.55)}to{transform:translateX(-50%) scaleY(1.45)}}
 
 
@@ -6202,7 +6192,7 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
  .xy-voice-status{font-size:15px}
  .xy-voice-end-button{flex-basis:104px}
 }
-@media(prefers-reduced-motion:reduce){.xy-voice-glow,.xy-voice-mascot,.xy-voice-gesture-arm,.xy-voice-mascot-wrap::before,.xy-voice-mascot-wrap::after{animation:none!important}.xy-voice-mascot{transition:none!important}.xy-voice-gesture-arm{opacity:0!important}}
+@media(prefers-reduced-motion:reduce){.xy-voice-glow,.xy-voice-mascot,.xy-voice-mascot-wrap::before,.xy-voice-mascot-wrap::after{animation:none!important}.xy-voice-mascot{transition:none!important}}
 body.xy-light .xy-voice-overlay{background:rgba(234,243,237,.76)}
 body.xy-light .xy-voice-panel{background:radial-gradient(ellipse at 50% 18%,rgba(75,155,103,.13),transparent 44%),linear-gradient(155deg,#fafffb,#edf5ef 75%);color:#1a2c20;border-color:#b9d5c2}
 body.xy-light .xy-voice-head h2,body.xy-light .xy-voice-status{color:#1e3c29}
