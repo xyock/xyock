@@ -1457,14 +1457,16 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
 
   <div class="modal" id="loginModal">
     <div class="modal-content">
-      <div class="modal-title">Login</div>
+      <div class="modal-title" id="loginModalTitle">Login</div>
+      <input id="loginUsername" type="text" class="modal-input" placeholder="Username (3–24 characters)" autocomplete="username" maxlength="24" hidden />
       <input id="loginEmail" type="email" class="modal-input" placeholder="Email" autocomplete="email" inputmode="email" maxlength="200" />
       <input id="loginPassword" type="password" class="modal-input" placeholder="Password" autocomplete="current-password" maxlength="100" />
-      <div class="modal-error" id="loginError"></div>
+      <div class="modal-error" id="loginError" role="status" aria-live="polite"></div>
       <button class="modal-btn primary" id="loginSubmit" type="button" style="width:100%">이메일로 로그인</button>
-      <button class="modal-btn" id="signupSubmit" type="button" style="width:100%;margin-top:8px">Create Account</button>
-      <div class="login-divider">또는 간편 로그인</div>
-      <div class="social-login-stack">
+      <button class="modal-btn primary" id="signupSubmit" type="button" style="width:100%;margin-top:8px" hidden>계정 만들기</button>
+      <button class="modal-btn" id="authModeToggle" type="button" style="width:100%;margin-top:8px">계정이 없으신가요? 회원가입</button>
+      <div class="login-divider" id="loginSocialDivider">또는 간편 로그인</div>
+      <div class="social-login-stack" id="loginSocialOptions">
         <button class="btn-social btn-naver" id="naverLogin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 3h5.2l5.6 8V3H20v18h-5.2l-5.6-8v8H4z"/></svg>네이버로 로그인</button>
         <button class="btn-github" id="githubLogin" type="button"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-.97-2.7-.97-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.71 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z</svg>GitHub로 로그인</button>
       </div>
@@ -1580,6 +1582,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
     let customTerms = {};
     let allTerms = { ...DEFAULT_TERMS };
     let loginPending = false;
+    let authMode = "login";
     let session = loadSession();
 
     function sanitize(text) {
@@ -2556,11 +2559,11 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
       }
     }
 
-    async function signup(email, password) {
+    async function signup(username, email, password) {
       const res = await fetch(FN_URL + "/create-account", {
         method: "POST",
         headers: { apikey: SUPABASE_ANON_KEY, "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
+        body: JSON.stringify({ username, email, password })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -2656,6 +2659,32 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
       if (target) target.classList.add("show");
     }
 
+    function setAuthMode(mode) {
+      authMode = mode === "signup" ? "signup" : "login";
+      const isSignup = authMode === "signup";
+      const usernameInput = document.getElementById("loginUsername");
+      const loginButton = document.getElementById("loginSubmit");
+      const signupButton = document.getElementById("signupSubmit");
+      const modeToggle = document.getElementById("authModeToggle");
+      const title = document.getElementById("loginModalTitle");
+      const socialDivider = document.getElementById("loginSocialDivider");
+      const socialOptions = document.getElementById("loginSocialOptions");
+      const naverNotice = document.getElementById("naverLoginNotice");
+
+      usernameInput.hidden = !isSignup;
+      usernameInput.required = isSignup;
+      loginButton.hidden = isSignup;
+      signupButton.hidden = !isSignup;
+      modeToggle.textContent = isSignup ? "이미 계정이 있으신가요? 로그인" : "계정이 없으신가요? 회원가입";
+      title.textContent = isSignup ? "Create Account" : "Login";
+      socialDivider.hidden = isSignup;
+      socialOptions.hidden = isSignup;
+      naverNotice.hidden = isSignup;
+      document.getElementById("loginEmail").autocomplete = "email";
+      document.getElementById("loginPassword").autocomplete = isSignup ? "new-password" : "current-password";
+      document.getElementById("loginError").textContent = "";
+    }
+
     function openLoginModal() {
       lastActivity = Date.now();
 
@@ -2664,9 +2693,10 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
         return;
       }
 
+      document.getElementById("loginUsername").value = "";
       document.getElementById("loginEmail").value = "";
       document.getElementById("loginPassword").value = "";
-      document.getElementById("loginError").textContent = "";
+      setAuthMode("login");
       showModal("loginModal");
 
       setTimeout(() => document.getElementById("loginEmail").focus(), 100);
@@ -2675,6 +2705,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
     function closeLoginModal() {
       document.getElementById("loginModal").classList.remove("show");
       document.getElementById("loginPassword").value = "";
+      document.getElementById("loginUsername").value = "";
     }
 
     async function submitLogin() {
@@ -4873,28 +4904,40 @@ int main() {
       document.getElementById("historyCloseBtn").onclick = () => document.getElementById("historyModal").classList.remove("show");
       document.getElementById("newChatBtn").onclick = startNewConversation;
       document.getElementById("loginSubmit").addEventListener("click", submitLogin);
+      document.getElementById("authModeToggle").addEventListener("click", () => {
+        setAuthMode(authMode === "login" ? "signup" : "login");
+        const focusTarget = document.getElementById(authMode === "signup" ? "loginUsername" : "loginEmail");
+        focusTarget?.focus();
+      });
       document.getElementById("signupSubmit").addEventListener("click", async () => {
         if (loginPending) return;
+        const username = sanitize(document.getElementById("loginUsername").value).trim().toLowerCase().slice(0, 24);
         const email = sanitize(document.getElementById("loginEmail").value).trim().toLowerCase().slice(0, 200);
         const password = document.getElementById("loginPassword").value;
         const errEl = document.getElementById("loginError");
-        if (!email || !password) { errEl.textContent = "이메일과 비밀번호를 입력해 주세요."; return; }
+        if (!username || !email || !password) { errEl.textContent = "사용자 이름, 이메일, 비밀번호를 모두 입력해 주세요."; return; }
+        if (!/^[a-z0-9][a-z0-9_]{2,23}$/.test(username)) {
+          errEl.textContent = "사용자 이름은 영문 소문자, 숫자, 밑줄(_)을 사용해 3~24자로 입력해 주세요.";
+          return;
+        }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errEl.textContent = "올바른 이메일 주소를 입력해 주세요."; return; }
-        if (password.length < 6) { errEl.textContent = "비밀번호는 6자 이상 입력해 주세요."; return; }
+        if (password.length < 8 || password.length > 128) { errEl.textContent = "비밀번호는 8~128자로 입력해 주세요."; return; }
         loginPending = true; errEl.textContent = "계정을 만드는 중...";
         try {
-          const result = await signup(email, password);
+          const result = await signup(username, email, password);
           if (result === "created") {
-            errEl.textContent = "계정 정보가 Supabase에 저장됐고 확인 메일을 보냈습니다. 이메일에서 CONFIRM EMAIL을 누른 뒤, 이 창에서 로그인해 주세요. 로그인할 때 별도의 YES/NO 승인 메일이 발송됩니다.";
+            errEl.textContent = "사용자 이름과 계정 정보가 저장됐어요. 이메일로 보낸 확인 링크를 눌러 가입을 완료한 뒤 로그인해 주세요.";
             document.getElementById("loginPassword").value = "";
           }
         } catch (e) {
           const signupMessage = {
+            invalid_username: "사용자 이름은 영문 소문자, 숫자, 밑줄(_)을 사용해 3~24자로 입력해 주세요.",
+            username_unavailable: "이미 사용 중인 사용자 이름입니다. 다른 이름을 선택해 주세요.",
             invalid_email: "올바른 이메일 주소를 입력해 주세요.",
-            weak_password: "비밀번호는 6자 이상이어야 합니다. Supabase 비밀번호 정책도 확인해 주세요.",
+            weak_password: "비밀번호는 8자 이상이어야 합니다. 다른 비밀번호를 입력해 주세요.",
             rate_limited: "가입 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.",
-            account_unavailable: "계정을 만들 수 없습니다. 이미 가입한 주소라면 Login을 이용해 주세요.",
-            mail_config: "네이버 SMTP 발송 설정을 확인할 수 없습니다. 관리자 설정을 확인해 주세요.",
+            account_unavailable: "이미 가입한 이메일 주소입니다. 로그인해 주세요.",
+            mail_config: "이메일 발송 설정을 확인할 수 없습니다. 관리자 설정을 확인해 주세요.",
             mail: "계정 생성 확인 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.",
             profile_save_failed: "계정 프로필을 저장하지 못했습니다. 다시 시도해 주세요.",
             account_create_incomplete: "계정 생성이 완료되지 않았습니다. 다시 시도해 주세요."
@@ -5319,7 +5362,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
  const profileValue=k=>get(profileKey(k),"");
  const profileSet=(k,v)=>{set(profileKey(k),v);scheduleCloudSettingsSync()};
  function providerLabel(p){return ({github:"GitHub",google:"Google",naver:"Naver",email:"Email"})[String(p||"email").toLowerCase()]||String(p||"Account")}
- function providerNickname(profile){const u=profile?.user_metadata||{},ids=profile?.identities||[];const id=ids.find(x=>x.provider===profile?.provider)||ids[0]||{};const d=id.identity_data||{};return u.user_name||u.preferred_username||u.full_name||u.name||d.user_name||d.preferred_username||d.full_name||d.name||(profile?.email||"").split("@")[0]||"Account"}
+ function providerNickname(profile){const u=profile?.user_metadata||{},ids=profile?.identities||[];const id=ids.find(x=>x.provider===profile?.provider)||ids[0]||{};const d=id.identity_data||{};return u.username||u.user_name||u.preferred_username||u.full_name||u.name||d.user_name||d.preferred_username||d.full_name||d.name||(profile?.email||"").split("@")[0]||"Account"}
  function renderProfile(){const p=window.__xyockSessionProfile||null,base=providerNickname(p),custom=profileValue("nickname"),label=custom||base;const savedName=profileValue("name");try{localStorage.setItem(accountStorageKey(K.nick),savedName)}catch{}applyLanguage();const name=$("xyProfileName"),provider=$("xyProfileProvider"),avatar=$("xyProfileAvatar"),login=$("xyProfileLoginAction");if(name)name.textContent=p?label:(words[lang()]||words.ko).login;if(provider)provider.textContent=p?providerLabel(p.provider):(words[lang()]||words.ko).accountProfile;if(avatar){const saved=profileValue("avatar")||"◉";avatar.replaceChildren();if(saved.startsWith("data:image/")){const img=document.createElement("img");img.src=saved;img.alt="Profile";avatar.append(img)}else avatar.textContent=saved}if(login)login.textContent=p?"Log out":"Log in"}
  function closeProfilePopover(){const pop=$("xyProfilePopover"),trigger=$("xyProfileTrigger");if(pop)pop.hidden=true;if(trigger)trigger.setAttribute("aria-expanded","false")}
  function openProfileEditor(which){closeProfilePopover();const back=$("xyProfileBackdrop"),account=which==="account";$("xyProfileDialogTitle").textContent=account?"Account settings":"Personalize";$("xyAccountEditor").hidden=!account;$("xyPersonalizeEditor").hidden=account;if(account){$("xyToneSelect").value=profileValue("tone")||"balanced";$("xyAccountName").value=profileValue("name")||get(K.nick,"")}else{$("xyPersonalNick").value=profileValue("nickname");chosenAvatar=profileValue("avatar")||"◉";avatarData=chosenAvatar.startsWith("data:image/")?chosenAvatar:"";document.querySelectorAll("[data-avatar]").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===chosenAvatar))}back.hidden=false}
