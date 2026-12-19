@@ -4973,7 +4973,7 @@ int main() {
         finally { loginPending = false; }
       });
 
-      const oauthRedirect = location.origin + location.pathname;
+      const oauthRedirect = location.origin + location.pathname + location.search;
       const startSocialOAuth = provider => {
         const authorizeUrl = new URL(AUTH_URL + "/authorize");
         authorizeUrl.searchParams.set("provider", provider);
