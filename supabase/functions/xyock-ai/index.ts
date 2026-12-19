@@ -2,7 +2,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { buildPushPayload } from "npm:@block65/webcrypto-web-push@2.0.0";
 
-const ALLOWED_ORIGINS = new Set(["https://xyock.github.io"]);
+const ALLOWED_ORIGINS = new Set(["https://xyock.com", "https://www.xyock.com", "https://xyock.github.io"]);
 const PROVIDER_URL = "https://api.kilo.ai/api/gateway/chat/completions";
 const KILO_MODELS_URL = "https://api.kilo.ai/api/gateway/models";
 const DEFAULT_MODEL = "kilo-auto/free";
