@@ -5437,7 +5437,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
  $("xyProfileSave")?.addEventListener("click",()=>{if(!$("xyAccountEditor").hidden){profileSet("tone",$("xyToneSelect").value);const name=$("xyAccountName").value.trim();profileSet("name",name);set(K.nick,name);if(avatarData||chosenAvatar)profileSet("avatar",avatarData||chosenAvatar);applyLanguage()}else{profileSet("nickname",$("xyPersonalNick").value.trim());profileSet("avatar",avatarData||chosenAvatar)}$("xyProfileBackdrop").hidden=true;renderProfile()});
  $("xyPhoneRegister")?.addEventListener("click",registerAccountPhone);
  $("xyPhoneVerify")?.addEventListener("click",verifyAccountPhone);
- $("xyCreateDedicatedEmail")?.addEventListener("click",()=>showToast("XYOCK Mail은 아직 준비 중입니다."));
+ $("xyCreateDedicatedEmail")?.addEventListener("click",()=>{if(!window.__xyockSessionProfile){showToast("로그인 후 이용해줘.");return}const w=window.open("mail.html","_blank","noopener");if(!w)showToast("새 창이 차단됐어. 팝업을 허용해줘.")});
  window.addEventListener("xyock-profile-updated",()=>{renderProfile();const uid=window.__xyockSessionProfile?.user_id;if(uid&&uid!==cloudUserId){cloudReady=false;syncCloudWorkspace().catch(e=>showToast("클라우드 동기화 실패: "+e.message))}else if(!uid){cloudReady=false;cloudUserId=null}});
  renderProfile();
  window.xyockOpenAccountSettings=()=>{if(!window.__xyockSessionProfile){window.openLoginModal?.();return false}openProfileEditor("account");return true};
