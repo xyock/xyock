@@ -1,6 +1,6 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
-const ALLOWED_ORIGINS = new Set(["https://xyock.github.io"]);
+const ALLOWED_ORIGINS = new Set(["https://xyock.com", "https://www.xyock.com", "https://xyock.github.io"]);
 const PREFIX = "xyock_";
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 const VALID_EXPIRATION_DAYS = new Set([30, 90, 180, 365]);
