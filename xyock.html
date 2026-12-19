@@ -1377,7 +1377,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
         autocomplete="off"
         aria-label="메시지 입력"
       ></textarea>
-      <button class="round-btn mic-btn" id="voiceBtn" type="button" title="음성 입력 시작" aria-label="음성 입력 시작" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      
       <button class="round-btn send-btn" id="sendBtn" type="button" title="보내기" disabled>↑</button>
     </div>
   </div>
@@ -6127,113 +6127,9 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
 }
 </style>
 
-<style id="xyock-voice-input-style">
-.mic-btn{width:42px;height:42px;flex:0 0 42px;padding:10px;border:0;background:transparent;color:#d8d8d8}
-.mic-btn svg{width:21px;height:21px;display:block}
-.mic-btn:hover{background:#454545;color:#fff}
-.mic-btn[data-recording="true"]{background:rgba(255,75,75,.14);color:#ff7777;animation:xyVoicePulse 1.15s ease-in-out infinite}
-.mic-btn[data-recording="true"]:hover{background:rgba(255,75,75,.22)}
-@keyframes xyVoicePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,75,75,0)}50%{box-shadow:0 0 0 5px rgba(255,75,75,.10)}}
-@media(prefers-reduced-motion:reduce){.mic-btn[data-recording="true"]{animation:none}}
-</style>
 
-<script id="xyock-voice-input-controller">
-(() => {
-  const button = document.getElementById("voiceBtn");
-  const input = document.getElementById("searchInput");
-  if (!button || !input || window.__xyockVoiceInputInstalled) return;
-  window.__xyockVoiceInputInstalled = true;
 
-  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let recognition = null;
-  let active = false;
-  let baseText = "";
-  let finalText = "";
-  let interimText = "";
 
-  const notify = message => {
-    button.title = message;
-    if (typeof window.xyockToast === "function") window.xyockToast(message);
-    else console.info("[xyock voice]", message);
-  };
-  const renderText = () => {
-    input.value = [baseText, finalText, interimText].map(value => value.trim()).filter(Boolean).join(" ");
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-  };
-  const setActive = value => {
-    active = value;
-    button.dataset.recording = value ? "true" : "false";
-    button.setAttribute("aria-pressed", String(value));
-    button.setAttribute("aria-label", value ? "음성 입력 중지" : "음성 입력 시작");
-    button.title = value ? "녹음 중 · 눌러서 종료" : "음성 입력 시작";
-  };
-
-  if (!Recognition) {
-    button.addEventListener("click", () => {
-      notify("이 브라우저는 음성 인식을 지원하지 않습니다. 최신 Safari 또는 Chrome에서 이용해 주세요.");
-    });
-    return;
-  }
-
-  button.addEventListener("click", () => {
-    if (active && recognition) {
-      try { recognition.stop(); } catch (error) { console.warn("음성 입력 종료 실패:", error); }
-      return;
-    }
-
-    try {
-      recognition = new Recognition();
-      recognition.lang = (document.documentElement.lang || "ko").toLowerCase().startsWith("en") ? "en-US" : "ko-KR";
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      baseText = input.value.trim();
-      finalText = "";
-      interimText = "";
-
-      recognition.onstart = () => setActive(true);
-      recognition.onresult = event => {
-        let nextFinal = "";
-        let nextInterim = "";
-        const firstChanged = Number.isInteger(event.resultIndex) ? event.resultIndex : 0;
-        for (let i = firstChanged; i < event.results.length; i++) {
-          const result = event.results[i];
-          const phrase = result && result[0] ? String(result[0].transcript || "") : "";
-          if (result && result.isFinal) nextFinal += phrase;
-          else nextInterim += phrase;
-        }
-        if (nextFinal) finalText += nextFinal;
-        interimText = nextInterim;
-        renderText();
-      };
-      recognition.onerror = event => {
-        const messages = {
-          "not-allowed": "마이크 권한을 허용해 주세요.",
-          "service-not-allowed": "브라우저의 음성 인식 서비스를 사용할 수 없습니다.",
-          "network": "음성 인식 서비스 연결을 확인해 주세요.",
-          "no-speech": "음성이 감지되지 않았습니다. 다시 눌러 시도해 주세요.",
-          "audio-capture": "사용할 수 있는 마이크를 찾지 못했습니다."
-        };
-        notify(messages[event.error] || "음성을 인식하지 못했습니다. 다시 시도해 주세요.");
-      };
-      recognition.onend = () => {
-        renderText();
-        setActive(false);
-        recognition = null;
-        if (!finalText && !interimText) button.title = "음성 입력 시작";
-      };
-
-      setActive(true);
-      recognition.start();
-    } catch (error) {
-      setActive(false);
-      recognition = null;
-      notify("음성 입력을 시작하지 못했습니다. 마이크 권한과 브라우저 설정을 확인해 주세요.");
-      console.warn("xyock voice recognition start failed:", error);
-    }
-  });
-})();
-</script>
 
 
 <style id="xyock-voice-assistant-style">
