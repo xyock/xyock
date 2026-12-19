@@ -1,21 +1,26 @@
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
 
-const CORS = {
-  "Access-Control-Allow-Origin": "https://xyock.github.io",
-  "Vary": "Origin",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Cache-Control": "no-store",
-};
+const ALLOWED_ORIGINS = new Set(["https://xyock.com", "https://www.xyock.com", "https://xyock.github.io"]);
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  return {
+    ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Cache-Control": "no-store",
+    "Content-Type": "application/json; charset=utf-8",
+    "Vary": "Origin",
+  };
+}
 
 const env = (key: string) => Deno.env.get(key) ?? "";
 const FROM_ADDRESS = "unknown675@naver.com";
 const REPORT_ADDRESS = "unknown675@naver.com";
 
-function json(body: unknown, status = 200) {
+function json(body: unknown, status = 200, origin: string | null = null) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8" },
+    headers: { ...corsHeaders(origin), "Content-Type": "application/json; charset=utf-8" },
   });
 }
 
@@ -150,29 +155,35 @@ async function buildMessage(body: Record<string, unknown>) {
 }
 
 Deno.serve(async (req: Request) => {
-  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-  if (req.method !== "POST") return json({ error: "method" }, 405);
+  const origin = req.headers.get("origin");
+  const reply = (body: unknown, status = 200) => json(body, status, origin);
+  if (req.method === "OPTIONS") {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403, headers: corsHeaders(null) });
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return reply({ error: "origin_not_allowed" }, 403);
+  if (req.method !== "POST") return reply({ error: "method" }, 405);
 
   const serviceKey = env("SUPABASE_SERVICE_ROLE_KEY");
   const bearer = (req.headers.get("Authorization") ?? "").match(/^Bearer\s+(.+)$/i)?.[1] ?? "";
   const apiKey = req.headers.get("apikey") ?? "";
   if (!safeEqual(bearer, serviceKey) || !safeEqual(apiKey, serviceKey)) {
-    return json({ error: "unauthorized" }, 401);
+    return reply({ error: "unauthorized" }, 401);
   }
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return json({ error: "invalid_request" }, 400);
+    return reply({ error: "invalid_request" }, 400);
   }
 
   const message = await buildMessage(body as Record<string, unknown>);
-  if (!message) return json({ error: "invalid_template_or_fields" }, 400);
+  if (!message) return reply({ error: "invalid_template_or_fields" }, 400);
 
   const smtpUser = env("SMTP_USER");
   const smtpPass = env("SMTP_PASS");
   if (!smtpUser || !smtpPass) {
     console.error("XYOCK_SMTP_CONFIG_MISSING");
-    return json({ error: "mail_config" }, 503);
+    return reply({ error: "mail_config" }, 503);
   }
 
   const smtp = new SMTPClient({
@@ -192,10 +203,10 @@ Deno.serve(async (req: Request) => {
       content: message.content,
       html: message.html,
     });
-    return json({ ok: true, sent: true });
+    return reply({ ok: true, sent: true });
   } catch (error) {
     console.error("XYOCK_SMTP_SEND_FAILED", String(error).slice(0, 350));
-    return json({ error: "mail" }, 503);
+    return reply({ error: "mail" }, 503);
   } finally {
     try { await smtp.close(); } catch { /* ignore */ }
   }
