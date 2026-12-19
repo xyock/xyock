@@ -1,16 +1,21 @@
 import { createClient } from "npm:@supabase/supabase-js@2.49.1";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "https://xyock.github.io",
-  "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Cache-Control": "no-store",
-  "Content-Type": "application/json; charset=utf-8",
-};
+const ALLOWED_ORIGINS = new Set(["https://xyock.com", "https://www.xyock.com", "https://xyock.github.io"]);
+
+function corsHeaders(origin: string | null): Record<string, string> {
+  return {
+    ...(origin && ALLOWED_ORIGINS.has(origin) ? { "Access-Control-Allow-Origin": origin } : {}),
+    "Access-Control-Allow-Headers": "authorization, apikey, x-client-info, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Cache-Control": "no-store",
+    "Content-Type": "application/json; charset=utf-8",
+    "Vary": "Origin",
+  };
+}
 
 const validCategories = new Set(["incorrect", "unsafe", "harassment", "privacy", "spam", "other"]);
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: corsHeaders });
+const json = (body: unknown, status = 200, origin: string | null = null) =>
+  new Response(JSON.stringify(body), { status, headers: corsHeaders(origin) });
 
 function getAdminClient() {
   const url = Deno.env.get("SUPABASE_URL") ?? "";
@@ -73,32 +78,38 @@ async function deliverReport(report: {
 }
 
 Deno.serve(async (request: Request) => {
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders });
-  if (request.method !== "POST") return json({ error: "Method Not Allowed" }, 405);
+  const origin = request.headers.get("origin");
+  const reply = (body: unknown, status = 200) => json(body, status, origin);
+  if (request.method === "OPTIONS") {
+    if (origin && !ALLOWED_ORIGINS.has(origin)) return new Response(null, { status: 403, headers: corsHeaders(null) });
+    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  }
+  if (origin && !ALLOWED_ORIGINS.has(origin)) return reply({ error: "origin_not_allowed" }, 403);
+  if (request.method !== "POST") return reply({ error: "Method Not Allowed" }, 405);
 
   try {
     const authorization = request.headers.get("Authorization") ?? "";
     const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
-    if (!token) return json({ error: "로그인이 필요합니다." }, 401);
+    if (!token) return reply({ error: "로그인이 필요합니다." }, 401);
 
     const admin = getAdminClient();
     const { data: authData, error: authError } = await admin.auth.getUser(token);
     const user = authData?.user;
-    if (authError || !user) return json({ error: "인증이 만료되었습니다. 다시 로그인해 주세요." }, 401);
+    if (authError || !user) return reply({ error: "인증이 만료되었습니다. 다시 로그인해 주세요." }, 401);
 
     const body = await request.json().catch(() => null);
-    if (!body || typeof body !== "object") return json({ error: "요청 형식이 올바르지 않습니다." }, 400);
+    if (!body || typeof body !== "object") return reply({ error: "요청 형식이 올바르지 않습니다." }, 400);
     const action = String(body.action ?? "");
     if (action === "stats") {
-      return json({ ok: true, counts: await getStats(admin) });
+      return reply({ ok: true, counts: await getStats(admin) });
     }
 
     const answerId = String(body.answerId ?? "").trim();
-    if (!answerId || answerId.length > 160) return json({ error: "답변 식별자가 올바르지 않습니다." }, 400);
+    if (!answerId || answerId.length > 160) return reply({ error: "답변 식별자가 올바르지 않습니다." }, 400);
 
     if (action === "vote") {
       const vote = body.vote;
-      if (vote !== null && vote !== "up" && vote !== "down") return json({ error: "평가 값이 올바르지 않습니다." }, 400);
+      if (vote !== null && vote !== "up" && vote !== "down") return reply({ error: "평가 값이 올바르지 않습니다." }, 400);
       if (vote === null) {
         const { error } = await admin.from("xyock_answer_votes")
           .delete().eq("user_id", user.id).eq("answer_id", answerId);
@@ -112,14 +123,14 @@ Deno.serve(async (request: Request) => {
         }, { onConflict: "user_id,answer_id" });
         if (error) throw error;
       }
-      return json({ ok: true, counts: await getStats(admin) });
+      return reply({ ok: true, counts: await getStats(admin) });
     }
 
     if (action === "report") {
       const category = String(body.category ?? "other");
       const reason = String(body.reason ?? "").trim().slice(0, 1500);
       const answerText = String(body.answerText ?? "").slice(0, 4000);
-      if (!validCategories.has(category)) return json({ error: "신고 사유가 올바르지 않습니다." }, 400);
+      if (!validCategories.has(category)) return reply({ error: "신고 사유가 올바르지 않습니다." }, 400);
 
       const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
       const recent = await admin.from("xyock_answer_reports")
@@ -127,7 +138,7 @@ Deno.serve(async (request: Request) => {
         .eq("user_id", user.id)
         .gte("created_at", hourAgo);
       if (recent.error) throw recent.error;
-      if ((recent.count ?? 0) >= 10) return json({ error: "신고는 한 시간에 최대 10건까지 접수할 수 있습니다." }, 429);
+      if ((recent.count ?? 0) >= 10) return reply({ error: "신고는 한 시간에 최대 10건까지 접수할 수 있습니다." }, 429);
 
       const inserted = await admin.from("xyock_answer_reports").insert({
         user_id: user.id,
@@ -146,7 +157,7 @@ Deno.serve(async (request: Request) => {
         email_error: delivery.error,
       }).eq("id", inserted.data.id);
 
-      return json({
+      return reply({
         ok: true,
         saved: true,
         emailSent: delivery.sent,
@@ -160,9 +171,9 @@ Deno.serve(async (request: Request) => {
       });
     }
 
-    return json({ error: "지원하지 않는 요청입니다." }, 400);
+    return reply({ error: "지원하지 않는 요청입니다." }, 400);
   } catch (error) {
     console.error("xyock-feedback error", error);
-    return json({ error: error instanceof Error ? error.message : "서버 오류가 발생했습니다." }, 500);
+    return reply({ error: error instanceof Error ? error.message : "서버 오류가 발생했습니다." }, 500);
   }
 });
