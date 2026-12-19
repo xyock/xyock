@@ -51,12 +51,16 @@ Deno.serve(async (req: Request) => {
     return reply({ error: "invalid_request" }, 400);
   }
 
+  const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
+  if (!/^[a-z0-9][a-z0-9_]{2,23}$/.test(username)) {
+    return reply({ error: "invalid_username" }, 400);
+  }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
     return reply({ error: "invalid_email" }, 400);
   }
-  if (password.length < 6 || password.length > 128) {
+  if (password.length < 8 || password.length > 128) {
     return reply({ error: "weak_password" }, 400);
   }
 
@@ -70,6 +74,18 @@ Deno.serve(async (req: Request) => {
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  const { data: usernameMatch, error: usernameLookupError } = await admin
+    .from("profiles")
+    .select("id")
+    .eq("username", username)
+    .limit(1)
+    .maybeSingle();
+  if (usernameLookupError) {
+    console.error("CREATE_ACCOUNT_USERNAME_LOOKUP_FAILED", usernameLookupError.code || "db_error");
+    return reply({ error: "server" }, 500);
+  }
+  if (usernameMatch) return reply({ error: "username_unavailable" }, 409);
 
   const emailHash = await hash("email:" + email);
   const ip = getClientIp(req);
@@ -129,15 +145,26 @@ Deno.serve(async (req: Request) => {
 
     const userId = data.user.id;
     const userEmail = data.user.email || email;
+    const { error: metadataError } = await admin.auth.admin.updateUserById(userId, {
+      user_metadata: { ...(data.user.user_metadata ?? {}), username },
+    });
+    if (metadataError) {
+      console.error("CREATE_ACCOUNT_USERNAME_METADATA_FAILED", metadataError.code || "auth_error");
+      await admin.auth.admin.deleteUser(userId);
+      return reply({ error: "profile_save_failed" }, 500);
+    }
+
     const { error: profileError } = await admin.from("profiles").upsert({
       id: userId,
       email: userEmail,
+      username,
     }, { onConflict: "id" });
 
     if (profileError) {
       console.error("CREATE_ACCOUNT_PROFILE_SAVE_FAILED", profileError.code || "db_error");
       await admin.from("profiles").delete().eq("id", userId);
       await admin.auth.admin.deleteUser(userId);
+      if (profileError.code === "23505") return reply({ error: "username_unavailable" }, 409);
       return reply({ error: "profile_save_failed" }, 500);
     }
 
