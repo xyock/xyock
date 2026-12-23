@@ -1,18 +1,13 @@
 {
-  "generated_at": "2026-12-13T07:39:00.105044+00:00",
+  "generated_at": "2026-12-23T05:43:58.694724+00:00",
   "repository": "xyock/xyock",
-  "readme_sha256": "b0acfc3d60f3ed0c7261a36a862c7a1265a685c5479124a48a28d865d4857884",
+  "readme_sha256": "ebc28b413354b40310502fa4dc022a58d531d9c45fd5803542a0ce83bea92b8b",
   "release": {
-    "tag": "V.0.2",
-    "name": "✦ XYOCK V.0.2 ✦",
-    "published_at": "2026-12-12T03:20:09Z",
-    "url": "https://github.com/xyock/xyock/releases/tag/V.0.2",
-    "highlights": [
-      "Added the XYOCK API & Developers key-management area.",
-      "Added secure account-scoped key creation, listing, and revocation.",
-      "Added key reveal/hide, copy, and download controls.",
-      "Updated project documentation in English and Korean."
-    ]
+    "tag": "V.0.3",
+    "name": "✦ XYOCK V.0.3 ✦",
+    "published_at": "2026-12-17T11:56:50Z",
+    "url": "https://github.com/xyock/xyock/releases/tag/V.0.3",
+    "highlights": []
   },
   "features": [
     {
