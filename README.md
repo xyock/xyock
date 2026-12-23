@@ -28,7 +28,7 @@
 [![Latest Release](https://img.shields.io/badge/Latest%20Release-V.0.2-9B8CFF?style=for-the-badge&logo=github)](https://github.com/xyock/xyock/releases/latest)
 
 An AI-powered chat interface that combines code assistance, conversational context, saved preferences, and a lightweight learning experience in one place.
-search url: https://xyock.github.io/xyock/help.html
+search url: https://xyock.com/help.html
 for more info and help
 
 </div>
