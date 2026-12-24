@@ -3199,6 +3199,89 @@ console.log(arr.sort((a, b) => a - b));`,
 
 
 
+
+<script id="xy-critical-navigation-fallback">
+(() => {
+  if (window.__xyockCriticalNavigationInstalled) return;
+  window.__xyockCriticalNavigationInstalled = true;
+
+  const byId = (id) => document.getElementById(id);
+  const closeScreens = () => {
+    ["xyMenu", "xyAccount", "xyCodes", "xyProjects", "xyApiKeys"]
+      .forEach((id) => byId(id)?.classList.remove("open"));
+  };
+  const openLogin = () => {
+    if (typeof window.openLoginModal === "function") {
+      window.openLoginModal();
+      return;
+    }
+    const modal = byId("loginModal");
+    if (!modal) {
+      window.xyockToast?.("로그인 창을 불러오지 못했습니다. 새로고침해 주세요.");
+      return;
+    }
+    document.querySelectorAll(".modal.show").forEach((item) => item.classList.remove("show"));
+    modal.classList.add("show");
+    byId("loginEmail")?.focus();
+  };
+  const openAccount = () => {
+    if (typeof window.xyockOpenAccountSettings === "function") {
+      window.xyockOpenAccountSettings();
+      return;
+    }
+    const backdrop = document.querySelector(".xy-profile-backdrop");
+    if (backdrop) {
+      byId("xyProfileDialogTitle").textContent = "Account settings";
+      byId("xyAccountEditor").hidden = false;
+      byId("xyPersonalizeEditor").hidden = true;
+      backdrop.hidden = false;
+      return;
+    }
+    openLogin();
+  };
+  const openApi = () => {
+    if (typeof window.xyockApiKeysOpenScreen === "function") {
+      window.xyockApiKeysOpenScreen();
+      return;
+    }
+    const root = byId("xyApiKeys");
+    if (!root) {
+      window.xyockToast?.("API & Developers 화면을 불러오지 못했습니다. 새로고침해 주세요.");
+      return;
+    }
+    closeScreens();
+    root.scrollTop = 0;
+    root.classList.add("open");
+    const status = byId("xyApiKeysStatus");
+    if (!window.__xyockSessionProfile?.user_id) {
+      if (status) status.textContent = "로그인 후 API 키를 만들고 관리할 수 있습니다.";
+      openLogin();
+    }
+  };
+
+  // Critical account routes are handled in capture phase so older bubbling
+  // listeners, hidden-button clicks, or menu delegation cannot swallow them.
+  document.addEventListener("click", (event) => {
+    const raw = event.target;
+    const target = raw instanceof Element
+      ? raw.closest("#xySidebarApiKey, #xyApiKeyMenuBtn, #xyProfilePopover [data-profile-open='account'], #xyProfileLoginAction, #loginBtn")
+      : null;
+    if (!target) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+
+    if (target.id === "xySidebarApiKey" || target.id === "xyApiKeyMenuBtn") {
+      openApi();
+    } else if (target.id === "xyProfileLoginAction" || target.id === "loginBtn") {
+      openLogin();
+    } else {
+      openAccount();
+    }
+  }, true);
+})();
+</script>
+
 </body></html>";
     System.out.println(html);
   }
