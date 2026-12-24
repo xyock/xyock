@@ -257,7 +257,7 @@
         button.disabled = true;
         showStatus("phoneStatus", "SMS 인증번호를 보내고 있어…");
         try {
-          await authFetch("/user", { method: "PATCH", body: JSON.stringify({ phone }) });
+          await authFetch("/user", { method: "PUT", body: JSON.stringify({ phone }) });
           pendingPhone = phone;
           $("phoneInput").value = phone;
           $("codeStep").classList.add("show");
