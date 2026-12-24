@@ -2794,6 +2794,9 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
       indicator.style.display = "";
 
       const loggedIn = isLoggedIn();
+      // Keep the header login action visible for signed-out visitors.
+      loginBtn.hidden = false;
+      loginBtn.removeAttribute("hidden");
       loginBtn.textContent = loggedIn ? "로그아웃" : "login";
       loginBtn.classList.toggle("logged-in", loggedIn);
       const u = session?.user_metadata || {};
@@ -5443,7 +5446,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
  function openProfileEditor(which){closeProfilePopover();const back=$("xyProfileBackdrop"),account=which==="account";$("xyProfileDialogTitle").textContent=account?"Account settings":"Personalize";$("xyAccountEditor").hidden=!account;$("xyPersonalizeEditor").hidden=account;if(account){renderAccountEditor()}else{$("xyPersonalNick").value=profileValue("nickname");chosenAvatar=profileValue("avatar")||"◉";avatarData=chosenAvatar.startsWith("data:image/")?chosenAvatar:"";document.querySelectorAll("[data-avatar]").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===chosenAvatar))}back.hidden=false}
  $("xyProfileTrigger")?.addEventListener("click",async e=>{e.stopPropagation();const pop=$("xyProfilePopover");const open=pop.hidden;closeProfilePopover();if(open){pop.hidden=false;$("xyProfileTrigger").setAttribute("aria-expanded","true");if(window.xyockRefreshProfile)await window.xyockRefreshProfile();renderProfile()}});
  $("xyProfilePopover")?.addEventListener("click",e=>{const b=e.target.closest("[data-profile-open]");if(b)openProfileEditor(b.dataset.profileOpen)});
- $("xyProfileLoginAction")?.addEventListener("click",()=>{closeProfilePopover();if(window.__xyockSessionProfile){$("loginBtn")?.click()}else $("loginBtn")?.click()});
+ $("xyProfileLoginAction")?.addEventListener("click",()=>{closeProfilePopover();if(typeof window.openLoginModal==="function")window.openLoginModal();else $("loginModal")?.classList.add("show")});
  document.addEventListener("click",e=>{if(!e.target.closest("#xyProfileTrigger")&&!e.target.closest("#xyProfilePopover"))closeProfilePopover()});
  $("xyProfileDialogClose")?.addEventListener("click",()=>$("xyProfileBackdrop").hidden=true);
  $("xyProfileBackdrop")?.addEventListener("click",e=>{if(e.target.id==="xyProfileBackdrop")e.currentTarget.hidden=true});
@@ -7533,7 +7536,8 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
   window.xyockApiKeysOpenScreen=()=>{
     if(!window.__xyockSessionProfile?.user_id){
       notify("API Key 발급은 로그인 후 사용할 수 있습니다.");
-      $("loginBtn")?.click();
+      if(typeof window.openLoginModal==="function")window.openLoginModal();
+      else $("loginModal")?.classList.add("show");
       return;
     }
     ["xyMenu","xyAccount","xyCodes","xyProjects","xyApiKeys"].forEach(id=>$(id)?.classList.remove("open"));
@@ -7591,6 +7595,8 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
   window.__xyockCriticalNavigationInstalled = true;
 
   const byId = (id) => document.getElementById(id);
+  const headerLogin = byId("loginBtn");
+  if (headerLogin) { headerLogin.hidden = false; headerLogin.removeAttribute("hidden"); }
   const closeScreens = () => {
     ["xyMenu", "xyAccount", "xyCodes", "xyProjects", "xyApiKeys"]
       .forEach((id) => byId(id)?.classList.remove("open"));
