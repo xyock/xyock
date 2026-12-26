@@ -132,7 +132,7 @@ async function getSession(): Promise<ort.InferenceSession> {
     sessionPromise = (async () => {
       // Deno's ESM loader cannot dynamically import an HTTPS .mjs loader.
       // Supply the WASM bytes directly so ONNX Runtime does not resolve remote loader URLs.
-      ort.env.wasm.wasmBinary = await wasmBytes();
+      Object.assign(ort.env.wasm, { wasmBinary: await wasmBytes() });
       ort.env.wasm.numThreads = 1;
       ort.env.wasm.proxy = false;
       const session = await ort.InferenceSession.create(await modelBytes(), {
