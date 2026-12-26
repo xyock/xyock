@@ -307,10 +307,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   function easeIn(t){return t*t*t;}
   function easeOut(t){const n=1-t;return 1-n*n*n;}
   function smooth(t){const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n);}
-  // A deliberately paced arrival/departure cycle with unmistakable full stops.
-  // The train waits inside the entry tunnel, arrives and stops at the platform,
-  // opens/closes its doors while stationary, then reverses back into that tunnel
-  // and comes to a complete stop out of view before the next arrival.
+  // A deliberately paced arrival/departure cycle with clear full stops.
+  // The train arrives from the far tunnel, stops at the platform,
+  // opens and closes its doors, then continues FORWARD in the same direction
+  // through the opposite end of the station. It never reverses.
   const cycle=34;
   let active=document.body.dataset.xyTheme==="metro";
   let cycleStart=performance.now();
@@ -324,26 +324,25 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     if(reduced){
       z=-7;
     }else if(t<3){
-      // Full stop in the tunnel before entering the station.
+      // Train waits completely still inside the entry tunnel.
       z=-60;
     }else if(t<11){
-      // Entering train brakes smoothly and reaches exactly zero speed at the platform.
+      // Forward arrival, smoothly decelerating to a complete platform stop.
       const p=(t-3)/8;
       z=-60+53*smooth(p);
       brake=1-smooth(p);
     }else if(t<18.5){
-      // Full station stop. Doors open only after the train has stopped,
-      // remain open for passengers, then close before departure.
+      // Full platform stop: open doors, wait, then close before moving.
       z=-7;
       open=smooth((t-12)/.9)*(1-smooth((t-15.8)/.9));
     }else if(t<27){
-      // Reverse departure through the same tunnel; smooth start and full stop at the end.
+      // Continue forward through the opposite end; do not reverse direction.
       const p=(t-18.5)/8.5;
-      z=-7-53*smooth(p);
+      z=-7+77*smooth(p);
       brake=smooth(p);
     }else{
-      // Full stop inside the tunnel before the next cycle.
-      z=-60;
+      // Train has cleared the station and comes to a complete stop out of view.
+      z=70;
     }
 
     const dt=previousTime?Math.max(.001,seconds-previousTime):.016;
