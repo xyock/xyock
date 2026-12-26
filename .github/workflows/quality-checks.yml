@@ -37,3 +37,6 @@ jobs:
 
       - name: Check inline browser JavaScript
         run: python scripts/check_frontend_scripts.py
+
+      - name: Check standalone browser modules
+        run: node --check nyc-subway-3d.js
