@@ -972,10 +972,10 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
       dropdown.classList.toggle("show", willShow);
       document.getElementById("menuBtn").setAttribute("aria-expanded", String(willShow));
     }
-    function onMenuLoginClick() {
+    async function onMenuLoginClick() {
       toggleMenu(false);
       if (isLoggedIn()) {
-        if (confirm(tr("logoutConfirm", { who: session.email || "current" }))) logout();
+        if (await window.xyockConfirm(tr("logoutConfirm", { who: session.email || "current" }))) await logout();
         return;
       }
       openLoginModal();
@@ -1279,5 +1279,6 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
     }
     window.addEventListener("DOMContentLoaded", init);
   </script>
+<script src="./xyock-dialogs.js?v=20261226-1"></script>
 </body>
 </html>
