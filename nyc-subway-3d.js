@@ -139,7 +139,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     parent.add(m);
     return m;
   }
-  function trackX(z) { return .1 + .22 * Math.sin((z+48)/70*Math.PI); }
+  function trackX() { return .1; }
 
   // Rail bed, curved rails, steel sleepers and raised platform edges.
   add(new THREE.BoxGeometry(5.4,.42,78),mat.rubber,[0,-.18,-12]);
@@ -310,8 +310,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
 
     for(const z of [-4.15,4.15])for(const side of [-1,1]){
       add(new THREE.BoxGeometry(.75,.45,1.2),mat.darkSteel,[side*1.05,.55,z],car);
-      const wheel=add(wheelGeo,wheelMat,[side*1.24,.48,z],car,[0,0,Math.PI/2]);wheels.push(wheel);
-      add(new THREE.CylinderGeometry(.16,.16,.3,16),mat.steel,[side*1.24,.48,z],car,[0,0,Math.PI/2]);
+      const wheel=add(wheelGeo,wheelMat,[side*1.08,.48,z],car,[0,0,Math.PI/2]);wheels.push(wheel);
+      add(new THREE.CylinderGeometry(.16,.16,.3,16),mat.steel,[side*1.08,.48,z],car,[0,0,Math.PI/2]);
     }
     add(new THREE.BoxGeometry(1.15,.11,4.4),mat.darkSteel,[0,3.48,-.3],car);
     for(const x of [-.62,.62])add(new THREE.BoxGeometry(.12,.08,4.8),mat.steel,[x,3.51,-.2],car);
@@ -403,10 +403,9 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     const dt=previousTime?Math.max(.001,seconds-previousTime):.016;
     const speed=Math.abs(z-previousZ)/dt;
     previousZ=z;previousTime=seconds;
-    train.position.set(trackX(z),.02+Math.sin(seconds*7.3)*Math.min(.018,speed*.00045),z);
-    const slope=(trackX(z+.1)-trackX(z-.1))/.2;
-    train.rotation.y=Math.atan(slope);
-    train.rotation.x=-.024*brake+Math.sin(seconds*5.2)*Math.min(.002,speed*.00005);
+    train.position.set(.1,.02,z);
+    // Keep the train body level and centered over the straight rails at all times.
+    train.rotation.set(0,0,0);
     for(const wheel of wheels)wheel.rotation.x+=speed*dt*.52;
     for(const item of doors){
       const alignedWithPlatform=item.carIndex<4;
