@@ -44,3 +44,17 @@ jobs:
           node --check xyock-dialogs.js
           node --check public/nyc-subway-3d.js
           node --check public/xyock-dialogs.js
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Type-check Supabase Edge Functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          for file in supabase/functions/*/index.ts; do
+            [ -f "$file" ] || continue
+            echo "Checking $file"
+            deno check --no-lock "$file"
+          done

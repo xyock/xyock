@@ -7672,6 +7672,33 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
       openAccount();
     }
   }, true);
+
+  // Support direct links to the API and account-login screens.
+  const requestedView = new URLSearchParams(window.location.search).get("open");
+  if (requestedView === "api" || requestedView === "login") {
+    const openApiAfterLogin = () => {
+      if (!window.__xyockSessionProfile?.user_id) return;
+      window.removeEventListener("xyock-profile-updated", openApiAfterLogin);
+      openApi();
+    };
+    const openRequestedView = () => {
+      if (requestedView === "api") {
+        if (window.__xyockSessionProfile?.user_id) {
+          openApi();
+        } else {
+          window.addEventListener("xyock-profile-updated", openApiAfterLogin);
+          openApi();
+        }
+      } else if (window.__xyockSessionProfile?.user_id) {
+        openAccount();
+      } else {
+        openLogin();
+      }
+    };
+    if (window.__xyockAuthReady) openRequestedView();
+    else window.addEventListener("xyock-auth-ready", openRequestedView, { once: true });
+  }
+  
 })();
 </script>
 

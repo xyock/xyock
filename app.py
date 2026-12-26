@@ -32,6 +32,10 @@ class Handler(BaseHTTPRequestHandler):
         candidate=(ROOT/path.lstrip("/")).resolve()
         try: candidate.relative_to(ROOT)
         except ValueError: self.send_json(403,{"error":"Forbidden"}); return
+        if candidate.is_dir():
+            candidate=(candidate/"index.html").resolve()
+            try: candidate.relative_to(ROOT)
+            except ValueError: self.send_json(403,{"error":"Forbidden"}); return
         if not candidate.is_file(): self.send_json(404,{"error":"File not found"}); return
         ctype=mimetypes.guess_type(str(candidate))[0] or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/javascript",): ctype+="; charset=utf-8"
@@ -57,8 +61,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send_json(413,{"error":"코드 크기는 100KB 이하여야 합니다."}); return
         try: payload=json.loads(self.rfile.read(length).decode("utf-8"))
         except Exception: self.send_json(400,{"error":"올바른 JSON 요청이 아닙니다."}); return
+        if not isinstance(payload,dict):
+            self.send_json(400,{"error":"요청 본문은 JSON 객체여야 합니다."}); return
         language, code=payload.get("language"), payload.get("code")
-        if language not in ALLOWED or not isinstance(code,str):
+        if not isinstance(language,str) or language not in ALLOWED or not isinstance(code,str):
             self.send_json(400,{"error":"지원하지 않는 언어 또는 코드 형식입니다."}); return
         if len(code.encode("utf-8")) > MAX_BODY_BYTES:
             self.send_json(413,{"error":"코드 크기는 100KB 이하여야 합니다."}); return
