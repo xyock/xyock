@@ -31,7 +31,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   scene.background = new THREE.Color(0x090d13);
   scene.fog = new THREE.FogExp2(0x10151b, 0.018);
   const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 180);
-  camera.position.set(9.8, 6.3, 20);
+  camera.position.set(6.8, 6.0, 20);
   camera.lookAt(0.1, 2.55, -14);
   const world = new THREE.Group();
   scene.add(world);
@@ -143,7 +143,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   function trackX(z) { return .35 + .5 * Math.sin((z+48)/70*Math.PI); }
 
   // Rail bed, curved rails, steel sleepers and raised platform edges.
-  add(new THREE.BoxGeometry(7.5,.42,78),mat.rubber,[0,-.18,-12]);
+  add(new THREE.BoxGeometry(5.4,.42,78),mat.rubber,[0,-.18,-12]);
   for(const side of [-1,1]){
     const pts=[];
     for(let z=-52;z<=26;z+=2)pts.push(new THREE.Vector3(trackX(z)+side*1.08,.16,z));
@@ -152,16 +152,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   const sleeperGeo=new THREE.BoxGeometry(3.5,.16,.34);
   for(let z=-50;z<=24;z+=1.22)add(sleeperGeo,mat.darkSteel,[trackX(z),-.015,z]);
 
-  add(new THREE.BoxGeometry(7.5,.42,74),mat.platform,[7.55,-.03,-12]);
-  add(new THREE.BoxGeometry(5.2,.42,74),mat.platform,[-7.05,-.03,-12]);
-  add(new THREE.BoxGeometry(.86,.09,73),mat.yellow,[3.72,.22,-12]);
+  add(new THREE.BoxGeometry(6.2,.42,74),mat.platform,[5.75,-.03,-12]);
+  add(new THREE.BoxGeometry(6.2,.42,74),mat.platform,[-5.75,-.03,-12]);
+  add(new THREE.BoxGeometry(.86,.09,73),mat.yellow,[2.72,.22,-12]);
 
   const dots=new THREE.InstancedMesh(
     new THREE.CylinderGeometry(.055,.055,.035,8),
     new THREE.MeshStandardMaterial({color:0xffdb54,roughness:.72}),420
   );
   const dummy=new THREE.Object3D();let dotCount=0;
-  for(let z=-48;z<23;z+=1.05)for(const x of [3.42,3.72,4.02]){
+  for(let z=-48;z<23;z+=1.05)for(const x of [2.45,2.72,2.99]){
     dummy.position.set(x,.29,z);dummy.rotation.set(Math.PI/2,0,0);dummy.updateMatrix();
     dots.setMatrixAt(dotCount++,dummy.matrix);
   }
@@ -348,7 +348,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.35:1.75));
     renderer.setSize(w,h,false);
     camera.aspect=w/h;camera.fov=w<520?49:43;
-    camera.position.set(w<520?9.1:9.8,w<520?6:6.3,20);
+    camera.position.set(w<520?6.4:6.8,w<520?5.7:6.0,20);
     camera.lookAt(.1,2.55,-14);camera.updateProjectionMatrix();
   }
   resize();window.addEventListener("resize",resize,{passive:true});
