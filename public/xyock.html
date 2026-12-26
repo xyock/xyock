@@ -1220,7 +1220,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
 </head>
 
 <body><aside id="xySidebar" aria-label="xyock sidebar"><button class="xy-side-logo" id="xyMenuOpen" type="button" title="메뉴" aria-label="메뉴 열기" aria-expanded="false"><img src="logo.png" alt="xyock"><span class="xy-side-menu-glyph" aria-hidden="true">☰</span></button><div class="xy-side-tools"><button class="xy-side-btn" id="xySidebarPlugins" type="button" title="플러그인" aria-label="플러그인"><svg viewBox="0 0 24 24"><path d="M8 7V4a2 2 0 0 1 4 0v3m4 0V4a2 2 0 0 1 4 0v3M5 7h14v4a3 3 0 0 1-3 3h-2v6H9v-6H8a3 3 0 0 1-3-3V7Z"/></svg></button><button class="xy-side-btn" id="xySidebarSearch" type="button" title="대화에서 검색" aria-label="대화에서 검색"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button><button class="xy-side-btn xy-side-voice-btn" id="xySidebarVoiceAssistant" type="button" title="XYOCK 음성 대화" aria-label="XYOCK 음성 대화" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.8A3.8 3.8 0 0 1 7.8 2h8.4A3.8 3.8 0 0 1 20 5.8v7.1a3.8 3.8 0 0 1-3.8 3.8h-5.1l-4.8 4v-4.1a3.8 3.8 0 0 1-2.3-3.5V5.8Z" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9.1v2.1m3-4v5.9m3-4.4v2.9" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg></button><button class="xy-side-btn xy-side-ai-btn" id="xySidebarAI" type="button" title="AI 모델 선택" aria-label="AI 모델 선택" aria-expanded="false"><span>AI</span></button><button class="xy-side-btn xy-side-reasoning-btn" id="xySidebarReasoning" type="button" title="추론 강도" aria-label="추론 강도 선택"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.8a3 3 0 0 0-3 3v.4a3.2 3.2 0 0 0-1.5 5.7 3.1 3.1 0 0 0 2.3 5.2A3.2 3.2 0 0 0 12 20V5.5a2.2 2.2 0 0 0-3-1.7Zm6 0a3 3 0 0 1 3 3v.4a3.2 3.2 0 0 1 1.5 5.7 3.1 3.1 0 0 1-2.3 5.2A3.2 3.2 0 0 1 12 20V5.5a2.2 2.2 0 0 1 3-1.7Z"/></svg></button><button class="xy-side-btn xy-side-newchat-btn" id="xySidebarNewChat" type="button" title="새 채팅" aria-label="새 채팅"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="xy-side-btn xy-api-key-btn" id="xySidebarApiKey" type="button" title="API & Developers" aria-label="API & Developers"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="m11 12 8-8 2 2-2 2 2 2-3 3-2-2-2 2"/></svg><span class="xy-api-key-sparkle" aria-hidden="true">✦</span></button><button class="xy-side-btn xy-side-language-btn" id="xySidebarLanguageButton" type="button" title="Language" aria-label="Language" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></button></div><div id="xySideAccountSlot" class="xy-side-account"></div></aside><div id="xySidebarLanguagePopover" class="xy-sidebar-language-popover xy-language-control" hidden role="dialog" aria-label="Language selector"><label for="xySidebarLanguage" data-i18n="language">Language</label><select id="xySidebarLanguage" class="xy-language-select" data-xy-language-select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option></select></div><div id="xyReasoningPopover" class="xy-reasoning-popover" hidden role="dialog" aria-label="추론 강도 선택"><div class="xy-reasoning-head"><strong>추론 강도</strong><button type="button" id="xyReasoningClose" aria-label="닫기">×</button></div><p>답변의 속도와 설명 깊이를 선택합니다.</p><div class="xy-reasoning-options"><button type="button" data-reasoning-level="fast"><strong>패스트</strong><small>빠른 응답 · 핵심 위주</small></button><button type="button" data-reasoning-level="balanced"><strong>밸런스</strong><small>속도와 설명의 균형 · 기본값</small></button><button type="button" data-reasoning-level="expert"><strong>엑스퍼트 <span class="xy-reasoning-login-mark" aria-label="로그인 필요">↪</span></strong><small>더 깊은 검토와 자세한 설명 · 로그인 필요</small></button></div><small class="xy-reasoning-note">모델이 지원하는 범위에서 답변의 검토 수준과 설명 깊이를 조정합니다.</small></div><div id="xyAiModelPopover" class="xy-ai-model-popover" hidden role="dialog" aria-label="AI model selection"><div class="xy-ai-model-head"><div><strong>AI Models</strong><small>선택한 모델로 대화합니다.</small></div><button type="button" id="xyAiModelClose" aria-label="닫기">×</button></div><div id="xyAiModelList" class="xy-ai-model-list"><button type="button" data-kilo-model="kilo-auto/free"><strong>Auto Free</strong><span>Kilo · 자동 라우팅 · 무료</span></button></div><p class="xy-ai-model-foot" id="xyAiModelStatus" aria-live="polite">Kilo 실시간 무료 모델 목록을 불러오는 중…</p></div><div id="xyConversationSearch" class="xy-search-pop" hidden role="dialog" aria-label="현재 대화 검색"><div class="xy-search-pop-head"><strong>대화 검색</strong><button id="xySearchClose" type="button" aria-label="닫기">×</button></div><input id="xyConversationSearchInput" type="search" placeholder="이 대화에서 찾기…" autocomplete="off"><div id="xyConversationSearchResults" aria-live="polite"></div></div>
-  <header><div class="header-icons"><span class="mode-indicator" id="modeIndicator">xyock</span><div class="auth-col"><button class="login-btn" id="loginBtn" type="button" hidden onclick="if(typeof openLoginModal==='function')openLoginModal();else document.getElementById('loginModal')?.classList.add('show')">login</button><button class="xy-header-secret" id="xyHeaderSecretChat" type="button" data-xy-go="secret" title="Secret Chat" aria-label="Secret Chat 시작"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5c1.7-3.1 4.7-5 9-5s7.3 1.9 9 5M5 10.5h14l-1.2 5.2a2 2 0 0 1-2 1.5h-1.2a2 2 0 0 1-1.9-1.4L12 14l-.7 1.8a2 2 0 0 1-1.9 1.4H8.2a2 2 0 0 1-2-1.5L5 10.5Z"/><path d="M8 10.5v1m8-1v1"/></svg></button></div></div></header>
+  <header><div class="header-icons"><span class="mode-indicator" id="modeIndicator">xyock</span><div class="auth-col"><button class="login-btn" id="loginBtn" type="button" hidden onclick="if(typeof openLoginModal==='function')openLoginModal();else document.getElementById('loginModal')?.classList.add('show')">login</button><button class="xy-theme-button" id="xyThemeButton" type="button" title="테마 선택" aria-label="테마 선택" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3.2a8.8 8.8 0 1 0 0 17.6h1.1a2.1 2.1 0 0 0 1.4-3.7 1.6 1.6 0 0 1 1.1-2.8h1.1A4.9 4.9 0 0 0 21.6 9.4C20.3 5.8 16.4 3.2 12 3.2Z"/><circle cx="7.8" cy="10" r="1.1"/><circle cx="11.3" cy="6.9" r="1.1"/><circle cx="15.5" cy="8.2" r="1.1"/></svg></button><button class="xy-header-secret" id="xyHeaderSecretChat" type="button" data-xy-go="secret" title="Secret Chat" aria-label="Secret Chat 시작"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 10.5c1.7-3.1 4.7-5 9-5s7.3 1.9 9 5M5 10.5h14l-1.2 5.2a2 2 0 0 1-2 1.5h-1.2a2 2 0 0 1-1.9-1.4L12 14l-.7 1.8a2 2 0 0 1-1.9 1.4H8.2a2 2 0 0 1-2-1.5L5 10.5Z"/><path d="M8 10.5v1m8-1v1"/></svg></button></div></div></header>
 <style id="xy-guest-usage-meter-style">
 #xyGuestUsageMeter{display:block;position:relative;width:100%;height:2px;overflow:hidden;background:rgba(136,157,145,.16);z-index:35;pointer-events:none;opacity:.94}
 #xyGuestUsageMeter[hidden]{display:none!important}
@@ -1330,7 +1330,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
 <div class="xy-setting-row xy-language-row"><span data-i18n="language">Language</span><select class="xy-language-select" data-xy-language-select aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt-BR">Português (Brasil)</option></select></div>
 <div class="xy-setting-row"><span data-i18n="plugins">Plugins</span><span>›</span></div><div class="xy-setting-panel"><p>GitHub 및 Supabase 연결과 플러그인 관리</p><button id="xyOpenPlugins" class="xy-primary" data-i18n="pluginsManage">플러그인 관리 열기</button><p style="margin-top:14px"><a href="https://github.com/xyock/xyock" target="_blank" rel="noopener">xyock/xyock GitHub 저장소</a></p></div>
 <div class="xy-setting-row"><span data-i18n="passwords">Passwords</span><span>›</span></div><div class="xy-setting-panel"><p>사이트 방문 시 입력할 화면 잠금 암호입니다. 서버 계정 인증을 대체하지 않습니다.</p><input id="xyPassword" type="password" autocomplete="new-password" placeholder="새 암호 (4자 이상)"><button id="xyApplyPassword" class="xy-primary">Apply</button> <button id="xyRemovePassword">암호 해제</button></div>
-<div class="xy-setting-row"><span data-i18n="theme">Theme</span><span><button data-xy-theme="light" data-i18n="light">Light</button> <button data-xy-theme="dark" data-i18n="dark">Dark</button></span></div>
+<div class="xy-setting-row"><span data-i18n="theme">Theme</span><span><button type="button" class="xy-theme-settings-trigger" id="xyThemeSettingsOpen">테마 선택　✦</button></span></div>
 <div class="xy-setting-row"><span data-i18n="account">Account</span><span>›</span></div><div class="xy-setting-panel"><p>닉네임은 환영 문구에 표시됩니다.</p><input id="xyNickname" maxlength="28" placeholder="닉네임"><button id="xySaveNickname" class="xy-primary">저장</button></div>
 <div class="xy-setting-row"><span data-i18n="notifications">Notifications</span><span>›</span></div><div class="xy-setting-panel"><p>답변이 완료되면 xyock 아이콘과 함께 <strong>Your response is ready</strong> 알림을 보냅니다. 로그인 및 브라우저 알림 허용이 필요합니다.</p><button id="xyEnableNotifications" class="xy-primary" type="button">알림 켜기</button> <button id="xyDisableNotifications" class="xy-primary" type="button" hidden>알림 끄기</button><p id="xyNotificationStatus" role="status" aria-live="polite" style="margin-top:10px">로그인 후 이 기기의 알림을 설정할 수 있습니다.</p></div>
 </div></section>
@@ -5433,7 +5433,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
  $("xyMenu [data-xy-go=\"review\"]")?.addEventListener("click",event=>{event.preventDefault();event.stopImmediatePropagation();openReview()});
 
  function applyLanguage(){const current=lang(),d=words[current]||words.ko;document.documentElement.lang=current;document.querySelectorAll("[data-i18n]").forEach(el=>{const value=d[el.dataset.i18n];if(value!==undefined)el.textContent=value});document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const value=d[el.dataset.i18nPlaceholder];if(value!==undefined)el.placeholder=value});const w=$("welcome"),name=get(K.nick).trim();if(w){const h=w.querySelector("h1"),p=w.querySelector("p");if(h)h.textContent=name?(current==="ko"?"환영합니다, "+name+"!":current==="en"?"Welcome, "+name+"!":d.welcome+" · "+name):d.welcome;if(p)p.textContent=d.sub}if($("searchInput"))$("searchInput").placeholder=d.placeholder;document.querySelectorAll("[data-xy-language-select]").forEach(el=>{el.value=current});const pn=$("xyProfileName"),pp=$("xyProfileProvider");if(!window.__xyockSessionProfile){if(pn)pn.textContent=d.login;if(pp)pp.textContent=d.accountProfile}}
- function setTheme(v){set(K.theme,v);document.body.classList.toggle("xy-light",v==="light");document.querySelectorAll("[data-xy-theme]").forEach(b=>b.classList.toggle("active",b.dataset.xyTheme===v))}
+ function setTheme(v){set(K.theme,v);let deviceTheme="";try{deviceTheme=localStorage.getItem("xyock_device_theme_v1")||""}catch{}if(!deviceTheme)document.body.classList.toggle("xy-light",v==="light");else document.body.classList.remove("xy-light")}
  document.addEventListener("click",e=>{const close=e.target.closest("[data-xy-close]");if(close){closeScreens();return}const a=e.target.closest("[data-xy-go]");if(!a)return;switch(a.dataset.xyGo){case"readme":window.open("https://github.com/xyock/xyock#readme","_blank","noopener");break;case"history":closeScreens();window.openHistoryModal?.();break;case"pin":closeScreens();window.xyockToggleCurrentPin?.();break;case"secret":enterSecretChat();break;case"plugins":closeScreens();$("pluginModal")?.classList.add("show");$("ghActionPanel")?.scrollIntoView({behavior:"smooth",block:"center"});break;case"project":openScreen("xyProjects");renderProjectList();break;case"review":openReview();break;case"account":openScreen("xyAccount");break;case"api":window.xyockApiKeysOpenScreen?.();break;case"codes":openScreen("xyCodes");renderCodes();break;case"sessions":closeScreens();window.openHistoryModal?.();break;case"newchat":closeScreens();if(window.__xyockSecretMode)exitSecretChat();else $("newChatBtn")?.click();break}});
  $("xyMenuOpen")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();openScreen("xyMenu")});$("xyOpenPlugins")?.addEventListener("click",()=>{$("pluginModal")?.classList.add("show");$("ghActionPanel")?.scrollIntoView({behavior:"smooth",block:"center"})});
  document.querySelectorAll("[data-xy-theme]").forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.xyTheme)));document.querySelectorAll("[data-xy-language-select]").forEach(select=>select.addEventListener("change",()=>{const next=Object.prototype.hasOwnProperty.call(words,select.value)?select.value:"ko";set(K.lang,next);applyLanguage();const pop=$("xySidebarLanguagePopover");if(pop)pop.hidden=true;$("xySidebarLanguageButton")?.setAttribute("aria-expanded","false")}));$("xySidebarLanguageButton")?.addEventListener("click",event=>{event.stopPropagation();const pop=$("xySidebarLanguagePopover");if(pop){pop.hidden=!pop.hidden;$("xySidebarLanguageButton").setAttribute("aria-expanded",String(!pop.hidden))}});document.addEventListener("click",event=>{const pop=$("xySidebarLanguagePopover");if(pop&&!pop.hidden&&!pop.contains(event.target)&&!$("xySidebarLanguageButton")?.contains(event.target)){pop.hidden=true;$("xySidebarLanguageButton")?.setAttribute("aria-expanded","false")}});
@@ -7683,6 +7683,161 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
   }, true);
 })();
 </script>
+
+<style id="xyock-device-themes">
+html{background:#070a12}
+body{position:relative;isolation:isolate;background:transparent!important}
+body[data-xy-theme]{color:var(--xy-theme-text)!important}
+#xyThemeBackdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:var(--xy-theme-bg,#070a12);transition:background .55s ease}
+#xyThemeBackdrop:before,#xyThemeBackdrop:after{content:"";position:absolute;inset:-18%;pointer-events:none}
+#xyThemeBackdrop:before{opacity:.72;filter:blur(3px);animation:xyThemeDrift 24s ease-in-out infinite alternate}
+#xyThemeBackdrop:after{opacity:.18;background-image:radial-gradient(circle,rgba(255,255,255,.48) 1px,transparent 1.5px);background-size:54px 54px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+.xy-theme-glow{position:absolute;width:48vw;height:48vw;min-width:300px;min-height:300px;border-radius:50%;filter:blur(55px);opacity:.24;animation:xyThemeFloat 17s ease-in-out infinite alternate}
+.xy-theme-glow--one{left:-12%;top:-18%}
+.xy-theme-glow--two{right:-14%;bottom:-24%;animation-delay:-8s}
+.xy-theme-track,.xy-theme-train{display:none}
+body[data-xy-theme="aurora"]{--xy-theme-bg:#070b18;--xy-theme-panel:rgba(10,17,34,.84);--xy-theme-line:rgba(137,177,225,.22);--xy-theme-text:#eef5ff;--xy-theme-muted:#a2b3cb;--xy-theme-accent:#86efd0;--bg:#070b18;--panel:#111a2c;--line:rgba(137,177,225,.22);--text:#eef5ff;--muted:#a2b3cb;--accent:#86efd0}
+body[data-xy-theme="aurora"] #xyThemeBackdrop{background:radial-gradient(ellipse at 14% 14%,#172a55 0,transparent 43%),radial-gradient(ellipse at 82% 76%,#25134a 0,transparent 46%),linear-gradient(140deg,#070b18,#0b1123 55%,#080d19)}
+body[data-xy-theme="aurora"] #xyThemeBackdrop:before{background:radial-gradient(ellipse at 24% 30%,rgba(35,225,190,.29),transparent 42%),radial-gradient(ellipse at 65% 38%,rgba(93,112,255,.32),transparent 40%),radial-gradient(ellipse at 54% 86%,rgba(182,81,255,.22),transparent 44%)}
+body[data-xy-theme="aurora"] .xy-theme-glow--one{background:#28e7ce}
+body[data-xy-theme="aurora"] .xy-theme-glow--two{background:#7954ff}
+body[data-xy-theme="metro"]{--xy-theme-bg:#07101c;--xy-theme-panel:rgba(8,19,32,.88);--xy-theme-line:rgba(91,157,205,.28);--xy-theme-text:#e9f4ff;--xy-theme-muted:#91aabd;--xy-theme-accent:#ffb45e;--bg:#07101c;--panel:#0b1a2a;--line:rgba(91,157,205,.28);--text:#e9f4ff;--muted:#91aabd;--accent:#ffb45e}
+body[data-xy-theme="metro"] #xyThemeBackdrop{background:linear-gradient(180deg,rgba(5,12,22,.42),rgba(4,10,19,.18)),repeating-linear-gradient(90deg,transparent 0 86px,rgba(116,173,217,.055) 87px 89px),linear-gradient(145deg,#091a2b,#07101c 55%,#101b2b)}
+body[data-xy-theme="metro"] #xyThemeBackdrop:before{inset:0;opacity:.7;background:radial-gradient(ellipse at 50% 8%,rgba(65,143,203,.23),transparent 52%),linear-gradient(180deg,transparent 64%,rgba(26,73,108,.22));animation:xyMetroPulse 9s ease-in-out infinite alternate}
+body[data-xy-theme="metro"] #xyThemeBackdrop:after{opacity:.22;background-image:linear-gradient(rgba(126,180,220,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(126,180,220,.13) 1px,transparent 1px);background-size:90px 90px;transform:perspective(500px) rotateX(62deg) scale(1.9);transform-origin:bottom}
+body[data-xy-theme="metro"] .xy-theme-track{display:block;position:absolute;left:-5%;right:-5%;bottom:24%;height:2px;background:linear-gradient(90deg,transparent,rgba(77,184,255,.55),rgba(255,179,91,.75),rgba(77,184,255,.55),transparent);box-shadow:0 8px 0 rgba(96,154,199,.14),0 0 20px rgba(79,183,255,.5)}
+body[data-xy-theme="metro"] .xy-theme-train{display:block;position:absolute;left:-290px;bottom:calc(24% + 13px);width:248px;height:66px;border:1px solid rgba(164,211,245,.55);border-radius:12px 18px 8px 8px;background:linear-gradient(180deg,rgba(27,62,88,.98),rgba(8,25,43,.98));box-shadow:0 0 35px rgba(58,166,232,.28),inset 0 -5px 0 rgba(255,173,82,.62);animation:xyMetroTrain 25s linear infinite}
+body[data-xy-theme="metro"] .xy-theme-train:before{content:"";position:absolute;left:18px;right:48px;top:11px;height:25px;border-radius:5px;background:repeating-linear-gradient(90deg,rgba(151,225,255,.88) 0 42px,rgba(12,34,54,.95) 43px 50px);box-shadow:0 0 14px rgba(104,208,255,.2)}
+body[data-xy-theme="metro"] .xy-theme-train:after{content:"";position:absolute;right:13px;top:18px;width:13px;height:13px;border-radius:50%;background:#ffb45e;box-shadow:0 0 17px #ff9b48}
+body[data-xy-theme="metro"] .xy-theme-glow--one{background:#188ec9;opacity:.13}
+body[data-xy-theme="metro"] .xy-theme-glow--two{background:#e28e42;opacity:.1}
+body[data-xy-theme="ocean"]{--xy-theme-bg:#031a25;--xy-theme-panel:rgba(4,30,40,.86);--xy-theme-line:rgba(91,209,200,.25);--xy-theme-text:#e7fffb;--xy-theme-muted:#8ebbb8;--xy-theme-accent:#64ead0;--bg:#031a25;--panel:#082b35;--line:rgba(91,209,200,.25);--text:#e7fffb;--muted:#8ebbb8;--accent:#64ead0}
+body[data-xy-theme="ocean"] #xyThemeBackdrop{background:radial-gradient(ellipse at 18% 82%,rgba(0,161,157,.3),transparent 48%),radial-gradient(ellipse at 80% 18%,rgba(22,108,158,.4),transparent 46%),linear-gradient(145deg,#031923,#042b36 52%,#03131f)}
+body[data-xy-theme="ocean"] #xyThemeBackdrop:before{background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 35px,rgba(80,236,211,.11) 37px 39px,transparent 41px 74px);opacity:.55;animation:xyOceanWave 18s ease-in-out infinite alternate}
+body[data-xy-theme="ocean"] #xyThemeBackdrop:after{background-image:radial-gradient(circle,rgba(136,255,239,.45) 1px,transparent 1.7px);background-size:78px 78px;opacity:.18}
+body[data-xy-theme="ocean"] .xy-theme-glow--one{background:#00d8bd}
+body[data-xy-theme="ocean"] .xy-theme-glow--two{background:#0878c5}
+body[data-xy-theme="solar"]{--xy-theme-bg:#fff1df;--xy-theme-panel:rgba(255,249,241,.86);--xy-theme-line:rgba(139,92,61,.2);--xy-theme-text:#302333;--xy-theme-muted:#796777;--xy-theme-accent:#c45c36;--bg:#fff1df;--panel:#fffaf4;--line:rgba(139,92,61,.2);--text:#302333;--muted:#796777;--accent:#c45c36;color-scheme:light}
+body[data-xy-theme="solar"] #xyThemeBackdrop{background:radial-gradient(circle at 78% 22%,rgba(255,190,121,.58),transparent 26%),linear-gradient(155deg,#fff5e8 0%,#f8e5df 50%,#e9e4fb 100%)}
+body[data-xy-theme="solar"] #xyThemeBackdrop:before{background:radial-gradient(ellipse at 74% 20%,rgba(255,174,101,.5),transparent 32%),radial-gradient(ellipse at 18% 88%,rgba(182,146,232,.25),transparent 43%);animation:xyThemeDrift 28s ease-in-out infinite alternate}
+body[data-xy-theme="solar"] #xyThemeBackdrop:after{opacity:.14;background-image:radial-gradient(circle,rgba(112,73,95,.36) 1px,transparent 1.5px)}
+body[data-xy-theme="solar"] .xy-theme-glow--one{background:#ffbe83;opacity:.28}
+body[data-xy-theme="solar"] .xy-theme-glow--two{background:#b9a1f0;opacity:.22}
+body[data-xy-theme="cyber"]{--xy-theme-bg:#080b0c;--xy-theme-panel:rgba(10,16,17,.88);--xy-theme-line:rgba(138,255,107,.22);--xy-theme-text:#efffe9;--xy-theme-muted:#a1b89a;--xy-theme-accent:#adff79;--bg:#080b0c;--panel:#0b1310;--line:rgba(138,255,107,.22);--text:#efffe9;--muted:#a1b89a;--accent:#adff79}
+body[data-xy-theme="cyber"] #xyThemeBackdrop{background:radial-gradient(ellipse at 50% 0%,rgba(55,126,75,.27),transparent 48%),linear-gradient(180deg,#08110e,#080b0c 58%,#110b18)}
+body[data-xy-theme="cyber"] #xyThemeBackdrop:before{inset:-30% -10% 0;background:linear-gradient(rgba(121,255,112,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(121,255,112,.15) 1px,transparent 1px);background-size:48px 48px;transform:perspective(530px) rotateX(62deg) scale(1.7);transform-origin:bottom;opacity:.44;animation:xyCyberGrid 14s linear infinite}
+body[data-xy-theme="cyber"] #xyThemeBackdrop:after{opacity:.24;background:radial-gradient(circle,rgba(165,255,119,.48) 1px,transparent 1.8px);background-size:68px 68px}
+@keyframes xyThemeDrift{from{transform:translate3d(-3%,1%,0) scale(1)}to{transform:translate3d(4%,-3%,0) scale(1.12)}}
+@keyframes xyThemeFloat{from{transform:translate3d(-5%,0,0) scale(.92)}to{transform:translate3d(7%,9%,0) scale(1.12)}}
+@keyframes xyMetroPulse{from{opacity:.35}to{opacity:.85}}
+@keyframes xyMetroTrain{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 650px))}}
+@keyframes xyOceanWave{from{transform:translate3d(-3%,0,0) scale(1)}to{transform:translate3d(3%,-2%,0) scale(1.1)}}
+@keyframes xyCyberGrid{from{background-position:0 0}to{background-position:0 96px}}
+body[data-xy-theme] header{background:color-mix(in srgb,var(--xy-theme-panel) 88%,transparent)!important;border-bottom-color:var(--xy-theme-line)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+body[data-xy-theme] .logo,body[data-xy-theme] .welcome h1,body[data-xy-theme] .bubble,body[data-xy-theme] .chat-container{color:var(--xy-theme-text)!important}
+body[data-xy-theme] .welcome p,body[data-xy-theme] .mode-indicator{color:var(--xy-theme-muted)!important}
+body[data-xy-theme] .input-section{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--xy-theme-bg) 80%,transparent))!important}
+body[data-xy-theme] .input-wrapper{background:color-mix(in srgb,var(--xy-theme-panel) 94%,transparent)!important;border:1px solid var(--xy-theme-line)!important;box-shadow:0 12px 38px rgba(0,0,0,.16)!important;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+body[data-xy-theme] .input-wrapper:focus-within{background:color-mix(in srgb,var(--xy-theme-panel) 99%,transparent)!important;border-color:var(--xy-theme-accent)!important}
+body[data-xy-theme] input.search-input,body[data-xy-theme] textarea.search-input{color:var(--xy-theme-text)!important}
+body[data-xy-theme] input.search-input::placeholder,body[data-xy-theme] textarea.search-input::placeholder{color:var(--xy-theme-muted)!important;opacity:.82}
+body[data-xy-theme] #xySidebar{background:color-mix(in srgb,var(--xy-theme-panel) 96%,transparent)!important;border-right-color:var(--xy-theme-line)!important;backdrop-filter:blur(24px)}
+body[data-xy-theme] #xySidebar .xy-side-btn{color:var(--xy-theme-muted)!important}
+body[data-xy-theme] #xySidebar .xy-side-btn:hover,body[data-xy-theme] #xySidebar .xy-side-btn.active{background:color-mix(in srgb,var(--xy-theme-accent) 14%,transparent)!important;color:var(--xy-theme-accent)!important}
+body[data-xy-theme] #xyMenu,body[data-xy-theme] #xyAccount,body[data-xy-theme] #xyCodes,body[data-xy-theme] #xyProjects,body[data-xy-theme] #xyApiKeys{background:var(--xy-theme-panel)!important;border-color:var(--xy-theme-line)!important;color:var(--xy-theme-text)!important;backdrop-filter:blur(24px)}
+body[data-xy-theme] .modal-content,body[data-xy-theme] .xy-profile-dialog,body[data-xy-theme] .xy-profile-popover{background:var(--xy-theme-panel)!important;border-color:var(--xy-theme-line)!important;color:var(--xy-theme-text)!important;backdrop-filter:blur(22px)}
+body[data-xy-theme] .code-card{background:color-mix(in srgb,var(--xy-theme-panel) 94%,#000)!important;border-color:var(--xy-theme-line)!important}
+body[data-xy-theme] .code-card-header,body[data-xy-theme] .code-card pre{color:var(--xy-theme-text)!important}
+body[data-xy-theme] .xy-header-secret,body[data-xy-theme] .xy-theme-button{background:color-mix(in srgb,var(--xy-theme-panel) 94%,transparent)!important;border-color:var(--xy-theme-line)!important;color:var(--xy-theme-accent)!important}
+body[data-xy-theme] .xy-header-secret:hover,body[data-xy-theme] .xy-theme-button:hover{border-color:var(--xy-theme-accent)!important;box-shadow:0 0 20px color-mix(in srgb,var(--xy-theme-accent) 22%,transparent)}
+body[data-xy-theme="solar"] .logo,body[data-xy-theme="solar"] .welcome h1,body[data-xy-theme="solar"] .bubble,body[data-xy-theme="solar"] .chat-container{color:#302333!important}
+body[data-xy-theme="solar"] .xy-header-secret,body[data-xy-theme="solar"] .xy-theme-button{color:#a84e32!important}
+body[data-xy-theme="solar"] .input-wrapper{box-shadow:0 14px 38px rgba(112,72,63,.12)!important}
+body[data-xy-theme="solar"] .code-card{background:rgba(255,251,246,.94)!important}
+body[data-xy-theme="solar"] .code-card-header,body[data-xy-theme="solar"] .code-card pre{color:#302333!important}
+body[data-xy-theme="solar"] .code-token-string{color:#167a59!important}
+body[data-xy-theme="solar"] .code-token-comment{color:#7b887f!important}
+.xy-theme-button{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;margin-left:8px;padding:0;border:1px solid #293a33;border-radius:12px;background:#101714;color:#a9cbbb;cursor:pointer;transition:border-color .18s,color .18s,background .18s,transform .18s;touch-action:manipulation}
+.xy-theme-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.xy-theme-button:active{transform:scale(.96)}
+.xy-theme-button:focus-visible{outline:2px solid var(--xy-theme-accent);outline-offset:3px}
+.xy-theme-settings-trigger{min-height:34px;padding:0 12px;border:1px solid var(--xy-theme-line,#34443b);border-radius:9px;background:var(--xy-theme-panel,#111916);color:var(--xy-theme-text,#eaf2ed);font-size:12px;cursor:pointer}
+@media(max-width:620px){.xy-theme-button{width:36px;height:36px;margin-left:6px;border-radius:10px}.xy-theme-button svg{width:19px;height:19px}}
+.xy-theme-modal[hidden]{display:none!important}
+.xy-theme-modal{position:fixed;inset:0;z-index:200000;display:grid;place-items:center;padding:18px}
+.xy-theme-modal-backdrop{position:absolute;inset:0;background:rgba(2,6,12,.72);backdrop-filter:blur(10px)}
+.xy-theme-dialog{position:relative;width:min(760px,100%);max-height:min(88dvh,760px);overflow:auto;padding:26px;border:1px solid rgba(168,205,230,.22);border-radius:24px;background:rgba(8,15,25,.96);color:#f0f6ff;box-shadow:0 28px 100px rgba(0,0,0,.5)}
+.xy-theme-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
+.xy-theme-eyebrow{margin-bottom:7px;color:#86d9c5;font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.xy-theme-dialog h2{margin:0;color:#f4f8ff;font-size:clamp(20px,4vw,28px);font-weight:650;letter-spacing:-.035em}
+.xy-theme-dialog-sub{margin-top:7px;color:#a7b6c9;font-size:12px;line-height:1.6}
+.xy-theme-close{width:36px;height:36px;flex:0 0 36px;border:1px solid rgba(255,255,255,.14);border-radius:11px;background:rgba(255,255,255,.06);color:#f4f8ff;font-size:18px;cursor:pointer}
+.xy-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.xy-theme-choice{position:relative;min-width:0;display:flex;align-items:center;gap:13px;padding:11px;text-align:left;border:1px solid rgba(255,255,255,.13);border-radius:16px;background:rgba(255,255,255,.045);color:#f4f7fc;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.xy-theme-choice:hover{transform:translateY(-2px);border-color:rgba(142,226,202,.55);background:rgba(255,255,255,.075)}
+.xy-theme-choice.is-active{border-color:#8de8ca;background:rgba(94,220,178,.12);box-shadow:0 0 0 1px rgba(141,232,202,.28),0 8px 24px rgba(0,0,0,.16)}
+.xy-theme-preview{position:relative;width:108px;height:72px;flex:0 0 108px;overflow:hidden;border-radius:11px;background:#08111f}
+.xy-theme-preview:before,.xy-theme-preview:after{content:"";position:absolute;inset:0}
+.xy-theme-preview--aurora{background:radial-gradient(ellipse at 18% 25%,#1ac8aa,transparent 48%),radial-gradient(ellipse at 80% 75%,#7650d8,transparent 45%),#08101f}
+.xy-theme-preview--aurora:before{background:linear-gradient(135deg,transparent 20%,rgba(127,230,217,.22),transparent 70%);animation:xyPreviewFloat 5s ease-in-out infinite alternate}
+.xy-theme-preview--metro{background:repeating-linear-gradient(90deg,transparent 0 24px,rgba(137,183,218,.15) 25px 26px),linear-gradient(140deg,#0a243a,#07101d)}
+.xy-theme-preview--metro:before{inset:auto -10% 17px;height:2px;background:#56b8f5;box-shadow:0 5px 0 rgba(255,172,85,.6)}
+.xy-theme-preview--metro:after{inset:auto auto 22px -38px;width:66px;height:23px;border:1px solid #b2d9ef;border-radius:5px;background:repeating-linear-gradient(90deg,#b4eaff 0 9px,#183950 10px 14px);box-shadow:0 0 12px #39a9ff;animation:xyPreviewTrain 5s linear infinite}
+.xy-theme-preview--ocean{background:radial-gradient(ellipse at 20% 90%,#00a996,transparent 55%),linear-gradient(140deg,#052c3a,#031722)}
+.xy-theme-preview--ocean:before{background:repeating-radial-gradient(ellipse at 50% 100%,transparent 0 9px,rgba(120,255,236,.24) 10px 11px,transparent 12px 19px);animation:xyPreviewFloat 7s ease-in-out infinite alternate}
+.xy-theme-preview--solar{background:radial-gradient(circle at 76% 25%,#ffb775 0 15%,transparent 16%),linear-gradient(145deg,#fff3df,#f2d9e7 60%,#c7c0ee)}
+.xy-theme-preview--solar:before{background:linear-gradient(160deg,transparent 45%,rgba(255,255,255,.36))}
+.xy-theme-preview--cyber{background:linear-gradient(140deg,#0b2014,#090b10)}
+.xy-theme-preview--cyber:before{background:linear-gradient(rgba(143,255,105,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(143,255,105,.28) 1px,transparent 1px);background-size:13px 13px;transform:perspective(80px) rotateX(28deg) scale(1.5);transform-origin:bottom}
+.xy-theme-choice-copy{min-width:0;display:grid;gap:5px}
+.xy-theme-choice-copy strong{color:inherit;font-size:13px;font-weight:720}
+.xy-theme-choice-copy small{color:#a8b6c8;font-size:10px;line-height:1.4}
+.xy-theme-choice-check{position:absolute;right:9px;top:9px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:#82e7c6;color:#082019;font-size:12px;font-weight:900;opacity:0;transform:scale(.7);transition:opacity .18s,transform .18s}
+.xy-theme-choice.is-active .xy-theme-choice-check{opacity:1;transform:scale(1)}
+.xy-theme-status{min-height:18px;margin-top:15px;color:#91e7c8;font-size:11px}
+@keyframes xyPreviewFloat{from{transform:translateX(-4%) scale(1)}to{transform:translateX(4%) scale(1.08)}}
+@keyframes xyPreviewTrain{from{transform:translateX(0)}to{transform:translateX(170px)}}
+@media(max-width:620px){.xy-theme-modal{padding:12px}.xy-theme-dialog{padding:18px;max-height:90dvh;border-radius:19px}.xy-theme-grid{grid-template-columns:1fr;gap:9px}.xy-theme-choice{padding:9px}.xy-theme-preview{width:94px;height:64px;flex-basis:94px}}
+@media(prefers-reduced-motion:reduce){#xyThemeBackdrop *,#xyThemeBackdrop:before,#xyThemeBackdrop:after,.xy-theme-preview:before,.xy-theme-preview:after{animation:none!important;transition:none!important}.xy-theme-choice:hover{transform:none}}
+</style>
+<div id="xyThemeBackdrop" aria-hidden="true"><div class="xy-theme-glow xy-theme-glow--one"></div><div class="xy-theme-glow xy-theme-glow--two"></div><div class="xy-theme-track"></div><div class="xy-theme-train" aria-hidden="true"></div></div>
+<div class="xy-theme-modal" id="xyThemeModal" hidden aria-hidden="true">
+<div class="xy-theme-modal-backdrop" data-xy-theme-close></div>
+<section class="xy-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="xyThemeTitle" tabindex="-1">
+<div class="xy-theme-dialog-head"><div><div class="xy-theme-eyebrow">XYOCK / EXPERIENCE</div><h2 id="xyThemeTitle">나만의 XYOCK 테마</h2><p class="xy-theme-dialog-sub">선택한 디자인은 이 기기에만 저장돼. 배경은 은은하게 계속 움직여.</p></div><button class="xy-theme-close" id="xyThemeClose" type="button" aria-label="테마 창 닫기">×</button></div>
+<div class="xy-theme-grid">
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="aurora" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--aurora"></span><span class="xy-theme-choice-copy"><strong>01 · 오로라 글래스</strong><small>청록빛 오로라와 보랏빛 성운이 흐르는 다크 테마</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="metro" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--metro"></span><span class="xy-theme-choice-copy"><strong>02 · 서울 지하철</strong><small>역 조명, 노선 레일, 창문이 빛나는 열차 애니메이션</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="ocean" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--ocean"></span><span class="xy-theme-choice-copy"><strong>03 · 심해 오션</strong><small>깊은 바다의 청록빛 파동과 부유하는 빛</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="solar" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--solar"></span><span class="xy-theme-choice-copy"><strong>04 · 선라이즈</strong><small>따뜻한 일출 그라데이션과 밝은 글래스 패널</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="cyber" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--cyber"></span><span class="xy-theme-choice-copy"><strong>05 · 사이버 그리드</strong><small>네온 라인과 원근감 있는 미래형 그리드</small></span><span class="xy-theme-choice-check">✓</span></button>
+</div><p class="xy-theme-status" id="xyThemeStatus" role="status" aria-live="polite"></p>
+</section></div>
+<script id="xyock-device-theme-controller">
+(() => {
+const KEY="xyock_device_theme_v1";
+const allowed=new Set(["aurora","metro","ocean","solar","cyber"]);
+const labels={aurora:"오로라 글래스",metro:"서울 지하철",ocean:"심해 오션",solar:"선라이즈",cyber:"사이버 그리드"};
+const body=document.body,modal=document.getElementById("xyThemeModal"),trigger=document.getElementById("xyThemeButton"),settingsTrigger=document.getElementById("xyThemeSettingsOpen"),closeButton=document.getElementById("xyThemeClose"),status=document.getElementById("xyThemeStatus");
+if(!modal||!trigger||!body)return;
+const readSaved=()=>{try{const saved=localStorage.getItem(KEY);return allowed.has(saved)?saved:""}catch{return""}};
+const applyTheme=(name,save=true)=>{
+ if(!allowed.has(name))return;
+ body.dataset.xyTheme=name;document.documentElement.dataset.xyTheme=name;body.classList.remove("xy-light");document.documentElement.style.colorScheme=name==="solar"?"light":"dark";
+ if(save){try{localStorage.setItem(KEY,name)}catch{}}
+ modal.querySelectorAll("[data-xy-theme-choice]").forEach(button=>{const active=button.dataset.xyThemeChoice===name;button.classList.toggle("is-active",active);button.setAttribute("aria-pressed",String(active))});
+ if(status)status.textContent="현재 적용됨 · "+labels[name]+" · 이 기기에 저장됨";
+};
+const openModal=()=>{modal.hidden=false;modal.setAttribute("aria-hidden","false");trigger.setAttribute("aria-expanded","true");document.body.classList.add("xy-theme-picker-open");closeButton?.focus({preventScroll:true})};
+const closeModal=()=>{modal.hidden=true;modal.setAttribute("aria-hidden","true");trigger.setAttribute("aria-expanded","false");document.body.classList.remove("xy-theme-picker-open");trigger.focus({preventScroll:true})};
+trigger.addEventListener("click",openModal);settingsTrigger?.addEventListener("click",openModal);closeButton?.addEventListener("click",closeModal);
+modal.addEventListener("click",event=>{if(event.target.closest("[data-xy-theme-close]")){closeModal();return}const choice=event.target.closest("[data-xy-theme-choice]");if(choice)applyTheme(choice.dataset.xyThemeChoice)});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)closeModal()});
+window.addEventListener("storage",event=>{if(event.key===KEY&&allowed.has(event.newValue))applyTheme(event.newValue,false)});
+const saved=readSaved(),initial=saved||(body.classList.contains("xy-light")?"solar":"aurora");applyTheme(initial,!saved);
+})();
+</script>
+
 </body>
 
 </html>
