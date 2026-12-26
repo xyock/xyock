@@ -143,15 +143,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
 
   // Rail bed, curved rails, steel sleepers and raised platform edges.
   add(new THREE.BoxGeometry(5.4,.42,78),mat.rubber,[0,-.18,-12]);
-  // Extend the rails into the far tunnel so the longer six-car consist can clear the platform.
-  add(new THREE.BoxGeometry(5.4,.42,108),mat.rubber,[0,-.18,80]);
+  // Extend the far tunnel for the longer twelve-car consist.
+  add(new THREE.BoxGeometry(5.4,.42,220),mat.rubber,[0,-.18,127]);
   for(const side of [-1,1]){
     const pts=[];
-    for(let z=-52;z<=134;z+=2)pts.push(new THREE.Vector3(trackX(z)+side*1.08,.16,z));
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),260,.085,12,false),mat.rail,[0,0,0]);
+    for(let z=-52;z<=234;z+=2)pts.push(new THREE.Vector3(trackX(z)+side*1.08,.16,z));
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),420,.085,12,false),mat.rail,[0,0,0]);
   }
   const sleeperGeo=new THREE.BoxGeometry(3.5,.16,.34);
-  for(let z=-50;z<=132;z+=1.22)add(sleeperGeo,mat.darkSteel,[trackX(z),-.015,z]);
+  for(let z=-50;z<=232;z+=1.22)add(sleeperGeo,mat.darkSteel,[trackX(z),-.015,z]);
 
   add(new THREE.BoxGeometry(6.2,.42,74),mat.platform,[5.75,-.03,-12]);
   add(new THREE.BoxGeometry(6.2,.42,74),mat.platform,[-5.75,-.03,-12]);
@@ -299,7 +299,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
           add(new THREE.BoxGeometry(.09,2.32,.76),doorMat,[0,0,0],leaf);
           add(new THREE.BoxGeometry(.045,.82,.53),glassMat,[side*.048,.48,0],leaf);
           add(new THREE.BoxGeometry(.05,.055,.62),mat.steel,[side*.06,-.85,0],leaf);
-          doors.push({leaf,baseZ:leaf.position.z,direction,amount:0});
+          doors.push({leaf,baseZ:leaf.position.z,direction,amount:0,carIndex:index});
         }
       }
       const badge=add(new THREE.CylinderGeometry(.3,.3,.075,32),routeMat,[side*1.99,2.02,5.05],car,[0,0,Math.PI/2]);
@@ -338,20 +338,22 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
       add(new THREE.BoxGeometry(1.05,.42,.95),mat.darkSteel,[0,.75,5.92],car);
     }
   }
-  // Six cars: exactly twice the previous three-car train length.
-  for(let i=0;i<6;i++)makeCar(i,i===0);
+  // Twelve cars: exactly twice the previous six-car train length.
+  for(let i=0;i<12;i++)makeCar(i,i===0);
   setRouteLine(0);
 
   function smooth(t){const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n);}
-  // Movement speed is 1.5x the previous version.
-  // After the six-car train fully clears the far end, wait five seconds,
-  // then send the next NYC route through with its own route color.
+  // Double the current running speed, double the consist to twelve cars,
+  // and move the platform stop slightly closer to the camera.
+  const stopZ=-2.5;
+  const arrivalDistance=57.5;
   const entryGap=5;
-  const arrivalDuration=8/1.5;
+  const arrivalDuration=(8/1.5)*(arrivalDistance/53)/2;
   const stationDwell=7.5;
-  const departureDistance=117;
+  // Twelve cars need this distance for the rear car to clear the platform.
+  const departureDistance=180;
   const previousDepartureDistance=77;
-  const departureDuration=8.5*departureDistance/(previousDepartureDistance*1.5);
+  const departureDuration=8.5*departureDistance/(previousDepartureDistance*1.5*2);
   const clearanceGap=5;
   const arrivalStart=entryGap;
   const stationStopStart=arrivalStart+arrivalDuration;
@@ -373,28 +375,29 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     const reduced=document.body.classList.contains("xy-theme-reduced-motion")||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if(reduced){
-      z=-7;
+      z=stopZ;
     }else if(t<arrivalStart){
       // Five-second interval after the previous full train has passed.
       z=-60;
     }else if(t<stationStopStart){
-      // Forward approach and deceleration, 1.5x the previous running speed.
+      // Natural forward entry at 2x the previous speed. The final approach
+      // progressively applies visible braking so the cab gently settles at stopZ.
       const p=(t-arrivalStart)/arrivalDuration;
-      z=-60+53*smooth(p);
-      brake=1-smooth(p);
+      z=-60+arrivalDistance*smooth(p);
+      brake=smooth((p-.42)/.58);
     }else if(t<departureStart){
       // Full stop at the platform; open doors, hold, close doors.
-      z=-7;
+      z=stopZ;
       const dwellTime=t-stationStopStart;
       open=smooth((dwellTime-1)/.9)*(1-smooth((dwellTime-4.8)/.9));
     }else if(t<clearanceStart){
       // Keep moving forward through the opposite tunnel. Never reverse.
       const p=(t-departureStart)/departureDuration;
-      z=-7+departureDistance*smooth(p);
+      z=stopZ+departureDistance*smooth(p);
       brake=smooth(p);
     }else{
       // The entire six-car train has cleared the station. Wait five seconds.
-      z=-7+departureDistance;
+      z=stopZ+departureDistance;
     }
 
     const dt=previousTime?Math.max(.001,seconds-previousTime):.016;
@@ -403,9 +406,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     train.position.set(trackX(z),.02+Math.sin(seconds*7.3)*Math.min(.018,speed*.00045),z);
     const slope=(trackX(z+.1)-trackX(z-.1))/.2;
     train.rotation.y=Math.atan(slope);
-    train.rotation.x=-.008*brake+Math.sin(seconds*5.2)*Math.min(.002,speed*.00005);
+    train.rotation.x=-.024*brake+Math.sin(seconds*5.2)*Math.min(.002,speed*.00005);
     for(const wheel of wheels)wheel.rotation.x+=speed*dt*.52;
-    for(const item of doors)item.leaf.position.z=item.baseZ+item.direction*open*.5;
+    for(const item of doors){
+      const alignedWithPlatform=item.carIndex<4;
+      item.leaf.position.z=item.baseZ+item.direction*open*.5*(alignedWithPlatform?1:0);
+    }
   }
 
   function resize(){
