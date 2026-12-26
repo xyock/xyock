@@ -8,6 +8,11 @@ const cors = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 const enc = new TextEncoder();
+const toArrayBuffer = (bytes: Uint8Array): ArrayBuffer => {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  return buffer;
+};
 const b64 = (bytes: Uint8Array) => {
   let s = ""; for (const b of bytes) s += String.fromCharCode(b);
   return btoa(s);
@@ -41,7 +46,7 @@ async function aesKey() {
   try { bytes = raw.length === 64 ? Uint8Array.from(raw.match(/.{2}/g)!, x => parseInt(x, 16)) : unb64(raw); }
   catch { throw new Error("XYOCK_TOKEN_ENCRYPTION_KEY must be 32 random bytes encoded as hex or base64"); }
   if (bytes.length !== 32) throw new Error("XYOCK_TOKEN_ENCRYPTION_KEY must decode to exactly 32 bytes");
-  return crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+  return crypto.subtle.importKey("raw", toArrayBuffer(bytes), "AES-GCM", false, ["encrypt", "decrypt"]);
 }
 async function encrypt(value: string) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
