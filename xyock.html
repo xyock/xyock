@@ -7796,6 +7796,74 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 .xy-theme-status{min-height:18px;margin-top:12px;color:#91e7c8;font-size:11px}
 @keyframes xyPreviewTrain{from{transform:translateX(0)}to{transform:translateX(170px)}}
 @media(max-width:620px){.xy-theme-modal{padding:10px}.xy-theme-dialog{padding:17px;max-height:90dvh;border-radius:19px}.xy-theme-grid{grid-template-columns:1fr;gap:8px}.xy-theme-choice{padding:8px;gap:11px}.xy-theme-preview{width:96px;height:62px;flex-basis:96px}}
+
+/* Default and custom-photo theme options. */
+body[data-xy-theme="default"]{--xy-theme-bg:#090b10;--xy-theme-panel:rgba(17,20,25,.9);--xy-theme-line:rgba(180,190,205,.16);--xy-theme-text:#e9edf3;--xy-theme-muted:#9aa4b2;--xy-theme-accent:#a8b4c5;--bg:#090b10;--panel:#14171c;--line:#2a2f37;--text:#e9edf3;--muted:#929dab;--accent:#a8b4c5}
+body[data-xy-theme="default"] #xyThemeBackdrop{background:radial-gradient(ellipse at 50% 0%,#17202d 0,transparent 44%),linear-gradient(145deg,#090b10,#101319 55%,#080a0d)}
+body[data-xy-theme="default"] .xy-theme-scene{display:none!important}
+body[data-xy-theme="custom"]{--xy-theme-bg:#10151d;--xy-theme-panel:rgba(10,16,24,.84);--xy-theme-line:rgba(255,255,255,.2);--xy-theme-text:#f5f7fb;--xy-theme-muted:#d2d9e4;--xy-theme-accent:#9fe6ff;--bg:#10151d;--panel:#101820;--line:rgba(255,255,255,.2);--text:#f5f7fb;--muted:#d2d9e4;--accent:#9fe6ff}
+body[data-xy-theme="custom"] .xy-theme-scene{display:none!important}
+body[data-xy-theme="custom"] #xyThemeBackdrop{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
+.xy-theme-credit{margin-top:10px;color:#7f8ea2;font-size:10px;line-height:1.55}
+.xy-theme-credit a{color:#a8d9ff;text-decoration:underline;text-underline-offset:2px}
+.xy-theme-preview--default{background:radial-gradient(ellipse at 60% 0%,#263347,transparent 55%),linear-gradient(140deg,#090d15,#171c25)}
+.xy-theme-preview--metro{background-image:linear-gradient(rgba(4,9,17,.2),rgba(4,9,17,.3)),url("https://upload.wikimedia.org/wikipedia/commons/5/51/New_York_City_Subway_%28platform%29.jpg");background-size:cover;background-position:center}
+.xy-theme-preview--metro:after{inset:auto -5% 12px auto;width:58%;height:22px;border:2px solid #d5e0e9;border-radius:5px;background:linear-gradient(180deg,#c7d0d9,#6e7d8b 65%,#26394d);box-shadow:0 0 13px rgba(255,213,139,.5);transform:skewY(-8deg)}
+.xy-theme-preview--custom{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#162232 0 12px,#26364a 12px 24px);color:#d6edff;font-size:25px}
+
+/* A photographic New York subway environment, with a perspective-built animated train. */
+.xy-theme-metro-scene{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;display:none;perspective:1200px;perspective-origin:52% 52%;transform-style:preserve-3d;isolation:isolate}
+body[data-xy-theme="metro"] .xy-theme-metro-scene{display:block}
+.xy-metro-photo{position:absolute;inset:-4%;background:#161b23;transform:scale(1.05);animation:xyMetroCamera 34s ease-in-out infinite alternate}
+.xy-metro-photo:before,.xy-metro-photo:after{content:"";position:absolute;inset:0;background-size:cover;background-position:center 55%;background-repeat:no-repeat}
+.xy-metro-photo:before{background-image:url("https://upload.wikimedia.org/wikipedia/commons/5/51/New_York_City_Subway_%28platform%29.jpg");animation:xyMetroPhotoA 28s ease-in-out infinite}
+.xy-metro-photo:after{background-image:url("https://upload.wikimedia.org/wikipedia/commons/1/1d/Fulton_Street_Southbound_IRT_Lexington_Avenue_Line_Platform%2C_December_2024.jpg");animation:xyMetroPhotoB 28s ease-in-out infinite}
+.xy-metro-photo-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,7,15,.18),rgba(3,7,15,.36) 48%,rgba(3,7,15,.68)),linear-gradient(90deg,rgba(4,8,18,.16),transparent 45%,rgba(3,8,16,.2))}
+.xy-metro-ceiling-glow{position:absolute;left:-10%;right:-10%;top:-14%;height:48%;background:repeating-linear-gradient(90deg,transparent 0 12%,rgba(246,241,221,.1) 12.2% 12.45%,transparent 12.7% 22%);filter:blur(1px);transform:perspective(700px) rotateX(-22deg);opacity:.62}
+.xy-metro-tunnel-ribs{position:absolute;left:-12%;right:-12%;top:-25%;height:82%;border-top:10px solid rgba(190,202,214,.15);border-bottom:7px solid rgba(190,202,214,.13);border-radius:50% 50% 0 0;transform:perspective(600px) rotateX(22deg) scaleX(1.2);box-shadow:inset 0 20px 45px rgba(0,0,0,.34),0 0 35px rgba(179,203,228,.1)}
+.xy-metro-track-bed{position:absolute;left:-18%;right:-18%;bottom:-23%;height:62%;transform:perspective(720px) rotateX(64deg) translateZ(15px);transform-origin:center top;background:repeating-linear-gradient(90deg,transparent 0 5.2%,rgba(165,172,183,.42) 5.35% 5.5%,transparent 5.65% 11%),linear-gradient(180deg,rgba(20,25,33,.08),rgba(5,8,14,.94));box-shadow:inset 0 12px 35px rgba(0,0,0,.55)}
+.xy-metro-rail{position:absolute;left:-10%;right:-10%;height:9px;border-radius:50%;background:linear-gradient(180deg,#d3d9df,#49515b 42%,#10151c 70%,#9da5ad);box-shadow:0 0 16px rgba(226,232,241,.22)}
+.xy-metro-rail--one{top:32%;transform:rotate(-5deg)}
+.xy-metro-rail--two{top:48%;transform:rotate(5deg)}
+.xy-metro-platform-edge{position:absolute;left:-8%;right:-8%;bottom:24%;height:16px;background:repeating-linear-gradient(90deg,#e7bf37 0 40px,#f5d45b 42px 48px);transform:perspective(500px) rotateX(30deg);box-shadow:0 0 22px rgba(255,203,60,.3)}
+.xy-metro-distance-glow{position:absolute;left:42%;top:27%;width:18%;height:26%;border-radius:50%;background:radial-gradient(ellipse,rgba(232,239,247,.34),transparent 70%);filter:blur(19px);animation:xyMetroHeadlight 3.8s ease-in-out infinite}
+.xy-metro-train-lane{position:absolute;inset:0;perspective:1000px;perspective-origin:52% 55%;transform-style:preserve-3d;overflow:hidden}
+.xy-metro-train3d{position:absolute;left:0;top:0;width:clamp(480px,64vw,980px);height:235px;transform-style:preserve-3d;transform-origin:center center;animation:xyMetroTrainPass 17s cubic-bezier(.48,.02,.55,.98) infinite;filter:drop-shadow(0 26px 30px rgba(0,0,0,.58))}
+.xy-metro-train-side{position:absolute;left:0;top:34px;width:calc(100% - 112px);height:145px;border:2px solid rgba(231,239,247,.78);border-radius:17px 2px 3px 13px;background:linear-gradient(180deg,#f1f3f3 0%,#8f9ca6 13%,#d8dee1 31%,#73818c 58%,#d6dbde 83%,#56616b 100%);box-shadow:inset 0 7px 10px rgba(255,255,255,.65),inset 0 -13px 17px rgba(14,22,31,.45);overflow:hidden;transform:translateZ(0)}
+.xy-metro-train-side:before{content:"";position:absolute;left:0;right:0;top:14px;height:7px;background:linear-gradient(90deg,#e2e8ed,#fff,#8997a3,#f5f7f8);opacity:.82}
+.xy-metro-train-side:after{content:"";position:absolute;left:0;right:0;bottom:13px;height:10px;background:linear-gradient(180deg,#d1d8dc,#45515d 60%,#202a34)}
+.xy-metro-train-windows{position:absolute;left:18px;right:24px;top:35px;height:52px;display:flex;gap:9px;align-items:stretch}
+.xy-metro-train-windows i{display:block;flex:1;min-width:0;border:3px solid #64717c;border-radius:7px 7px 4px 4px;background:linear-gradient(145deg,#a5c0d0 0%,#23384b 45%,#0a1423 100%);box-shadow:inset 0 0 12px rgba(210,237,255,.4),0 2px 4px rgba(0,0,0,.3)}
+.xy-metro-train-windows i:nth-child(3n){background:linear-gradient(145deg,#d8d0b6,#243447 45%,#07111d)}
+.xy-metro-train-doors{position:absolute;left:24%;right:22%;top:27px;bottom:9px;display:flex;justify-content:space-between;pointer-events:none}
+.xy-metro-train-doors span{width:12%;border-left:3px solid rgba(79,91,103,.75);border-right:3px solid rgba(79,91,103,.75);background:linear-gradient(90deg,rgba(255,255,255,.18),transparent 45%,rgba(8,17,27,.18))}
+.xy-metro-train-stripe{position:absolute;left:0;right:0;top:97px;height:9px;background:linear-gradient(90deg,#244c78,#417aa5,#1b3b65);box-shadow:0 2px 5px rgba(5,18,34,.45)}
+.xy-metro-train-label{position:absolute;left:22px;bottom:20px;color:#152536;font:800 12px/1 Arial,sans-serif;letter-spacing:.18em;text-shadow:0 1px 0 rgba(255,255,255,.65)}
+.xy-metro-train-route{position:absolute;right:22px;bottom:17px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e8aa27;color:#15191f;font:900 17px/1 Arial,sans-serif;box-shadow:0 0 16px rgba(255,194,70,.45)}
+.xy-metro-train-front{position:absolute;right:0;top:16px;width:132px;height:165px;border:3px solid #d9e0e5;border-radius:18px 22px 8px 4px;background:linear-gradient(90deg,#667581,#d6dde1 18%,#8c9ba7 58%,#3e4b59);transform:rotateY(-24deg) translateZ(20px);transform-origin:left center;box-shadow:inset -12px 0 16px rgba(0,0,0,.3),0 8px 14px rgba(0,0,0,.25)}
+.xy-metro-train-front:before{content:"";position:absolute;left:20px;right:18px;top:16px;height:78px;border:5px solid #4a5c6d;border-radius:45% 45% 10px 10px;background:linear-gradient(150deg,#92b4c8,#20374d 54%,#070f1a);box-shadow:inset 0 0 20px rgba(183,228,248,.28)}
+.xy-metro-train-front:after{content:"";position:absolute;left:25px;right:22px;bottom:16px;height:8px;background:#203247;box-shadow:0 0 0 2px rgba(230,236,240,.3)}
+.xy-metro-train-destination{position:absolute;z-index:2;right:47px;top:26px;width:30px;height:20px;display:grid;place-items:center;border-radius:5px;background:#e2a82c;color:#101720;font:bold 12px/1 Arial,sans-serif;transform:translateZ(35px)}
+.xy-metro-train-headlights{position:absolute;right:12px;top:115px;display:flex;gap:57px;transform:translateZ(42px)}
+.xy-metro-train-headlights i{width:17px;height:17px;border-radius:50%;background:#fff2c6;box-shadow:0 0 12px 5px rgba(255,239,188,.65),0 0 34px 10px rgba(255,212,126,.27)}
+.xy-metro-train-roof{position:absolute;left:23px;top:20px;width:calc(100% - 130px);height:28px;border-radius:50% 45% 0 0;background:linear-gradient(180deg,#f6f7f6,#7e8b96);transform:rotateX(68deg) translateZ(38px);transform-origin:bottom;box-shadow:0 -7px 13px rgba(255,255,255,.3)}
+.xy-metro-train-undercarriage{position:absolute;left:30px;right:108px;top:174px;height:34px;border-radius:3px;background:linear-gradient(180deg,#222c37,#070c12);transform:translateZ(-9px);box-shadow:0 8px 13px rgba(0,0,0,.55)}
+.xy-metro-train-wheels{position:absolute;left:74px;right:160px;top:185px;display:flex;justify-content:space-between;transform:translateZ(5px)}
+.xy-metro-train-wheels i{width:39px;height:39px;border:7px solid #202934;border-radius:50%;background:radial-gradient(circle,#a8b4bc 0 24%,#3e4853 28% 57%,#111923 60%);box-shadow:0 4px 9px rgba(0,0,0,.6)}
+.xy-metro-motion-blur{position:absolute;left:-20%;right:-20%;top:58%;height:10%;background:linear-gradient(90deg,transparent,rgba(244,200,130,.18),rgba(202,228,247,.15),transparent);filter:blur(18px);animation:xyMetroStreak 3.6s ease-in-out infinite}
+.xy-metro-front-glow{position:absolute;right:4%;top:22%;width:30%;height:32%;background:radial-gradient(ellipse,rgba(255,213,133,.18),transparent 70%);filter:blur(22px);animation:xyMetroHeadlight 4s ease-in-out infinite}
+@keyframes xyMetroTrainPass{0%{opacity:0;transform:translate3d(92vw,19vh,-680px) rotateY(-36deg) rotateZ(-2deg) scale(.28)}8%{opacity:1}36%{transform:translate3d(33vw,26vh,-260px) rotateY(-26deg) rotateZ(-1deg) scale(.54)}68%{transform:translate3d(-16vw,33vh,60px) rotateY(-13deg) rotateZ(0deg) scale(.88)}94%,100%{opacity:1;transform:translate3d(-120vw,38vh,170px) rotateY(-7deg) rotateZ(1deg) scale(1.08)}}
+@keyframes xyMetroTrainPassMobile{0%{opacity:0;transform:translate3d(95vw,24vh,-560px) rotateY(-35deg) scale(.24)}10%{opacity:1}50%{transform:translate3d(5vw,31vh,-160px) rotateY(-18deg) scale(.64)}95%,100%{opacity:1;transform:translate3d(-145vw,39vh,70px) rotateY(-7deg) scale(.92)}}
+@keyframes xyMetroCamera{from{transform:scale(1.04) translate3d(-1%,0,0)}to{transform:scale(1.14) translate3d(1%,-1%,0)}}
+@keyframes xyMetroPhotoA{0%,42%{opacity:1}50%,92%{opacity:0}100%{opacity:1}}
+@keyframes xyMetroPhotoB{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
+@keyframes xyMetroStreak{0%,100%{opacity:.1;transform:translateX(-4%)}50%{opacity:.8;transform:translateX(4%)}}
+@keyframes xyMetroHeadlight{0%,100%{opacity:.35;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@media(max-width:620px){.xy-theme-metro-scene{perspective:850px}.xy-metro-train3d{width:640px;height:170px;animation-name:xyMetroTrainPassMobile}.xy-metro-train-side{height:111px;top:28px}.xy-metro-train-front{height:132px;width:104px;top:12px}.xy-metro-train-windows{top:29px;height:40px;gap:5px}.xy-metro-train-stripe{top:77px}.xy-metro-train-doors{top:23px;bottom:7px}.xy-metro-train-roof{top:16px;height:22px}.xy-metro-train-undercarriage{top:139px}.xy-metro-train-wheels{top:148px}.xy-metro-train-wheels i{width:29px;height:29px;border-width:5px}.xy-metro-train-label{font-size:9px;bottom:15px}.xy-metro-train-route{width:24px;height:24px;font-size:14px;bottom:12px}.xy-metro-train-headlights{top:92px;gap:43px}.xy-metro-train-headlights i{width:13px;height:13px}}
+@media(prefers-reduced-motion:reduce){.xy-metro-train3d,.xy-metro-photo,.xy-metro-photo:before,.xy-metro-photo:after,.xy-metro-distance-glow,.xy-metro-motion-blur,.xy-metro-front-glow{animation:none!important}}
+body.xy-theme-reduced-motion .xy-metro-train3d,body.xy-theme-reduced-motion .xy-metro-photo,body.xy-theme-reduced-motion .xy-metro-photo:before,body.xy-theme-reduced-motion .xy-metro-photo:after,body.xy-theme-reduced-motion .xy-metro-distance-glow,body.xy-theme-reduced-motion .xy-metro-motion-blur,body.xy-theme-reduced-motion .xy-metro-front-glow{animation:none!important}
+.message.ai.thinking .bubble:before{content:none!important;display:none!important;animation:none!important;background:none!important}
+
 </style>
 
 <div id="xyThemeBackdrop" aria-hidden="true">
@@ -7807,70 +7875,21 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 <path d="M0 650 230 410 390 570 650 350 860 590 1080 380 1330 590 1510 420 1600 520V900H0Z" fill="#152b48"/><path d="M0 720 250 515 430 670 720 470 970 710 1220 505 1450 700 1600 590V900H0Z" fill="#0a1c34"/><path d="M0 810Q420 700 800 820T1600 790V900H0Z" fill="#071426"/>
 </svg>
 
-<svg class="xy-theme-scene" data-scene="metro" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
-<defs>
-<linearGradient id="mtTunnel" x2="0" y2="1"><stop stop-color="#080d20"/><stop offset=".45" stop-color="#11142b"/><stop offset="1" stop-color="#070c17"/></linearGradient>
-<linearGradient id="mtWall" x2="0" y2="1"><stop stop-color="#ff3a9a"/><stop offset=".48" stop-color="#f5a52f"/><stop offset="1" stop-color="#4d37a2"/></linearGradient>
-<linearGradient id="mtTrain" x2="0" y2="1"><stop stop-color="#dbe8f4"/><stop offset=".28" stop-color="#4f789a"/><stop offset="1" stop-color="#162d49"/></linearGradient>
-<linearGradient id="mtWindow" x2="0" y2="1"><stop stop-color="#8eeaff"/><stop offset="1" stop-color="#1a3a5c"/></linearGradient>
-<linearGradient id="mtTrack" x2="0" y2="1"><stop stop-color="#ff9c43" stop-opacity=".8"/><stop offset="1" stop-color="#0c1326" stop-opacity="0"/></linearGradient>
-</defs>
-<rect width="1600" height="900" fill="#070b17"/>
-<path d="M0 0H1600V190Q800 292 0 190Z" fill="url(#mtTunnel)"/>
-<path d="M0 0H1600L1350 210Q800 300 250 210Z" fill="#171a34" stroke="#53617d" stroke-width="9"/>
-<path d="M0 80 420 230M1600 80 1180 230M0 150 570 250M1600 150 1030 250" stroke="#3a4566" stroke-width="11" opacity=".7"/>
-<g stroke="#ffd58b" stroke-width="13" stroke-linecap="round" class="xy-metro-light"><path d="M160 100 310 148"/><path d="M515 162 635 187"/><path d="M965 187 1090 162"/><path d="M1290 148 1440 100"/></g>
-<path d="M210 230Q800 -155 1390 230V560H210Z" fill="#0e1b31" stroke="#293b5d" stroke-width="22"/>
-<path d="M380 255Q800 -45 1220 255V520H380Z" fill="#18233c"/>
-<g fill="#182f4d" stroke="#426080" stroke-width="5" opacity=".9">
-<path d="M510 500V305H565V500ZM580 500V260H650V500ZM660 500V330H715V500ZM900 500V290H965V500ZM980 500V245H1050V500ZM1060 500V325H1110V500Z"/>
-<path d="M520 340H555M590 300H640M910 325H955M990 285H1040" stroke="#7abce9" stroke-width="8"/>
-</g>
-<g opacity=".98">
-<path d="M0 180 430 265V690L0 790Z" fill="url(#mtWall)" stroke="#ffcf50" stroke-width="9"/>
-<path d="M1170 265 1600 180V790L1170 690Z" fill="#25345c" stroke="#ed4fbd" stroke-width="9"/>
-<path d="M15 250 405 315M15 700 405 650M1195 315 1585 250M1195 650 1585 700" stroke="#fff37a" stroke-width="12" opacity=".6"/>
-</g>
-<g font-family="Arial Black,system-ui,sans-serif" font-weight="900" paint-order="stroke" stroke="#11152b" stroke-width="18" stroke-linejoin="round">
-<text x="54" y="460" font-size="116" fill="#ffde42" transform="rotate(-8 54 460)">NEW YORK</text>
-<text x="72" y="535" font-size="52" fill="#ff49ab" transform="rotate(-7 72 535)">SUBWAY · NYC</text>
-<text x="1230" y="465" font-size="92" fill="#65eaff" transform="rotate(8 1230 465)">POP!</text>
-<text x="1275" y="535" font-size="46" fill="#ffd947" transform="rotate(8 1275 535)">EXPRESS</text>
-</g>
-<g transform="translate(165 520)" fill="#18354f" stroke="#7feaff" stroke-width="11" opacity=".9">
-<path d="M58 150V20L96 0 133 20V150M58 35H133M68 150H125M79 150V78H111V150"/>
-<path d="M96 0V-34L81 -24M96 -34 111 -24M79 8 52 -7M113 8 140 -7" fill="none"/>
-</g>
-<g stroke="#b7d7f8" stroke-width="9" fill="none" opacity=".72"><path d="M0 815 645 690 955 690 1600 815"/><path d="M0 870 690 730 910 730 1600 870"/><path d="M150 900 735 735M1450 900 865 735"/></g>
-<path d="M0 775 700 690H900L1600 775V900H0Z" fill="url(#mtTrack)" opacity=".6"/>
-<g fill="#ffc45d" opacity=".7"><path d="M0 770H1600V777H0Z"/><path d="M0 805H1600V809H0Z" opacity=".2"/></g>
-<!-- A custom illustrated subway train races through the tunnel. -->
-<g class="xy-metro-train">
-<g transform="translate(0 0)">
-<rect x="0" y="282" width="525" height="150" rx="21" fill="url(#mtTrain)" stroke="#d8e8f8" stroke-width="7"/>
-<path d="M18 385H510V412Q510 432 488 432H38Q18 432 18 412Z" fill="#17263d"/>
-<path d="M25 294H493V307H25Z" fill="#fbab43"/>
-<g fill="url(#mtWindow)" stroke="#243b55" stroke-width="6">
-<rect x="28" y="319" width="91" height="58" rx="8"/><rect x="130" y="319" width="91" height="58" rx="8"/><rect x="232" y="319" width="91" height="58" rx="8"/><rect x="334" y="319" width="91" height="58" rx="8"/>
-</g>
-<path d="M434 310Q520 314 520 375V388H434Z" fill="#1d4262" stroke="#d8e8f8" stroke-width="6"/>
-<rect x="457" y="321" width="45" height="26" rx="10" fill="#e52b52"/>
-<text x="479" y="340" font-family="Arial,sans-serif" text-anchor="middle" font-size="18" font-weight="900" fill="white">7</text>
-<circle cx="492" cy="378" r="12" fill="#fff2be" class="xy-metro-light"/><circle cx="492" cy="378" r="23" fill="#fff2be" opacity=".14"/>
-<path d="M22 420H500" stroke="#fb9e53" stroke-width="8"/>
-<g fill="#101a2b"><circle cx="110" cy="434" r="20"/><circle cx="412" cy="434" r="20"/></g>
-<g fill="#ffcf70"><circle cx="110" cy="434" r="8"/><circle cx="412" cy="434" r="8"/></g>
-</g>
-<g transform="translate(532 8) scale(.97)">
-<rect x="0" y="282" width="525" height="150" rx="19" fill="url(#mtTrain)" stroke="#d8e8f8" stroke-width="7"/>
-<path d="M18 385H505V412Q505 432 485 432H38Q18 432 18 412Z" fill="#17263d"/><path d="M25 294H495V307H25Z" fill="#fbab43"/>
-<g fill="url(#mtWindow)" stroke="#243b55" stroke-width="6"><rect x="28" y="319" width="91" height="58" rx="8"/><rect x="130" y="319" width="91" height="58" rx="8"/><rect x="232" y="319" width="91" height="58" rx="8"/><rect x="334" y="319" width="91" height="58" rx="8"/></g>
-<path d="M22 420H500" stroke="#fb9e53" stroke-width="8"/><g fill="#101a2b"><circle cx="110" cy="434" r="20"/><circle cx="412" cy="434" r="20"/></g>
-</g>
-</g>
-<g fill="#ffdc53"><circle cx="36" cy="220" r="8"/><circle cx="1558" cy="245" r="7"/><circle cx="450" cy="235" r="5"/></g>
-</svg>
-
+<div class="xy-theme-scene xy-theme-metro-scene" data-scene="metro" aria-hidden="true">
+ <div class="xy-metro-photo"></div><div class="xy-metro-photo-shade"></div>
+ <div class="xy-metro-ceiling-glow"></div><div class="xy-metro-tunnel-ribs"></div>
+ <div class="xy-metro-track-bed"></div><div class="xy-metro-rail xy-metro-rail--one"></div><div class="xy-metro-rail xy-metro-rail--two"></div><div class="xy-metro-platform-edge"></div><div class="xy-metro-distance-glow"></div>
+ <div class="xy-metro-motion-blur"></div><div class="xy-metro-front-glow"></div>
+ <div class="xy-metro-train-lane"><div class="xy-metro-train3d">
+  <div class="xy-metro-train-roof"></div>
+  <div class="xy-metro-train-side">
+   <div class="xy-metro-train-windows"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+   <div class="xy-metro-train-doors"><span></span><span></span><span></span></div>
+   <div class="xy-metro-train-stripe"></div><span class="xy-metro-train-label">MTA · NEW YORK CITY</span><span class="xy-metro-train-route">4</span>
+  </div>
+  <div class="xy-metro-train-undercarriage"></div><div class="xy-metro-train-wheels"><i></i><i></i></div>
+  <div class="xy-metro-train-front"></div><span class="xy-metro-train-destination">4</span><div class="xy-metro-train-headlights"><i></i><i></i></div>
+ </div></div></div>
 <svg class="xy-theme-scene" data-scene="ocean" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
 <defs><linearGradient id="ocSea" x2="0" y2="1"><stop stop-color="#06445b"/><stop offset=".45" stop-color="#052d42"/><stop offset="1" stop-color="#02131f"/></linearGradient><radialGradient id="ocLight"><stop stop-color="#a3fff2" stop-opacity=".65"/><stop offset="1" stop-color="#35cbd5" stop-opacity="0"/></radialGradient></defs>
 <rect width="1600" height="900" fill="url(#ocSea)"/>
@@ -7916,81 +7935,150 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 <section class="xy-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="xyThemeTitle" tabindex="-1">
 <div class="xy-theme-dialog-head"><div><div class="xy-theme-eyebrow">XYOCK / THEMES</div><h2 id="xyThemeTitle">테마 선택</h2><p class="xy-theme-dialog-sub">각 테마는 배경 장면과 움직임이 다르게 적용돼. 선택은 이 기기에 저장돼.</p></div><button class="xy-theme-close" id="xyThemeClose" type="button" aria-label="닫기">×</button></div>
 <div class="xy-theme-grid">
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="default" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--default"></span><span class="xy-theme-choice-copy"><strong>기본 XYOCK</strong><small>깔끔한 오리지널 다크 배경</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="aurora" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--aurora"></span><span class="xy-theme-choice-copy"><strong>01 · 오로라 글래스</strong><small>별이 빛나는 산맥 위로 초록·보라 오로라가 흐르는 밤</small></span><span class="xy-theme-choice-check">✓</span></button>
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="metro" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--metro"></span><span class="xy-theme-choice-copy"><strong>02 · 뉴욕 서브웨이</strong><small>NEW YORK 팝아트 낙서 터널을 열차가 가로질러 달려</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="metro" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--metro"></span><span class="xy-theme-choice-copy"><strong>뉴욕 서브웨이 · 3D</strong><small>실제 뉴욕 지하철 사진과 입체 열차 장면</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="ocean" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--ocean"></span><span class="xy-theme-choice-copy"><strong>03 · 심해 오션</strong><small>깊은 바닷속 물고기 떼와 위로 떠오르는 기포</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="solar" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--solar"></span><span class="xy-theme-choice-copy"><strong>04 · 선라이즈</strong><small>산 너머로 해가 빛나고 구름이 천천히 흘러가</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="cyber" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--cyber"></span><span class="xy-theme-choice-copy"><strong>05 · 사이버 시티</strong><small>네온 빌딩과 빛의 스캔이 움직이는 미래 도시</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="custom" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--custom">＋</span><span class="xy-theme-choice-copy"><strong>커스텀 사진 배경</strong><small>내 사진을 올려 화면 전체 배경으로 사용</small></span><span class="xy-theme-choice-check">✓</span></button>
 </div>
+<input id="xyThemeCustomUpload" type="file" accept="image/*" hidden>
 <div class="xy-theme-options"><label class="xy-theme-motion"><input type="checkbox" id="xyThemeReduceMotion"><span>배경 움직임 줄이기</span></label><span class="xy-theme-status" id="xyThemeStatus" role="status" aria-live="polite"></span></div>
+<p class="xy-theme-credit">뉴욕 배경 사진: <a href="https://commons.wikimedia.org/wiki/File:New_York_City_Subway_(platform).jpg" target="_blank" rel="noopener noreferrer">Adjoajo · New York City Subway (platform)</a> / <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. 실제 뉴욕 지하철 사진 위에 3D 열차 효과를 추가했어.</p>
 </section></div>
 
-<script id="xyock-device-theme-controller-v2">
+<script id="xyock-device-theme-controller-v3">
 (() => {
 "use strict";
 const KEY="xyock_device_theme_v1",MOTION_KEY="xyock_device_theme_motion_v1";
-const allowed=new Set(["aurora","metro","ocean","solar","cyber"]);
-const labels={aurora:"오로라 글래스",metro:"뉴욕 서브웨이",ocean:"심해 오션",solar:"선라이즈",cyber:"사이버 시티"};
+const DB_NAME="xyock-theme-wallpapers",DB_STORE="wallpapers",DB_VERSION=1;
+const allowed=new Set(["default","aurora","metro","ocean","solar","cyber","custom"]);
+const labels={default:"기본 XYOCK",aurora:"오로라 글래스",metro:"뉴욕 서브웨이",ocean:"심해 오션",solar:"선라이즈",cyber:"사이버 시티",custom:"커스텀 사진 배경"};
 const body=document.body,modal=document.getElementById("xyThemeModal");
+const backdrop=document.getElementById("xyThemeBackdrop");
 const triggers=[document.getElementById("xyThemeFloatingButton"),document.getElementById("xyThemeButton")].filter(Boolean);
 const settingsTrigger=document.getElementById("xyThemeSettingsOpen");
 const closeButton=document.getElementById("xyThemeClose");
 const status=document.getElementById("xyThemeStatus");
 const motionToggle=document.getElementById("xyThemeReduceMotion");
-if(!modal||!body||!triggers.length)return;
-const read=(key)=>{try{return localStorage.getItem(key)||""}catch{return""}};
+const customInput=document.getElementById("xyThemeCustomUpload");
+if(!modal||!body||!backdrop||!triggers.length)return;
+let customObjectUrl=null;
+const read=key=>{try{return localStorage.getItem(key)||""}catch{return""}};
 const readSaved=()=>{const value=read(KEY);return allowed.has(value)?value:""};
+const setStatus=message=>{if(status)status.textContent=message};
+const openDb=()=>new Promise((resolve,reject)=>{
+ if(!("indexedDB" in window)){reject(new Error("이 브라우저는 사진 배경 저장을 지원하지 않아."));return}
+ const request=indexedDB.open(DB_NAME,DB_VERSION);
+ request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DB_STORE))db.createObjectStore(DB_STORE)};
+ request.onsuccess=()=>resolve(request.result);
+ request.onerror=()=>reject(request.error||new Error("사진 저장소를 열지 못했어."));
+});
+const saveWallpaper=async file=>{
+ const db=await openDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(DB_STORE,"readwrite");
+  tx.objectStore(DB_STORE).put(file,"custom-background");
+  tx.oncomplete=()=>{db.close();resolve(true)};
+  tx.onerror=()=>{const error=tx.error||new Error("사진 저장에 실패했어.");db.close();reject(error)};
+  tx.onabort=()=>{const error=tx.error||new Error("사진 저장이 취소됐어.");db.close();reject(error)};
+ });
+};
+const loadWallpaper=async()=>{
+ const db=await openDb();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(DB_STORE,"readonly");
+  const request=tx.objectStore(DB_STORE).get("custom-background");
+  request.onsuccess=()=>resolve(request.result||null);
+  request.onerror=()=>reject(request.error||new Error("저장한 사진을 불러오지 못했어."));
+  tx.oncomplete=()=>db.close();
+  tx.onerror=()=>{db.close();reject(tx.error||new Error("사진을 불러오지 못했어."))};
+ });
+};
+const setCustomPhoto=blob=>{
+ if(customObjectUrl)URL.revokeObjectURL(customObjectUrl);
+ customObjectUrl=URL.createObjectURL(blob);
+ backdrop.style.backgroundImage="linear-gradient(180deg,rgba(3,8,17,.28),rgba(3,8,17,.5)),url(\""+customObjectUrl+"\")";
+ backdrop.style.backgroundSize="cover";
+ backdrop.style.backgroundPosition="center";
+ backdrop.style.backgroundRepeat="no-repeat";
+};
 const setMotion=(reduce,save=true)=>{
  body.classList.toggle("xy-theme-reduced-motion",!!reduce);
  if(motionToggle)motionToggle.checked=!!reduce;
  if(save){try{localStorage.setItem(MOTION_KEY,reduce?"reduce":"full")}catch{}}
 };
 const applyTheme=(name,save=true)=>{
- if(!allowed.has(name))return false;
+ if(!allowed.has(name)||(name==="custom"&&!customObjectUrl))return false;
  body.dataset.xyTheme=name;
  document.documentElement.dataset.xyTheme=name;
  body.classList.remove("xy-light");
  document.documentElement.style.colorScheme=name==="solar"?"light":"dark";
+ if(name!=="custom")backdrop.style.backgroundImage="";
  if(save){try{localStorage.setItem(KEY,name)}catch{}}
  modal.querySelectorAll("[data-xy-theme-choice]").forEach(button=>{
-   const active=button.dataset.xyThemeChoice===name;
-   button.classList.toggle("is-active",active);
-   button.setAttribute("aria-pressed",String(active));
+  const active=button.dataset.xyThemeChoice===name;
+  button.classList.toggle("is-active",active);
+  button.setAttribute("aria-pressed",String(active));
  });
- if(status)status.textContent="적용됨 · "+labels[name]+" · 이 기기에 저장";
+ setStatus("적용됨 · "+labels[name]+" · 이 기기에 저장");
  return true;
 };
 const openModal=()=>{
- modal.hidden=false;
- modal.setAttribute("aria-hidden","false");
+ modal.hidden=false;modal.setAttribute("aria-hidden","false");
  triggers.forEach(button=>button.setAttribute("aria-expanded","true"));
- const dialog=modal.querySelector(".xy-theme-dialog");
- dialog?.focus({preventScroll:true});
+ modal.querySelector(".xy-theme-dialog")?.focus({preventScroll:true});
 };
 const closeModal=()=>{
- modal.hidden=true;
- modal.setAttribute("aria-hidden","true");
+ modal.hidden=true;modal.setAttribute("aria-hidden","true");
  triggers.forEach(button=>button.setAttribute("aria-expanded","false"));
  triggers[0]?.focus({preventScroll:true});
 };
+const chooseCustomPhoto=()=>{setStatus("배경으로 쓸 사진을 골라 줘.");customInput?.click()};
 triggers.forEach(button=>button.addEventListener("click",openModal));
 settingsTrigger?.addEventListener("click",openModal);
 closeButton?.addEventListener("click",closeModal);
 modal.addEventListener("click",event=>{
  if(event.target.closest("[data-xy-theme-close]")){closeModal();return}
  const choice=event.target.closest("[data-xy-theme-choice]");
- if(choice&&applyTheme(choice.dataset.xyThemeChoice))closeModal();
+ if(!choice)return;
+ const name=choice.dataset.xyThemeChoice;
+ if(name==="custom"){chooseCustomPhoto();return}
+ if(applyTheme(name))closeModal();
+});
+customInput?.addEventListener("change",async()=>{
+ const file=customInput.files?.[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){setStatus("이미지 파일을 선택해 줘.");customInput.value="";return}
+ if(file.size>20*1024*1024){setStatus("사진은 20MB 이하로 선택해 줘.");customInput.value="";return}
+ setStatus("사진을 이 기기에 저장하는 중…");
+ try{
+  await saveWallpaper(file);
+  setCustomPhoto(file);
+  applyTheme("custom");
+  closeModal();
+ }catch(error){
+  setStatus(error?.message||"사진을 저장하지 못했어. 브라우저 저장 공간을 확인해 줘.");
+ }finally{customInput.value=""}
 });
 motionToggle?.addEventListener("change",()=>setMotion(motionToggle.checked));
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!modal.hidden)closeModal()});
-window.addEventListener("storage",event=>{
- if(event.key===KEY&&allowed.has(event.newValue))applyTheme(event.newValue,false);
+window.addEventListener("storage",async event=>{
+ if(event.key===KEY&&allowed.has(event.newValue)){
+  if(event.newValue==="custom"){try{const blob=await loadWallpaper();if(blob){setCustomPhoto(blob);applyTheme("custom",false)}}catch{}}
+  else applyTheme(event.newValue,false);
+ }
  if(event.key===MOTION_KEY)setMotion(event.newValue==="reduce",false);
 });
-const saved=readSaved();
-const initial=saved||(body.classList.contains("xy-light")?"solar":"aurora");
-applyTheme(initial,!saved);
-setMotion(read(MOTION_KEY)==="reduce",false);
+(async()=>{
+ const saved=readSaved(),initial=saved||"default";
+ if(initial==="custom"){
+  try{const blob=await loadWallpaper();if(blob){setCustomPhoto(blob);applyTheme("custom",false)}else applyTheme("default",true)}
+  catch{applyTheme("default",true);setStatus("저장된 커스텀 사진을 불러오지 못해 기본 테마로 전환했어.")}
+ }else applyTheme(initial,!saved);
+ setMotion(read(MOTION_KEY)==="reduce",false);
+})();
 })();
 </script>
 
