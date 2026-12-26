@@ -245,6 +245,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     routeMat.color.set(route.hex);
     routeMat.emissive.set(route.hex);
     frontRouteMaterial.color.set(route.hex);
+    frontRouteMaterial.emissive.set(route.hex);
     routeContext.clearRect(0,0,256,112);
     routeContext.fillStyle=route.color;
     routeContext.beginPath();routeContext.roundRect(12,10,232,92,20);routeContext.fill();
