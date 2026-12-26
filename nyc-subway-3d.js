@@ -143,13 +143,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
 
   // Rail bed, curved rails, steel sleepers and raised platform edges.
   add(new THREE.BoxGeometry(5.4,.42,78),mat.rubber,[0,-.18,-12]);
+  // Extend the rails into the far tunnel so the longer six-car consist can clear the platform.
+  add(new THREE.BoxGeometry(5.4,.42,108),mat.rubber,[0,-.18,80]);
   for(const side of [-1,1]){
     const pts=[];
-    for(let z=-52;z<=26;z+=2)pts.push(new THREE.Vector3(trackX(z)+side*1.08,.16,z));
-    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),150,.085,12,false),mat.rail,[0,0,0]);
+    for(let z=-52;z<=134;z+=2)pts.push(new THREE.Vector3(trackX(z)+side*1.08,.16,z));
+    add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),260,.085,12,false),mat.rail,[0,0,0]);
   }
   const sleeperGeo=new THREE.BoxGeometry(3.5,.16,.34);
-  for(let z=-50;z<=24;z+=1.22)add(sleeperGeo,mat.darkSteel,[trackX(z),-.015,z]);
+  for(let z=-50;z<=132;z+=1.22)add(sleeperGeo,mat.darkSteel,[trackX(z),-.015,z]);
 
   add(new THREE.BoxGeometry(6.2,.42,74),mat.platform,[5.75,-.03,-12]);
   add(new THREE.BoxGeometry(6.2,.42,74),mat.platform,[-5.75,-.03,-12]);
@@ -221,6 +223,38 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   const warmGlass=new THREE.MeshStandardMaterial({color:0x9a927b,emissive:0xffc66e,emissiveIntensity:.32});
   const greenStripe=new THREE.MeshStandardMaterial({color:0x277447,metalness:.32,roughness:.42});
   const routeMat=new THREE.MeshStandardMaterial({color:0x16834a,emissive:0x06351d,emissiveIntensity:.55});
+  const frontRouteMaterial=new THREE.MeshStandardMaterial({color:0x143e32,emissive:0x0f6b43,emissiveIntensity:1.1});
+  const routeLines=[
+    {label:"1",name:"Broadway–7th Avenue",color:"#EE352E",hex:0xee352e},
+    {label:"4",name:"Lexington Avenue",color:"#00933C",hex:0x00933c},
+    {label:"A",name:"Eighth Avenue",color:"#0039A6",hex:0x0039a6},
+    {label:"N",name:"Broadway",color:"#FCCC0A",hex:0xfccc0a},
+    {label:"7",name:"Flushing",color:"#B933AD",hex:0xb933ad},
+    {label:"L",name:"Canarsie",color:"#A7A9AC",hex:0xa7a9ac}
+  ];
+  const routeCanvas=document.createElement("canvas");
+  routeCanvas.width=256;routeCanvas.height=112;
+  const routeContext=routeCanvas.getContext("2d");
+  const routeTexture=new THREE.CanvasTexture(routeCanvas);
+  routeTexture.colorSpace=THREE.SRGBColorSpace;
+  const routeDisplayMaterial=new THREE.MeshBasicMaterial({map:routeTexture,transparent:true,side:THREE.DoubleSide,toneMapped:false});
+  let currentLineIndex=-1;
+  function setRouteLine(index){
+    const route=routeLines[index%routeLines.length];
+    greenStripe.color.set(route.hex);
+    routeMat.color.set(route.hex);
+    routeMat.emissive.set(route.hex);
+    frontRouteMaterial.color.set(route.hex);
+    routeContext.clearRect(0,0,256,112);
+    routeContext.fillStyle=route.color;
+    routeContext.beginPath();routeContext.roundRect(12,10,232,92,20);routeContext.fill();
+    routeContext.fillStyle=route.label==="N"?"#161616":"#FFFFFF";
+    routeContext.font="900 82px Arial,sans-serif";
+    routeContext.textAlign="center";routeContext.textBaseline="middle";
+    routeContext.fillText(route.label,128,58);
+    routeTexture.needsUpdate=true;
+    currentLineIndex=index;
+  }
   const lampMaterial=new THREE.MeshStandardMaterial({color:0xfff7df,emissive:0xffe4a4,emissiveIntensity:3.2});
   const wheelGeo=new THREE.CylinderGeometry(.43,.43,.28,20);
   const wheelMat=new THREE.MeshStandardMaterial({color:0x252d34,metalness:.84,roughness:.52});
@@ -289,7 +323,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
         add(new THREE.BoxGeometry(.06,1.02,.04),mat.steel,[x>0?x-.67:x+.67,2.69,5.98],car);
       }
       add(new THREE.BoxGeometry(1.22,.35,.08),mat.rubber,[0,3.37,5.9],car);
-      add(new THREE.BoxGeometry(1.12,.24,.04),new THREE.MeshStandardMaterial({color:0x143e32,emissive:0x0f6b43,emissiveIntensity:1.1}),[0,3.37,5.96],car);
+      add(new THREE.BoxGeometry(1.12,.24,.04),frontRouteMaterial,[0,3.37,5.96],car);
+      add(new THREE.PlaneGeometry(1.02,.34),routeDisplayMaterial,[0,3.37,5.985],car);
       for(const x of [-1.18,1.18]){
         const lamp=add(new THREE.SphereGeometry(.17,20,16),lampMaterial,[x,1.08,5.98],car);
         lamp.scale.set(1,.85,.45);
@@ -302,47 +337,63 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
       add(new THREE.BoxGeometry(1.05,.42,.95),mat.darkSteel,[0,.75,5.92],car);
     }
   }
-  makeCar(0,true);makeCar(1,false);makeCar(2,false);
+  // Six cars: exactly twice the previous three-car train length.
+  for(let i=0;i<6;i++)makeCar(i,i===0);
+  setRouteLine(0);
 
-  function easeIn(t){return t*t*t;}
-  function easeOut(t){const n=1-t;return 1-n*n*n;}
   function smooth(t){const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n);}
-  // A deliberately paced arrival/departure cycle with clear full stops.
-  // The train arrives from the far tunnel, stops at the platform,
-  // opens and closes its doors, then continues FORWARD in the same direction
-  // through the opposite end of the station. It never reverses.
-  const cycle=34;
+  // Movement speed is 1.5x the previous version.
+  // After the six-car train fully clears the far end, wait five seconds,
+  // then send the next NYC route through with its own route color.
+  const entryGap=5;
+  const arrivalDuration=8/1.5;
+  const stationDwell=7.5;
+  const departureDistance=117;
+  const previousDepartureDistance=77;
+  const departureDuration=8.5*departureDistance/(previousDepartureDistance*1.5);
+  const clearanceGap=5;
+  const arrivalStart=entryGap;
+  const stationStopStart=arrivalStart+arrivalDuration;
+  const departureStart=stationStopStart+stationDwell;
+  const clearanceStart=departureStart+departureDuration;
+  const cycle=clearanceStart+clearanceGap;
   let active=document.body.dataset.xyTheme==="metro";
   let cycleStart=performance.now();
   let previousZ=-60,previousTime=0;
 
   function updateTrain(ms){
-    const seconds=(ms-cycleStart)*.001,t=((seconds%cycle)+cycle)%cycle;
+    const seconds=(ms-cycleStart)*.001;
+    const cycleNumber=Math.floor(seconds/cycle);
+    const t=((seconds%cycle)+cycle)%cycle;
+    const nextLine=cycleNumber%routeLines.length;
+    if(nextLine!==currentLineIndex)setRouteLine(nextLine);
+
     let z=-60,open=0,brake=0;
     const reduced=document.body.classList.contains("xy-theme-reduced-motion")||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     if(reduced){
       z=-7;
-    }else if(t<3){
-      // Train waits completely still inside the entry tunnel.
+    }else if(t<arrivalStart){
+      // Five-second interval after the previous full train has passed.
       z=-60;
-    }else if(t<11){
-      // Forward arrival, smoothly decelerating to a complete platform stop.
-      const p=(t-3)/8;
+    }else if(t<stationStopStart){
+      // Forward approach and deceleration, 1.5x the previous running speed.
+      const p=(t-arrivalStart)/arrivalDuration;
       z=-60+53*smooth(p);
       brake=1-smooth(p);
-    }else if(t<18.5){
-      // Full platform stop: open doors, wait, then close before moving.
+    }else if(t<departureStart){
+      // Full stop at the platform; open doors, hold, close doors.
       z=-7;
-      open=smooth((t-12)/.9)*(1-smooth((t-15.8)/.9));
-    }else if(t<27){
-      // Continue forward through the opposite end; do not reverse direction.
-      const p=(t-18.5)/8.5;
-      z=-7+77*smooth(p);
+      const dwellTime=t-stationStopStart;
+      open=smooth((dwellTime-1)/.9)*(1-smooth((dwellTime-4.8)/.9));
+    }else if(t<clearanceStart){
+      // Keep moving forward through the opposite tunnel. Never reverse.
+      const p=(t-departureStart)/departureDuration;
+      z=-7+departureDistance*smooth(p);
       brake=smooth(p);
     }else{
-      // Train has cleared the station and comes to a complete stop out of view.
-      z=70;
+      // The entire six-car train has cleared the station. Wait five seconds.
+      z=-7+departureDistance;
     }
 
     const dt=previousTime?Math.max(.001,seconds-previousTime):.016;
