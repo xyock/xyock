@@ -209,14 +209,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     const light=new THREE.PointLight(0xffe8bf,125,17,1.9);light.position.set(0,6.9,z);scene.add(light);
   }
 
-  const columnMat=new THREE.MeshStandardMaterial({color:0x344a4d,metalness:.7,roughness:.45});
-  const capMat=new THREE.MeshStandardMaterial({color:0x657476,metalness:.6,roughness:.47});
-  for(let z=-38;z<=13;z+=8.5){
-    add(new THREE.BoxGeometry(.48,5.15,.52),columnMat,[5.55,2.58,z]);
-    add(new THREE.BoxGeometry(.78,.24,.82),capMat,[5.55,5.05,z]);
-    add(new THREE.BoxGeometry(.78,.2,.82),capMat,[5.55,.16,z]);
-    add(new THREE.BoxGeometry(.04,.68,1.12),new THREE.MeshStandardMaterial({color:0x182a38,map:stationSign,roughness:.7}),[5.82,4.26,z]);
-  }
+  // Platform columns and their attached station plaques removed for an unobstructed train view.
   add(new THREE.BoxGeometry(.06,2.5,9.8),new THREE.MeshStandardMaterial({map:muralMap,roughness:.84}),[-8.08,3.1,-13]);
   add(new THREE.BoxGeometry(.12,1.05,2.2),new THREE.MeshStandardMaterial({color:0x152b3a,map:stationSign,emissive:0x132330,emissiveIntensity:.65}),[-1.1,5.6,-43]);
   add(new THREE.SphereGeometry(.15,16,12),new THREE.MeshStandardMaterial({color:0x8b1e25,emissive:0xff1f31,emissiveIntensity:2.2}),[2.6,4.6,-41]);
@@ -323,11 +316,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     const seconds=(ms-cycleStart)*.001,t=((seconds%cycle)+cycle)%cycle;
     let z=-60,open=0,brake=0;
     const reduced=document.body.classList.contains("xy-theme-reduced-motion")||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if(reduced){z=-10;}
+    // Train arrives from the far tunnel, stops slightly closer to the camera,
+    // then reverses out through the same tunnel it entered from.
+    if(reduced){z=-7;}
     else if(t<1.3){z=-60;}
-    else if(t<10.3){const p=(t-1.3)/9;z=-60+50*smooth(p);brake=1-p;}
-    else if(t<15.6){z=-10;open=smooth((t-10.75)/.8)*(1-smooth((t-14.65)/.75));}
-    else if(t<21.8){z=-10-50*easeIn((t-15.6)/6.2);}
+    else if(t<10.3){const p=(t-1.3)/9;z=-60+53*smooth(p);brake=1-p;}
+    else if(t<15.6){z=-7;open=smooth((t-10.75)/.8)*(1-smooth((t-14.65)/.75));}
+    else if(t<21.8){z=-7-53*easeIn((t-15.6)/6.2);}
     else z=-60;
 
     const dt=previousTime?Math.max(.001,seconds-previousTime):.016;
