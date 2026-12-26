@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
 <script>
-  if (location.protocol === "http:" && /^(?:www\\.)?xyock\\.com$/i.test(location.hostname)) {
+  if (location.protocol === "http:" && (location.hostname === "xyock.com" || location.hostname === "www.xyock.com")) {
     location.replace("https://" + location.host + location.pathname + location.search + location.hash);
   }
 </script>
