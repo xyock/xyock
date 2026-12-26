@@ -2707,11 +2707,11 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
       document.getElementById("loginError").textContent = "";
     }
 
-    function openLoginModal() {
+    async function openLoginModal() {
       lastActivity = Date.now();
 
       if (isLoggedIn()) {
-        if (confirm(`${session.email} 계정에서 로그아웃할까요?`)) logout();
+        if (await window.xyockConfirm(`${session.email} 계정에서 로그아웃할까요?`)) await logout();
         return;
       }
 
@@ -3523,7 +3523,7 @@ int main() {
       card.append(heading,meta,message,files,status,actions);
       bubble.append(card);
       commit.addEventListener("click",async()=>{
-        if(!confirm(request.repo+"의 "+plan.changes.length+"개 파일을 "+(request.payload?.branch||"기본 브랜치")+"에 커밋할까요?"))return;
+        if(!(await window.xyockConfirm(request.repo+"의 "+plan.changes.length+"개 파일을 "+(request.payload?.branch||"기본 브랜치")+"에 커밋할까요?")))return;
         commit.disabled=true;reject.disabled=true;
         status.textContent="승인 및 커밋 중…";
         try{
@@ -3553,7 +3553,7 @@ int main() {
         scrollToBottom();
       });
       reject.addEventListener("click",async()=>{
-        if(!confirm("이 GitHub 변경 요청을 거부할까요?"))return;
+        if(!(await window.xyockConfirm("이 GitHub 변경 요청을 거부할까요?")))return;
         commit.disabled=true;reject.disabled=true;
         try{
           await githubActionApi("reject",{id:request.id});
@@ -4336,7 +4336,7 @@ int main() {
           const del = document.createElement("button");
           del.type = "button"; del.className = "history-delete"; del.textContent = "삭제";
           del.addEventListener("click", async () => {
-            if (!confirm("이 대화를 삭제할까요?")) return;
+            if (!(await window.xyockConfirm("이 대화를 삭제할까요?"))) return;
             const dr = await fetch(CONVERSATIONS_URL + "?id=eq." + encodeURIComponent(row.id) + "&user_id=eq." + encodeURIComponent(session.user_id), {
               method: "DELETE",
               headers: { apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + session.access_token }
@@ -4700,7 +4700,7 @@ int main() {
     }
 
     async function disconnectSupabaseAccount() {
-      if (!confirm("XYOCK에서 이 Supabase 계정 연결을 해제할까요?")) return;
+      if (!(await window.xyockConfirm("XYOCK에서 이 Supabase 계정 연결을 해제할까요?"))) return;
       try {
         await supabaseConnectApi("disconnect");
         document.getElementById("sbProjectSelect").replaceChildren(new Option("조직을 선택해 주세요.", ""));
@@ -4794,7 +4794,7 @@ int main() {
             const approve = document.createElement("button");
             approve.className = "approve"; approve.type = "button"; approve.textContent = "승인";
             approve.addEventListener("click", async () => {
-              if (!confirm("표시된 작업 내용 그대로 승인할까요?")) return;
+              if (!(await window.xyockConfirm("표시된 작업 내용 그대로 승인할까요?"))) return;
               try { await githubActionApi("approve", {id:item.id}); showToast("승인 완료. 실행 버튼을 눌러야 GitHub에 반영됩니다."); await refreshGitHubActions(); }
               catch (e) { showToast("승인 실패: " + e.message); }
             });
@@ -4809,7 +4809,7 @@ int main() {
             const execute = document.createElement("button");
             execute.className = "approve"; execute.type = "button"; execute.textContent = "승인된 작업 실행";
             execute.addEventListener("click", async () => {
-              if (!confirm("승인한 작업을 표시된 GitHub 저장소에 실행할까요?")) return;
+              if (!(await window.xyockConfirm("승인한 작업을 표시된 GitHub 저장소에 실행할까요?"))) return;
               execute.disabled = true;
               try { const result = await githubActionApi("execute", {id:item.id}); showToast("실행 완료"); await refreshGitHubActions(); }
               catch (e) { showToast("실행 실패: " + e.message); await refreshGitHubActions(); }
@@ -5487,14 +5487,14 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   window.xyockReadPinnedConversations=()=>{const uid=window.__xyockSessionProfile?.user_id;if(!uid)return[];try{return JSON.parse(localStorage.getItem("xyock_pinned_conversations_v1:"+uid)||"[]").filter(x=>typeof x==="string")}catch{return[]}};
   window.xyockSavePinnedConversations=async(ids)=>{const uid=window.__xyockSessionProfile?.user_id;if(!uid)throw new Error("로그인이 필요합니다.");const clean=[...new Set((ids||[]).filter(x=>typeof x==="string"))].slice(0,500);localStorage.setItem("xyock_pinned_conversations_v1:"+uid,JSON.stringify(clean));if(!cloudReady)await syncCloudWorkspace();const rows=await window.xyockCloudRequest("xyock_user_settings?select=settings&limit=1");const settings={...(rows?.[0]?.settings||collectCloudSettings()),pinnedConversations:clean};await saveCloudSettings(uid,settings);applyCloudSettings(uid,settings);return clean};
   function trashIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2m-11 0 1 15h12l1-15M10 10v7m4-7v7"/></svg>'}
-  function deleteProject(id){const all=projectRead(),p=all.find(x=>x.id===id);if(!p)return;if(!confirm('Delete project "'+(p.name||"Untitled project")+'" and all its uploaded files?'))return;projectWrite(all.filter(x=>x.id!==id));if(activeProjectId===id){activeProjectId=null;$("xyProjectDetail").hidden=true;$("xyProjectListView").hidden=false}renderProjectList()}
-  function renderProjectList(){const root=$("xyProjectList"),empty=$("xyProjectEmpty");if(!root||!empty)return;root.replaceChildren();const projects=projectRead();empty.hidden=projects.length!==0;$("xyProjectCreate").hidden=projects.length===0;projects.forEach(p=>{const b=document.createElement("div"),main=document.createElement("span"),name=document.createElement("strong"),meta=document.createElement("small"),del=document.createElement("button");b.className="xy-project-item";b.tabIndex=0;b.setAttribute("role","button");name.textContent=p.name||"Untitled project";meta.textContent=(p.files||[]).length+" files · "+new Date(p.updated||p.created||Date.now()).toLocaleDateString();main.style.flex="1";main.append(name,meta);del.type="button";del.className="xy-project-delete";del.title="Delete project";del.setAttribute("aria-label","Delete project "+(p.name||""));del.innerHTML=trashIcon();del.addEventListener("click",e=>{e.stopPropagation();deleteProject(p.id)});b.append(document.createTextNode("▣"),main,del);b.addEventListener("click",()=>openProject(p.id));b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProject(p.id)}});b.addEventListener("contextmenu",e=>{e.preventDefault();renameProject(p.id)});root.append(b)})}
-  function createProject(){const raw=prompt("Project name");if(raw===null)return;const name=raw.trim();if(!name){alert("Enter a project name.");return}const p={id:"p_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,created:Date.now(),updated:Date.now(),files:[]};const all=projectRead();all.unshift(p);projectWrite(all);renderProjectList();openProject(p.id)}
-  function renameProject(id){const all=projectRead(),p=all.find(x=>x.id===id);if(!p)return;const next=prompt("Rename project",p.name||"");if(next===null)return;if(!next.trim()){alert("Project name cannot be empty.");return}p.name=next.trim();p.updated=Date.now();projectWrite(all);renderProjectList();if(activeProjectId===id)$("xyProjectTitle").textContent=p.name}
+  async function deleteProject(id){const all=projectRead(),p=all.find(x=>x.id===id);if(!p)return;if(!(await window.xyockConfirm('Delete project "'+(p.name||"Untitled project")+'" and all its uploaded files?')))return;projectWrite(all.filter(x=>x.id!==id));if(activeProjectId===id){activeProjectId=null;$("xyProjectDetail").hidden=true;$("xyProjectListView").hidden=false}renderProjectList()}
+  function renderProjectList(){const root=$("xyProjectList"),empty=$("xyProjectEmpty");if(!root||!empty)return;root.replaceChildren();const projects=projectRead();empty.hidden=projects.length!==0;$("xyProjectCreate").hidden=projects.length===0;projects.forEach(p=>{const b=document.createElement("div"),main=document.createElement("span"),name=document.createElement("strong"),meta=document.createElement("small"),del=document.createElement("button");b.className="xy-project-item";b.tabIndex=0;b.setAttribute("role","button");name.textContent=p.name||"Untitled project";meta.textContent=(p.files||[]).length+" files · "+new Date(p.updated||p.created||Date.now()).toLocaleDateString();main.style.flex="1";main.append(name,meta);del.type="button";del.className="xy-project-delete";del.title="Delete project";del.setAttribute("aria-label","Delete project "+(p.name||""));del.innerHTML=trashIcon();del.addEventListener("click",async e=>{e.stopPropagation();await deleteProject(p.id)});b.append(document.createTextNode("▣"),main,del);b.addEventListener("click",()=>openProject(p.id));b.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openProject(p.id)}});b.addEventListener("contextmenu",async e=>{e.preventDefault();await renameProject(p.id)});root.append(b)})}
+  async function createProject(){const raw=await window.xyockPrompt("Project name");if(raw===null)return;const name=raw.trim();if(!name){alert("Enter a project name.");return}const p={id:"p_"+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name,created:Date.now(),updated:Date.now(),files:[]};const all=projectRead();all.unshift(p);projectWrite(all);renderProjectList();openProject(p.id)}
+  async function renameProject(id){const all=projectRead(),p=all.find(x=>x.id===id);if(!p)return;const next=await window.xyockPrompt("Rename project",p.name||"");if(next===null)return;if(!next.trim()){alert("Project name cannot be empty.");return}p.name=next.trim();p.updated=Date.now();projectWrite(all);renderProjectList();if(activeProjectId===id)$("xyProjectTitle").textContent=p.name}
   function openProject(id){const p=projectRead().find(x=>x.id===id);if(!p)return;activeProjectId=id;$("xyProjectListView").hidden=true;$("xyProjectDetail").hidden=false;$("xyProjectTitle").textContent=p.name||"Untitled project";renderProjectFiles()}
   function projectLanguage(name){const ext=(name.split(".").pop()||"").toLowerCase();const map={html:["5","html"],htm:["5","html"],css:["3","css"],js:["JS","js"],mjs:["JS","js"],cjs:["JS","js"],ts:["TS","ts"],tsx:["TS","ts"],jsx:["JS","js"],py:["Py","py"],java:["♨","java"],c:["C","c"],h:["C","c"],cpp:["C++","cpp"],hpp:["C++","cpp"],json:["{}","json"],md:["M↓","md"],sql:["SQL","sql"],go:["Go","go"],rs:["Rs","rs"],php:["PHP","php"],rb:["Rb","rb"],swift:["Sw","swift"],kt:["Kt","java"],xml:["XML","html"],yaml:["YML","json"],yml:["YML","json"],sh:["$","sh"]};return map[ext]||[ext.slice(0,3).toUpperCase()||"TXT",""]}
   function showProjectFile(file){const viewer=$("xyFileViewer"),lang=projectLanguage(file.name);$("xyViewerLanguage").textContent=lang[0];$("xyViewerLanguage").className="xy-file-language "+lang[1];$("xyViewerTitle").textContent=file.name;$("xyViewerMeta").textContent=(file.size||0).toLocaleString()+" bytes · "+(file.status==="warn"?"Review suggested":file.status==="bad"?"Cannot preview":"Text preview · not executed");$("xyViewerCode").textContent=file.content??"Preview unavailable: unsupported, unreadable, or larger than the 5 MB file limit.";$("xyViewerCopy").disabled=typeof file.content!=="string";$("xyViewerCopy").onclick=async()=>{try{await navigator.clipboard.writeText(file.content||"");$("xyViewerCopy").textContent="Copied"}catch{$("xyViewerCopy").textContent="Copy failed"}};viewer.classList.add("open")}
-  function renderProjectFiles(){const p=projectRead().find(x=>x.id===activeProjectId);if(!p)return;const root=$("xyProjectFileList");root.replaceChildren();$("xyProjectNoFiles").hidden=(p.files||[]).length>0;let warnings=0,unreadable=0;(p.files||[]).forEach(f=>{if(f.status==="warn")warnings++;if(f.status==="bad")unreadable++;const row=document.createElement("div"),logo=document.createElement("span"),name=document.createElement("span"),status=document.createElement("span"),detail=document.createElement("small"),del=document.createElement("button"),lang=projectLanguage(f.name);row.className="xy-project-file";row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label","Open "+f.name);logo.className="xy-file-language "+lang[1];logo.textContent=lang[0];name.className="xy-project-file-name";name.textContent=f.name;status.className="xy-file-status "+(f.status||"");status.textContent=f.status==="bad"?"Cannot read":f.status==="warn"?"Review suggested":"Readable";detail.textContent=f.note||"Text file detected";detail.style.cssText="font-size:11px;color:#8c9b92;max-width:100%";del.type="button";del.className="xy-file-delete";del.title="Delete file";del.setAttribute("aria-label","Delete file "+f.name);del.innerHTML=trashIcon();del.addEventListener("click",e=>{e.stopPropagation();if(!confirm('Delete "'+f.name+'" from this project?'))return;const all=projectRead(),current=all.find(x=>x.id===activeProjectId);if(!current)return;current.files=(current.files||[]).filter(x=>x!==f&&!(x.name===f.name));current.updated=Date.now();projectWrite(all);$("xyFileViewer").classList.remove("open");renderProjectFiles()});row.append(logo,name,status,detail,del);row.addEventListener("click",()=>showProjectFile(f));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showProjectFile(f)}});root.append(row)});$("xyProjectFileStatus").innerHTML='<span class="dot"></span><span>'+p.files.length+' files · '+warnings+' review flags · '+unreadable+' unreadable · Not execution-tested</span>'}
+  function renderProjectFiles(){const p=projectRead().find(x=>x.id===activeProjectId);if(!p)return;const root=$("xyProjectFileList");root.replaceChildren();$("xyProjectNoFiles").hidden=(p.files||[]).length>0;let warnings=0,unreadable=0;(p.files||[]).forEach(f=>{if(f.status==="warn")warnings++;if(f.status==="bad")unreadable++;const row=document.createElement("div"),logo=document.createElement("span"),name=document.createElement("span"),status=document.createElement("span"),detail=document.createElement("small"),del=document.createElement("button"),lang=projectLanguage(f.name);row.className="xy-project-file";row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label","Open "+f.name);logo.className="xy-file-language "+lang[1];logo.textContent=lang[0];name.className="xy-project-file-name";name.textContent=f.name;status.className="xy-file-status "+(f.status||"");status.textContent=f.status==="bad"?"Cannot read":f.status==="warn"?"Review suggested":"Readable";detail.textContent=f.note||"Text file detected";detail.style.cssText="font-size:11px;color:#8c9b92;max-width:100%";del.type="button";del.className="xy-file-delete";del.title="Delete file";del.setAttribute("aria-label","Delete file "+f.name);del.innerHTML=trashIcon();del.addEventListener("click",async e=>{e.stopPropagation();if(!(await window.xyockConfirm('Delete "'+f.name+'" from this project?')))return;const all=projectRead(),current=all.find(x=>x.id===activeProjectId);if(!current)return;current.files=(current.files||[]).filter(x=>x!==f&&!(x.name===f.name));current.updated=Date.now();projectWrite(all);$("xyFileViewer").classList.remove("open");renderProjectFiles()});row.append(logo,name,status,detail,del);row.addEventListener("click",()=>showProjectFile(f));row.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();showProjectFile(f)}});root.append(row)});$("xyProjectFileStatus").innerHTML='<span class="dot"></span><span>'+p.files.length+' files · '+warnings+' review flags · '+unreadable+' unreadable · Not execution-tested</span>'}
   async function uploadProjectFiles(fileList){const all=projectRead(),p=all.find(x=>x.id===activeProjectId);if(!p)return;const known=new Set((p.files||[]).map(f=>f.name));for(const file of Array.from(fileList||[])){const ext=(file.name.split(".").pop()||"").toLowerCase(),textLike=/^(html?|css|[cm]?js|tsx?|jsx|json|md|txt|py|java|c|h|cpp|hpp|cs|go|rs|php|rb|swift|kts?|sql|sh|ya?ml|xml|vue|svelte|dart|ipynb)$/i.test(ext)||file.type.startsWith("text/");let entry={name:file.name,size:file.size,status:"bad",note:"Unsupported or binary file; preview unavailable.",content:null};if(textLike){try{if(file.size>5242880){entry.status="warn";entry.note="Over 5 MB; not saved in this workspace."}else{const body=await file.text();entry.content=body;const flags=[];if(/\b(TODO|FIXME|XXX)\b/i.test(body))flags.push("TODO/FIXME markers found");if(/<<<<<<<\s|=======\s*$|>>>>>>>\s/m.test(body))flags.push("Possible unresolved merge conflict");entry.status=flags.length?"warn":"";entry.note=flags.length?flags.join(" · "):"Text readable · execution and runtime behavior not tested"}}catch{entry.status="bad";entry.note="The browser could not decode this file."}}if(known.has(file.name)){const ix=p.files.findIndex(f=>f.name===file.name);p.files[ix]=entry}else p.files.push(entry);known.add(file.name)}p.updated=Date.now();projectWrite(all);renderProjectFiles()}
   $("xyProjectCreate")?.addEventListener("click",createProject);$("xyProjectCreateEmpty")?.addEventListener("click",createProject);
   $("xyProjectBack")?.addEventListener("click",()=>{activeProjectId=null;$("xyProjectDetail").hidden=true;$("xyProjectListView").hidden=false;renderProjectList()});
@@ -5763,7 +5763,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
     const pinAction=document.createElement("button");pinAction.type="button";pinAction.textContent=pinned.includes(row.id)?"고정 해제":"대화 고정";
     pinAction.addEventListener("click",async()=>{menu.hidden=true;try{await window.xyockSetConversationPinned(row.id,!pinned.includes(row.id));await render()}catch(e){window.xyockToast?.(e.message||"핀 설정 실패")}});
     const deleteAction=document.createElement("button");deleteAction.type="button";deleteAction.className="danger";deleteAction.textContent="대화 삭제";
-    deleteAction.addEventListener("click",async()=>{menu.hidden=true;if(!confirm("이 대화를 삭제할까요?"))return;try{await window.xyockDeleteConversation(row.id);await render()}catch(e){window.xyockToast?.(e.message||"삭제 실패")}});
+    deleteAction.addEventListener("click",async()=>{menu.hidden=true;if(!(await window.xyockConfirm("이 대화를 삭제할까요?")))return;try{await window.xyockDeleteConversation(row.id);await render()}catch(e){window.xyockToast?.(e.message||"삭제 실패")}});
     menu.append(pinAction,deleteAction);more.addEventListener("click",e=>{e.stopPropagation();root.querySelectorAll(".xy-chat-menu").forEach(other=>{if(other!==menu)other.hidden=true});const willOpen=menu.hidden;if(willOpen){const rect=more.getBoundingClientRect();menu.style.left=Math.max(8,Math.min(window.innerWidth-170,rect.right-155))+"px";menu.style.top=Math.min(window.innerHeight-100,rect.bottom+5)+"px"}menu.hidden=!willOpen});
     item.append(open,more);item.append(menu);root.append(item);
    });
@@ -7410,7 +7410,7 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
         const revoke=element("button","xy-api-revoke","Revoke");
         revoke.type="button";
         revoke.addEventListener("click",async()=>{
-          if(!confirm("Revoke this API key? Apps using it will no longer be able to authenticate."))return;
+          if(!(await window.xyockConfirm("Revoke this API key? Apps using it will no longer be able to authenticate.")))return;
           revoke.disabled=true;
           try{
             await request("revoke",{keyId:key.id});
@@ -8039,7 +8039,8 @@ window.addEventListener("storage",async event=>{
 </script>
 
 
-<script type="module" src="/nyc-subway-3d.js?v=20261226-8"></script>
+<script src="./xyock-dialogs.js?v=20261226-1"></script>
+<script type="module" src="./nyc-subway-3d.js?v=20261226-8"></script>
 </body>
 
 </html>
