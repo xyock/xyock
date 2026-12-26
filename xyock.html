@@ -7737,7 +7737,7 @@ body[data-xy-theme] .xy-theme-floating-button{border-color:var(--xy-theme-accent
 body[data-xy-theme="solar"] .xy-theme-floating-button{color:#332639!important;background:rgba(255,250,244,.94)!important}
 
 @keyframes xyAuroraDrift{0%{transform:translateX(-3%) translateY(0)}100%{transform:translateX(4%) translateY(-2%)}}
-@keyframes xyTrainRun{0%{transform:translateX(-65vw)}100%{transform:translateX(115vw)}}
+@keyframes xyTrainRun{0%{transform:translateX(calc(-100% - 3vw))}100%{transform:translateX(calc(100vw + 3vw))}}
 @keyframes xyMetroLight{0%,100%{opacity:.38}50%{opacity:1}}
 @keyframes xyBubblesRise{0%{transform:translateY(100px);opacity:0}15%{opacity:.7}100%{transform:translateY(-950px);opacity:0}}
 @keyframes xyFishSwim{0%{transform:translateX(-180px)}100%{transform:translateX(1750px)}}
@@ -7845,7 +7845,7 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 <path d="M0 775 700 690H900L1600 775V900H0Z" fill="url(#mtTrack)" opacity=".6"/>
 <g fill="#ffc45d" opacity=".7"><path d="M0 770H1600V777H0Z"/><path d="M0 805H1600V809H0Z" opacity=".2"/></g>
 <!-- A custom illustrated subway train races through the tunnel. -->
-<g class="xy-metro-train" transform="translate(-900 0)">
+<g class="xy-metro-train">
 <g transform="translate(0 0)">
 <rect x="0" y="282" width="525" height="150" rx="21" fill="url(#mtTrain)" stroke="#d8e8f8" stroke-width="7"/>
 <path d="M18 385H510V412Q510 432 488 432H38Q18 432 18 412Z" fill="#17263d"/>
