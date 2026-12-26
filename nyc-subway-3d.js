@@ -25,7 +25,6 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
   renderer.shadowMap.enabled = !mobile;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x090d13);
@@ -317,16 +316,16 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   function smooth(t){const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n);}
   const cycle=27;
   let active=document.body.dataset.xyTheme==="metro";
+  let cycleStart=performance.now();
   let previousZ=-60,previousTime=0;
 
   function updateTrain(ms){
-    const seconds=ms*.001,t=seconds%cycle;
+    const seconds=(ms-cycleStart)*.001,t=((seconds%cycle)+cycle)%cycle;
     let z=-60,open=0,brake=0;
     const reduced=document.body.classList.contains("xy-theme-reduced-motion")||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if(reduced){z=-10;}
     else if(t<1.3){z=-60;}
-    else if(t<5.1){z=-60+24*easeIn((t-1.3)/3.8);}
-    else if(t<10.3){const p=(t-5.1)/5.2;z=-36+26*easeOut(p);brake=1-p;}
+    else if(t<10.3){const p=(t-1.3)/9;z=-60+50*smooth(p);brake=1-p;}
     else if(t<15.6){z=-10;open=smooth((t-10.75)/.8)*(1-smooth((t-14.65)/.75));}
     else if(t<21.8){z=-10-50*easeIn((t-15.6)/6.2);}
     else z=-60;
@@ -364,7 +363,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   const themeObserver=new MutationObserver(()=>{
     active=document.body.dataset.xyTheme==="metro";
     syncAnimation();
-    if(active){previousTime=0;previousZ=-60;updateTrain(performance.now());renderer.render(scene,camera);}
+    if(active){cycleStart=performance.now();previousTime=0;previousZ=-60;updateTrain(performance.now());renderer.render(scene,camera);}
   });
   themeObserver.observe(document.body,{attributes:true,attributeFilter:["data-xy-theme"]});
   document.addEventListener("visibilitychange",()=>{
