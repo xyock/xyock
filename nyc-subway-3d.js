@@ -307,7 +307,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   function easeIn(t){return t*t*t;}
   function easeOut(t){const n=1-t;return 1-n*n*n;}
   function smooth(t){const n=Math.max(0,Math.min(1,t));return n*n*(3-2*n);}
-  const cycle=27;
+  // A deliberately paced arrival/departure cycle with unmistakable full stops.
+  // The train waits inside the entry tunnel, arrives and stops at the platform,
+  // opens/closes its doors while stationary, then reverses back into that tunnel
+  // and comes to a complete stop out of view before the next arrival.
+  const cycle=34;
   let active=document.body.dataset.xyTheme==="metro";
   let cycleStart=performance.now();
   let previousZ=-60,previousTime=0;
@@ -316,14 +320,31 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     const seconds=(ms-cycleStart)*.001,t=((seconds%cycle)+cycle)%cycle;
     let z=-60,open=0,brake=0;
     const reduced=document.body.classList.contains("xy-theme-reduced-motion")||window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    // Train arrives from the far tunnel, stops slightly closer to the camera,
-    // then reverses out through the same tunnel it entered from.
-    if(reduced){z=-7;}
-    else if(t<1.3){z=-60;}
-    else if(t<10.3){const p=(t-1.3)/9;z=-60+53*smooth(p);brake=1-p;}
-    else if(t<15.6){z=-7;open=smooth((t-10.75)/.8)*(1-smooth((t-14.65)/.75));}
-    else if(t<21.8){z=-7-53*easeIn((t-15.6)/6.2);}
-    else z=-60;
+
+    if(reduced){
+      z=-7;
+    }else if(t<3){
+      // Full stop in the tunnel before entering the station.
+      z=-60;
+    }else if(t<11){
+      // Entering train brakes smoothly and reaches exactly zero speed at the platform.
+      const p=(t-3)/8;
+      z=-60+53*smooth(p);
+      brake=1-smooth(p);
+    }else if(t<18.5){
+      // Full station stop. Doors open only after the train has stopped,
+      // remain open for passengers, then close before departure.
+      z=-7;
+      open=smooth((t-12)/.9)*(1-smooth((t-15.8)/.9));
+    }else if(t<27){
+      // Reverse departure through the same tunnel; smooth start and full stop at the end.
+      const p=(t-18.5)/8.5;
+      z=-7-53*smooth(p);
+      brake=smooth(p);
+    }else{
+      // Full stop inside the tunnel before the next cycle.
+      z=-60;
+    }
 
     const dt=previousTime?Math.max(.001,seconds-previousTime):.016;
     const speed=Math.abs(z-previousZ)/dt;
