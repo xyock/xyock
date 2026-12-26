@@ -6,7 +6,7 @@
   let busy = false;
   const style = document.createElement("style");
   style.id = "xyock-glass-dialog-system";
-  style.textContent = \`
+  style.textContent = `
     .xyock-dialog-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(3,8,6,.30);-webkit-backdrop-filter:blur(13px) saturate(1.24);backdrop-filter:blur(13px) saturate(1.24);opacity:0;transition:opacity .18s ease}
     .xyock-dialog-overlay.is-open{opacity:1}.xyock-dialog-overlay.is-closing{opacity:0}
     .xyock-dialog-panel{position:relative;isolation:isolate;width:min(490px,100%);max-height:min(82dvh,640px);overflow:visible;padding:27px 27px 22px;border:1px solid rgba(175,226,194,.30);border-radius:27px;color:var(--xy-theme-text,#edf7f0);background:rgba(15,27,21,.72);background:color-mix(in srgb,var(--xy-theme-panel,#102019) 72%,transparent);-webkit-backdrop-filter:blur(32px) saturate(1.55);backdrop-filter:blur(32px) saturate(1.55);box-shadow:0 26px 90px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.12);animation:xyockDropletRise .56s cubic-bezier(.2,.82,.22,1) both}
@@ -39,7 +39,7 @@
     body.xy-light .xy-voice-panel{background:linear-gradient(155deg,rgba(250,255,251,.82),rgba(235,245,238,.76))!important;color:#1a2c20!important}
     @media(max-width:560px){.xyock-dialog-overlay{padding:14px}.xyock-dialog-panel{padding:23px 19px 19px;border-radius:23px}.xyock-dialog-message{font-size:14px}.xyock-dialog-button{min-width:78px}}
     @media(prefers-reduced-motion:reduce){.xyock-dialog-panel,.modal-content,.xy-profile-dialog,.xy-file-viewer-panel,.xy-theme-dialog,.xy-voice-panel,.xy-ai-model-popover,.xy-reasoning-popover,.xy-sidebar-language-popover,.xy-search-pop,.xy-profile-popover,.xy-chat-menu{animation:none!important}.xyock-dialog-overlay,.xyock-dialog-button{transition:none!important}.xyock-dialog-panel::after{animation:none!important}}
-  \`;
+  `;
   document.head.append(style);
 
   function showDialog(mode, message, initialValue = "") {
