@@ -67,8 +67,9 @@ function layout(title: string, body: string) {
 
 async function buildMessage(body: Record<string, unknown>) {
   const template = String(body.template ?? "");
-  const to = body.to;
-  if (template !== "report_notice" && !validEmail(to)) return null;
+  const recipient = body.to;
+  if (template !== "report_notice" && !validEmail(recipient)) return null;
+  const to: string = validEmail(recipient) ? recipient : REPORT_ADDRESS;
 
   if (template === "signup_confirmation") {
     const actionLink = safeProjectLink(body.actionLink, "/auth/v1/verify");
