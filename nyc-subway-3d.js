@@ -140,7 +140,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     parent.add(m);
     return m;
   }
-  function trackX(z) { return .35 + .5 * Math.sin((z+48)/70*Math.PI); }
+  function trackX(z) { return .1 + .22 * Math.sin((z+48)/70*Math.PI); }
 
   // Rail bed, curved rails, steel sleepers and raised platform edges.
   add(new THREE.BoxGeometry(5.4,.42,78),mat.rubber,[0,-.18,-12]);
@@ -358,14 +358,17 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     if(!active||document.hidden)return;
     updateTrain(ms);renderer.render(scene,camera);
   }
-  renderer.setAnimationLoop(render);
+  const syncAnimation=()=>renderer.setAnimationLoop(active&&!document.hidden?render:null);
+  syncAnimation();
 
   const themeObserver=new MutationObserver(()=>{
     active=document.body.dataset.xyTheme==="metro";
+    syncAnimation();
     if(active){previousTime=0;previousZ=-60;updateTrain(performance.now());renderer.render(scene,camera);}
   });
   themeObserver.observe(document.body,{attributes:true,attributeFilter:["data-xy-theme"]});
   document.addEventListener("visibilitychange",()=>{
+    syncAnimation();
     if(!document.hidden&&active){previousTime=0;updateTrain(performance.now());renderer.render(scene,camera);}
   });
   updateTrain(performance.now());renderer.render(scene,camera);
