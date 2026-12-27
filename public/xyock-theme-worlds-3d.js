@@ -581,6 +581,71 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     }
     const pagoda = addPagoda(0, -35, 1.05);
     const smallerPagoda = addPagoda(-17, -23, 0.48);
+    // Arched stone bridge across the jade pond: individual slabs follow a raised curve.
+    const bridgeCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-14, -5.45, -4),
+      new THREE.Vector3(-10, -4.35, -4.4),
+      new THREE.Vector3(-5, -3.65, -4.7),
+      new THREE.Vector3(0, -3.42, -4.8),
+      new THREE.Vector3(5, -3.65, -4.7),
+      new THREE.Vector3(10, -4.35, -4.4),
+      new THREE.Vector3(14, -5.45, -4)
+    ]);
+    const bridgeStone = material(0x6c8875, 0.83, 0.12);
+    for (let i = 0; i < 22; i++) {
+      const u = i / 21;
+      const p = bridgeCurve.getPoint(u);
+      const tangent = bridgeCurve.getTangent(u);
+      const slab = addMesh(world, new THREE.BoxGeometry(1.42, 0.34, 2.65), bridgeStone.clone(), p.x, p.y, p.z);
+      slab.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent);
+      slab.rotation.y += Math.PI / 2;
+    }
+    for (const side of [-1, 1]) {
+      const railCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-14, -5.0, -4 + side * 1.1),
+        new THREE.Vector3(-9, -3.95, -4.4 + side * 1.1),
+        new THREE.Vector3(-4, -3.25, -4.7 + side * 1.1),
+        new THREE.Vector3(0, -3.02, -4.8 + side * 1.1),
+        new THREE.Vector3(4, -3.25, -4.7 + side * 1.1),
+        new THREE.Vector3(9, -3.95, -4.4 + side * 1.1),
+        new THREE.Vector3(14, -5.0, -4 + side * 1.1)
+      ]);
+      addMesh(world, new THREE.TubeGeometry(railCurve, 48, 0.12, 8, false), bridgeStone.clone());
+      for (let i = 0; i < 9; i++) {
+        const p = railCurve.getPoint(i / 8);
+        addMesh(world, new THREE.CylinderGeometry(0.12, 0.16, 0.85, 8), bridgeStone.clone(), p.x, p.y - 0.18, p.z);
+      }
+    }
+    // Carved stone lanterns and low garden lights on the near bank.
+    for (let i = 0; i < 4; i++) {
+      const x = -25 + i * 16.5;
+      const z = 4 + (i % 2) * 2;
+      const stone = material(0x577666, 0.78, 0.18);
+      addMesh(world, new THREE.CylinderGeometry(0.34, 0.48, 1.55, 8), stone, x, -5.45, z);
+      addMesh(world, new THREE.BoxGeometry(1.15, 0.22, 1.15), stone, x, -4.58, z);
+      const glow = addMesh(world, new THREE.BoxGeometry(0.7, 0.75, 0.7),
+        new THREE.MeshBasicMaterial({ color: 0xb4edc8, transparent: true, opacity: 0.34 }), x, -4.05, z);
+      addMesh(world, new THREE.ConeGeometry(0.78, 0.42, 4), stone, x, -3.55, z).rotation.y = Math.PI / 4;
+      glow.material.opacity = 0.24;
+    }
+    // Soft white spray at the base of each waterfall.
+    const sprayPositions = new Float32Array(210 * 3);
+    for (let i = 0; i < 210; i++) {
+      sprayPositions[i * 3] = (Math.random() - 0.5) * 35;
+      sprayPositions[i * 3 + 1] = -6.2 + Math.random() * 3.8;
+      sprayPositions[i * 3 + 2] = -30 + Math.random() * 8;
+    }
+    const sprayGeo = new THREE.BufferGeometry();
+    sprayGeo.setAttribute("position", new THREE.BufferAttribute(sprayPositions, 3));
+    const spray = new THREE.Points(sprayGeo, new THREE.PointsMaterial({
+      color: 0xd8fff0, size: 0.13, transparent: true, opacity: 0.56, depthWrite: false
+    }));
+    world.add(spray);
+    updaters.push((t, dt) => {
+      spray.position.y = Math.sin(t * 1.8) * 0.12;
+      spray.rotation.y = Math.sin(t * 0.22) * 0.025;
+    });
+
     const waterfallMat = new THREE.MeshBasicMaterial({
       color: 0x81efd0, transparent: true, opacity: 0.26,
       side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
@@ -667,6 +732,54 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
       new THREE.MeshBasicMaterial({ color: 0xf1a66c, transparent: true, opacity: 0.45 }), 0, 5.7, -40.8);
     archInner.rotation.z = Math.PI;
 
+    // Layered sandstone faces and eroded hoodoos make the canyon walls read as rock, not blocks.
+    const strataColors = [0x6b3427, 0xc17a51, 0x8e4933, 0xd18a5c, 0x713727];
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 5; i++) {
+        const x = side * (25 + (i % 2) * 4);
+        const z = -47 + i * 11;
+        const height = 23 + (i % 3) * 5;
+        const face = addMesh(world, new THREE.CylinderGeometry(7.5, 9.8, height, 7, 6),
+          material(strataColors[i % strataColors.length], 0.96, 0.01), x, 1.2, z);
+        face.scale.z = 0.72;
+        face.rotation.z = side * (0.035 + i * 0.012);
+        for (let band = 0; band < 5; band++) {
+          const y = -7 + band * (height / 5) + (i % 2) * 0.24;
+          const ledge = addMesh(world, new THREE.TorusGeometry(8.0 + (band % 2) * 0.8, 0.16, 5, 36, Math.PI * 1.15),
+            material(strataColors[(i + band + 1) % strataColors.length], 0.98, 0.0),
+            x, y, z + 0.5);
+          ledge.rotation.y = side > 0 ? Math.PI : 0;
+          ledge.rotation.z = Math.PI;
+        }
+      }
+    }
+    // Tall weathered sandstone fins on the skyline.
+    for (let i = 0; i < 7; i++) {
+      const x = -31 + i * 10.3;
+      const h = 10 + (i * 7 % 13);
+      const spire = addMesh(world, new THREE.ConeGeometry(3.1 + (i % 3) * 0.8, h, 6, 3),
+        material(strataColors[i % strataColors.length], 0.98, 0.0),
+        x, -5.6 + h * 0.48, -50 - (i % 3) * 5);
+      spire.rotation.z = (i % 2 ? 1 : -1) * 0.08;
+      const cap = addMesh(world, new THREE.DodecahedronGeometry(1.4, 1),
+        material(0xc17a51, 0.98, 0), x + 0.6, -5.2 + h, -50 - (i % 3) * 5);
+      cap.scale.set(2.4, 1.0, 2.0);
+    }
+    // Broad foreground dune ridges, shaped by a custom height field.
+    for (let layer = 0; layer < 3; layer++) {
+      const duneGeo = new THREE.PlaneGeometry(120, 28, 72, 22);
+      const pos = duneGeo.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), z = pos.getY(i);
+        pos.setZ(i, Math.sin(x * 0.055 + layer * 1.4) * 1.25 + Math.cos(z * 0.16 + x * 0.018) * 0.5);
+      }
+      duneGeo.computeVertexNormals();
+      const dune = addMesh(world, duneGeo,
+        material([0xb87950, 0x98583b, 0x75402e][layer], 0.98, 0.0),
+        0, -6.5 - layer * 0.28, 8 + layer * 7);
+      dune.rotation.x = -Math.PI / 2;
+    }
+
     const duneLines = [];
     for (let i = 0; i < 13; i++) {
       const line = addMesh(world, new THREE.TorusGeometry(5 + i * 1.15, 0.035, 6, 100, Math.PI),
@@ -752,6 +865,83 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     const orbit = addMesh(world, new THREE.TorusGeometry(14.6, 0.035, 6, 150),
       new THREE.MeshBasicMaterial({ color: 0x6c8dff, transparent: true, opacity: 0.42 }), 0, 7, -15);
     orbit.rotation.set(0.9, 0.2, 0.15);
+    // Observatory terrace with radial brass inlays and a real telescope assembly.
+    const observatory = new THREE.Group();
+    world.add(observatory);
+    const marble = material(0x26294a, 0.34, 0.62);
+    addMesh(observatory, new THREE.CylinderGeometry(10.5, 11.4, 1.15, 64), marble, 0, -4.45, -3);
+    addMesh(observatory, new THREE.TorusGeometry(10.7, 0.12, 8, 144),
+      new THREE.MeshBasicMaterial({ color: 0xd6bd86, transparent: true, opacity: 0.72 }), 0, -3.82, -3).rotation.x = Math.PI / 2;
+    for (let i = 0; i < 24; i++) {
+      const angle = i / 24 * Math.PI * 2;
+      const marker = addMesh(observatory, new THREE.BoxGeometry(0.12, 0.035, 1.45),
+        new THREE.MeshBasicMaterial({ color: 0xbca77f, transparent: true, opacity: 0.7 }),
+        Math.cos(angle) * 8.8, -3.82, -3 + Math.sin(angle) * 8.8);
+      marker.rotation.y = -angle;
+    }
+    const domeBase = addMesh(observatory, new THREE.CylinderGeometry(5.2, 5.5, 3.1, 48),
+      material(0x242747, 0.48, 0.52), -22, -1.9, -18);
+    const dome = addMesh(observatory, new THREE.SphereGeometry(5.25, 40, 24, 0, Math.PI * 2, 0, Math.PI / 2),
+      new THREE.MeshStandardMaterial({ color: 0x33365e, metalness: 0.62, roughness: 0.28 }), -22, -0.35, -18);
+    const domeSeam = addMesh(observatory, new THREE.TorusGeometry(5.25, 0.09, 8, 80),
+      new THREE.MeshBasicMaterial({ color: 0x9f9bd4, transparent: true, opacity: 0.65 }), -22, -0.35, -18);
+    domeSeam.rotation.x = Math.PI / 2;
+    addBox(observatory, -22, -0.15, -12.75, 1.35, 2.2, 0.16,
+      new THREE.MeshBasicMaterial({ color: 0x8b91cf, transparent: true, opacity: 0.75 }));
+    const telescope = new THREE.Group();
+    observatory.add(telescope);
+    addMesh(telescope, new THREE.CylinderGeometry(0.8, 1.25, 1.15, 16),
+      material(0xb8a37e, 0.28, 0.82), 0, 0, 0);
+    cylinderBetween(telescope, [0, 0.35, 0], [0, 5.4, -7.5], 0.22, material(0xd9c18c, 0.24, 0.9), 12);
+    const tube = cylinderBetween(telescope, [0, 5.1, -7.05], [0, 6.0, -10.6], 0.72,
+      new THREE.MeshStandardMaterial({ color: 0x4b537d, metalness: 0.82, roughness: 0.2 }), 20);
+    const lens = addMesh(telescope, new THREE.CircleGeometry(0.62, 32),
+      new THREE.MeshPhysicalMaterial({ color: 0x91d7ff, emissive: 0x354d9e, emissiveIntensity: 0.7, metalness: 0.3, roughness: 0.08, transparent: true, opacity: 0.82 }),
+      0, 6.0, -10.66);
+    lens.rotation.x = Math.PI;
+    telescope.position.set(-22, -3.1, -18);
+    const observatoryPillars = [];
+    for (let i = 0; i < 10; i++) {
+      const a = i / 10 * Math.PI * 2;
+      const x = Math.cos(a) * 12.4;
+      const z = -3 + Math.sin(a) * 12.4;
+      const pillar = addMesh(world, new THREE.CylinderGeometry(0.42, 0.62, 6.2, 12),
+        material(0x33375b, 0.5, 0.52), x, -2.5, z);
+      addMesh(world, new THREE.CylinderGeometry(0.78, 0.78, 0.32, 12),
+        material(0xd0b98d, 0.3, 0.76), x, 0.72, z);
+      observatoryPillars.push(pillar);
+    }
+    // A softly banded procedural planet surface rather than a flat-colour sphere.
+    const planetCanvas = document.createElement("canvas");
+    planetCanvas.width = 512; planetCanvas.height = 256;
+    const planetCtx = planetCanvas.getContext("2d");
+    const planetGrad = planetCtx.createLinearGradient(0, 0, 512, 256);
+    planetGrad.addColorStop(0, "#263b76");
+    planetGrad.addColorStop(0.35, "#7994bc");
+    planetGrad.addColorStop(0.62, "#394d86");
+    planetGrad.addColorStop(1, "#c0a0a8");
+    planetCtx.fillStyle = planetGrad;
+    planetCtx.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 45; i++) {
+      planetCtx.fillStyle = i % 2 ? "rgba(190,205,230,.12)" : "rgba(12,24,65,.18)";
+      planetCtx.beginPath();
+      planetCtx.ellipse(Math.random() * 512, Math.random() * 256, 24 + Math.random() * 130, 2 + Math.random() * 12, Math.random() * 0.2, 0, Math.PI * 2);
+      planetCtx.fill();
+    }
+    const planetTexture = new THREE.CanvasTexture(planetCanvas);
+    planetTexture.colorSpace = THREE.SRGBColorSpace;
+    planet.material.map = planetTexture;
+    planet.material.color.set(0xffffff);
+    planet.material.needsUpdate = true;
+    updaters.push((t) => {
+      telescope.rotation.y = Math.sin(t * 0.08) * 0.1;
+      dome.rotation.y = Math.sin(t * 0.035) * 0.12;
+      observatoryPillars.forEach((pillar, i) => {
+        pillar.material.emissive = new THREE.Color(0x27234c);
+        pillar.material.emissiveIntensity = 0.12 + 0.08 * Math.sin(t * 0.4 + i);
+      });
+    });
+
     const meteorCount = 160;
     const meteorPositions = new Float32Array(meteorCount * 3);
     for (let i = 0; i < meteorCount; i++) {
@@ -868,6 +1058,65 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
       lanterns.push(lantern);
     }
 
+    // Vermilion torii gate framed by the blossom trees.
+    const torii = new THREE.Group();
+    world.add(torii);
+    const vermilion = new THREE.MeshStandardMaterial({ color: 0x9e3349, metalness: 0.22, roughness: 0.48 });
+    for (const x of [-4.6, 4.6]) {
+      addMesh(torii, new THREE.CylinderGeometry(0.42, 0.56, 9.8, 14), vermilion, x, 0, 0);
+      addMesh(torii, new THREE.CylinderGeometry(0.62, 0.62, 0.34, 14), vermilion, x, -4.45, 0);
+    }
+    addBox(torii, 0, 5.0, 0, 12.8, 0.8, 1.2, vermilion);
+    addBox(torii, 0, 4.1, 0, 9.4, 0.46, 0.82, vermilion);
+    const toriiCap = addMesh(torii, new THREE.BoxGeometry(13.8, 0.52, 1.55), vermilion, 0, 5.62, 0);
+    toriiCap.rotation.z = -0.025;
+    addBox(torii, 0, 2.1, 0, 0.9, 0.5, 0.9, material(0xd4aa80, 0.5, 0.32));
+    torii.position.set(0, -0.7, -26);
+
+    // Gently arched wooden footbridge and carved balustrades over the pond.
+    const moonBridge = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-13, -5.65, -1),
+      new THREE.Vector3(-9, -4.75, -1.4),
+      new THREE.Vector3(-4, -4.05, -1.7),
+      new THREE.Vector3(0, -3.82, -1.8),
+      new THREE.Vector3(4, -4.05, -1.7),
+      new THREE.Vector3(9, -4.75, -1.4),
+      new THREE.Vector3(13, -5.65, -1)
+    ]);
+    const bridgeWood = material(0x63384d, 0.62, 0.32);
+    for (let i = 0; i < 20; i++) {
+      const u = i / 19;
+      const p = moonBridge.getPoint(u);
+      const tangent = moonBridge.getTangent(u);
+      const plank = addMesh(world, new THREE.BoxGeometry(1.28, 0.22, 2.2), bridgeWood.clone(), p.x, p.y, p.z);
+      plank.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent);
+    }
+    for (const side of [-1, 1]) {
+      const rail = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-13, -5.1, -1 + side * 0.95),
+        new THREE.Vector3(-8, -4.15, -1.3 + side * 0.95),
+        new THREE.Vector3(0, -3.25, -1.8 + side * 0.95),
+        new THREE.Vector3(8, -4.15, -1.3 + side * 0.95),
+        new THREE.Vector3(13, -5.1, -1 + side * 0.95)
+      ]);
+      addMesh(world, new THREE.TubeGeometry(rail, 42, 0.1, 8, false), bridgeWood.clone());
+      for (let i = 0; i < 7; i++) {
+        const p = rail.getPoint(i / 6);
+        addMesh(world, new THREE.CylinderGeometry(0.1, 0.13, 0.7, 8), bridgeWood.clone(), p.x, p.y - 0.16, p.z);
+      }
+    }
+    // Stone tōrō lanterns beside the approach to the gate.
+    for (let i = 0; i < 3; i++) {
+      const x = -16 + i * 16;
+      const z = -9 - (i % 2) * 3;
+      const stone = material(0x696176, 0.86, 0.1);
+      addMesh(world, new THREE.CylinderGeometry(0.28, 0.4, 1.75, 8), stone, x, -5.7, z);
+      addMesh(world, new THREE.BoxGeometry(1.2, 0.75, 1.2), stone, x, -4.55, z);
+      addMesh(world, new THREE.BoxGeometry(0.82, 0.88, 0.82),
+        new THREE.MeshBasicMaterial({ color: 0xffb5d7, transparent: true, opacity: 0.38 }), x, -3.72, z);
+      addMesh(world, new THREE.ConeGeometry(0.9, 0.42, 4), stone, x, -3.05, z).rotation.y = Math.PI / 4;
+    }
+
     const petalCount = 430;
     const petalPositions = new Float32Array(petalCount * 3);
     const petalPhases = new Float32Array(petalCount);
@@ -952,6 +1201,74 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     addCrystalCluster(0, -39, 1.35, 2.5);
     addCrystalCluster(-34, -4, 0.55, 3.2);
     addCrystalCluster(34, -3, 0.62, 4.1);
+
+    // Enclosed cavern ceiling with irregular rock ribs and hanging crystal spears.
+    const ceiling = addMesh(world, new THREE.PlaneGeometry(112, 96, 64, 48),
+      material(0x17152a, 0.98, 0.04), 0, 25, -18);
+    ceiling.rotation.x = Math.PI / 2;
+    const ceilingPos = ceiling.geometry.attributes.position;
+    for (let i = 0; i < ceilingPos.count; i++) {
+      const x = ceilingPos.getX(i), z = ceilingPos.getY(i);
+      ceilingPos.setZ(i, -3.5 + Math.sin(x * 0.14) * 2.0 + Math.cos(z * 0.12) * 1.7 + Math.sin(x * 0.32 + z * 0.18) * 0.8);
+    }
+    ceiling.geometry.computeVertexNormals();
+    const stalactiteColors = [0x34304e, 0x262b49, 0x332444];
+    for (let i = 0; i < 22; i++) {
+      const x = -52 + (i * 17 % 105);
+      const z = -53 + (i * 13 % 67);
+      const h = 5 + (i * 11 % 12);
+      const rock = addMesh(world, new THREE.ConeGeometry(1.8 + (i % 3) * 0.45, h, 6, 2),
+        material(stalactiteColors[i % stalactiteColors.length], 0.98, 0.02), x, 22 - h * 0.48, z);
+      rock.rotation.z = (i % 2 ? 1 : -1) * 0.06;
+      if (i % 3 === 0) {
+        const inner = addMesh(world, new THREE.ConeGeometry(0.55, h * 0.65, 6, 1),
+          new THREE.MeshPhysicalMaterial({ color: 0x8c78dd, emissive: 0x4933a1, emissiveIntensity: 0.28, roughness: 0.18, metalness: 0.38, clearcoat: 1 }),
+          x, 20 - h * 0.4, z + 0.25);
+        inner.rotation.z = Math.PI;
+      }
+    }
+    // Large central amethyst geode with layered, sharply faceted points.
+    const geodeBase = addMesh(world, new THREE.DodecahedronGeometry(1.4, 1),
+      material(0x24213c, 0.55, 0.42), 0, -4.9, -34);
+    geodeBase.scale.set(13, 5.8, 8);
+    const geodeColors = [0x6d4fd0, 0x9378f0, 0x4fbacb, 0xb49aff, 0x526fe0, 0x77d9e3];
+    for (let i = 0; i < 32; i++) {
+      const angle = i * 2.399;
+      const height = 5.5 + (i * 7 % 13);
+      const radius = 0.65 + (i % 4) * 0.28;
+      const x = Math.cos(angle) * (3.2 + (i % 3) * 1.4);
+      const z = -34 + Math.sin(angle) * (2.4 + (i % 4) * 0.55);
+      const crystal = addMesh(world, new THREE.CylinderGeometry(0.015, radius, height, 6, 1),
+        new THREE.MeshPhysicalMaterial({
+          color: geodeColors[i % geodeColors.length],
+          emissive: geodeColors[i % geodeColors.length],
+          emissiveIntensity: 0.4, metalness: 0.38, roughness: 0.12,
+          transmission: 0.22, clearcoat: 1, clearcoatRoughness: 0.04
+        }), x, -2.7 + height * 0.42, z);
+      crystal.rotation.z = Math.cos(angle) * 0.16;
+      crystal.rotation.x = Math.sin(angle) * 0.12;
+      crystals.push({ crystal, phase: angle });
+    }
+    // Glossy underground pool catches the coloured lights from the crystal walls.
+    const pool = addMesh(world, new THREE.PlaneGeometry(74, 36),
+      new THREE.MeshPhysicalMaterial({ color: 0x111b38, metalness: 0.58, roughness: 0.08, clearcoat: 1, transparent: true, opacity: 0.78 }),
+      0, -6.78, -4);
+    pool.rotation.x = -Math.PI / 2;
+    const poolRings = [];
+    for (let i = 0; i < 12; i++) {
+      const ring = addMesh(world, new THREE.TorusGeometry(0.8 + (i % 4) * 0.4, 0.022, 6, 72),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x81ddec : 0xb59bff, transparent: true, opacity: 0.2 }),
+        -22 + (i * 9 % 44), -6.65, -18 + (i * 7 % 26));
+      ring.rotation.x = Math.PI / 2;
+      poolRings.push(ring);
+    }
+    updaters.push((t) => {
+      poolRings.forEach((ring, i) => {
+        ring.scale.setScalar(0.8 + 0.22 * Math.sin(t * 0.7 + i));
+        ring.material.opacity = 0.1 + 0.12 * (0.5 + 0.5 * Math.sin(t * 0.45 + i));
+      });
+      geodeBase.rotation.y = Math.sin(t * 0.08) * 0.018;
+    });
 
     const floating = [];
     for (let i = 0; i < 18; i++) {
