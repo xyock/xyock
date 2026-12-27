@@ -7753,6 +7753,11 @@ body[data-xy-theme="metro"]{--xy-theme-bg:#090f1e;--xy-theme-panel:rgba(9,17,31,
 body[data-xy-theme="ocean"]{--xy-theme-bg:#031823;--xy-theme-panel:rgba(3,27,39,.9);--xy-theme-line:rgba(79,220,215,.25);--xy-theme-text:#e4fffb;--xy-theme-muted:#92c2c3;--xy-theme-accent:#54f0d4;--bg:#031823;--panel:#082b37;--line:rgba(79,220,215,.25);--text:#e4fffb;--muted:#92c2c3;--accent:#54f0d4}
 body[data-xy-theme="solar"]{--xy-theme-bg:#fff0df;--xy-theme-panel:rgba(255,249,241,.91);--xy-theme-line:rgba(151,93,68,.22);--xy-theme-text:#332639;--xy-theme-muted:#796879;--xy-theme-accent:#c65d3e;--bg:#fff0df;--panel:#fffaf5;--line:rgba(151,93,68,.22);--text:#332639;--muted:#796879;--accent:#c65d3e;color-scheme:light}
 body[data-xy-theme="cyber"]{--xy-theme-bg:#060b12;--xy-theme-panel:rgba(7,15,22,.91);--xy-theme-line:rgba(90,255,204,.25);--xy-theme-text:#e8fff9;--xy-theme-muted:#94bcb0;--xy-theme-accent:#64ffd0;--bg:#060b12;--panel:#0b151c;--line:rgba(90,255,204,.25);--text:#e8fff9;--muted:#94bcb0;--accent:#64ffd0}
+body[data-xy-theme="jade"]{--xy-theme-bg:#071710;--xy-theme-panel:rgba(8,25,18,.9);--xy-theme-line:rgba(126,202,159,.22);--xy-theme-text:#edf8f0;--xy-theme-muted:#a4c2ae;--xy-theme-accent:#82d5a7;--bg:#071710;--panel:#0d2118;--line:rgba(126,202,159,.22);--text:#edf8f0;--muted:#a4c2ae;--accent:#82d5a7}
+body[data-xy-theme="desert"]{--xy-theme-bg:#24130f;--xy-theme-panel:rgba(37,20,15,.91);--xy-theme-line:rgba(237,165,111,.24);--xy-theme-text:#fff0df;--xy-theme-muted:#d4b39a;--xy-theme-accent:#f2a36e;--bg:#24130f;--panel:#341e17;--line:rgba(237,165,111,.24);--text:#fff0df;--muted:#d4b39a;--accent:#f2a36e}
+body[data-xy-theme="celestial"]{--xy-theme-bg:#080d21;--xy-theme-panel:rgba(10,15,38,.91);--xy-theme-line:rgba(157,145,255,.25);--xy-theme-text:#f0efff;--xy-theme-muted:#b1b5df;--xy-theme-accent:#b4a4ff;--bg:#080d21;--panel:#121935;--line:rgba(157,145,255,.25);--text:#f0efff;--muted:#b1b5df;--accent:#b4a4ff}
+body[data-xy-theme="sakura"]{--xy-theme-bg:#160f24;--xy-theme-panel:rgba(30,17,37,.91);--xy-theme-line:rgba(245,164,205,.24);--xy-theme-text:#fff0f7;--xy-theme-muted:#d7afc3;--xy-theme-accent:#f0a3ca;--bg:#160f24;--panel:#28172f;--line:rgba(245,164,205,.24);--text:#fff0f7;--muted:#d7afc3;--accent:#f0a3ca}
+body[data-xy-theme="crystal"]{--xy-theme-bg:#09091c;--xy-theme-panel:rgba(16,15,38,.92);--xy-theme-line:rgba(168,146,255,.25);--xy-theme-text:#f1eeff;--xy-theme-muted:#b5afd4;--xy-theme-accent:#b69aff;--bg:#09091c;--panel:#181632;--line:rgba(168,146,255,.25);--text:#f1eeff;--muted:#b5afd4;--accent:#b69aff}
 body[data-xy-theme] .xy-theme-floating-button{border-color:var(--xy-theme-accent)!important;color:var(--xy-theme-text)!important}
 body[data-xy-theme="solar"] .xy-theme-floating-button{color:#332639!important;background:rgba(255,250,244,.94)!important}
 
@@ -7805,6 +7810,16 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 .xy-theme-preview--solar{background:radial-gradient(circle at 76% 25%,#ffb775 0 15%,transparent 16%),linear-gradient(145deg,#fff3df,#f2d9e7 60%,#c7c0ee)}
 .xy-theme-preview--cyber{background:linear-gradient(140deg,#0b2014,#090b10)}
 .xy-theme-preview--cyber:before{background:linear-gradient(rgba(143,255,105,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(143,255,105,.28) 1px,transparent 1px);background-size:13px 13px;transform:perspective(80px) rotateX(28deg) scale(1.5);transform-origin:bottom}
+.xy-theme-preview--jade{background:radial-gradient(ellipse at 50% 65%,rgba(108,204,151,.35),transparent 44%),linear-gradient(145deg,#06130d,#174532 58%,#071710)}
+.xy-theme-preview--jade:before{background:linear-gradient(145deg,transparent 30%,rgba(161,242,194,.28),transparent 66%);animation:xyAuroraDrift 8s ease-in-out infinite alternate}
+.xy-theme-preview--desert{background:radial-gradient(circle at 75% 25%,#ffc17e 0 13%,transparent 14%),linear-gradient(165deg,#402016,#9b5939 54%,#24130f)}
+.xy-theme-preview--desert:before{background:repeating-linear-gradient(165deg,transparent 0 13px,rgba(255,207,155,.17) 14px 15px);animation:xyAuroraDrift 9s ease-in-out infinite alternate}
+.xy-theme-preview--celestial{background:radial-gradient(circle at 72% 35%,#d7b8ff 0 8%,transparent 9%),radial-gradient(circle at 38% 64%,#5c6eae,transparent 40%),#080d21}
+.xy-theme-preview--celestial:before{background:repeating-radial-gradient(ellipse at 50% 52%,transparent 0 13px,rgba(199,184,255,.4) 14px 15px,transparent 16px 24px);animation:xyAuroraDrift 12s ease-in-out infinite alternate}
+.xy-theme-preview--sakura{background:radial-gradient(circle at 78% 22%,#ffe0ef 0 10%,transparent 11%),linear-gradient(145deg,#160f24,#6d345b 55%,#1a1834)}
+.xy-theme-preview--sakura:before{background:radial-gradient(circle,rgba(255,191,221,.8) 0 2px,transparent 3px);background-size:17px 15px;animation:xyAuroraDrift 6s ease-in-out infinite alternate}
+.xy-theme-preview--crystal{background:radial-gradient(ellipse at 50% 80%,rgba(105,86,220,.45),transparent 50%),linear-gradient(145deg,#09091c,#28224e 55%,#0b182b)}
+.xy-theme-preview--crystal:before{background:linear-gradient(115deg,transparent 30%,rgba(157,225,255,.3),transparent 62%);animation:xyAuroraDrift 7s ease-in-out infinite alternate}
 .xy-theme-choice-copy{min-width:0;display:grid;gap:5px}
 .xy-theme-choice-copy strong{color:inherit;font-size:13px;font-weight:750}
 .xy-theme-choice-copy small{color:#a8b6c8;font-size:10px;line-height:1.4}
@@ -7818,15 +7833,15 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 @media(max-width:620px){.xy-theme-modal{padding:10px}.xy-theme-dialog{padding:17px;max-height:90dvh;border-radius:19px}.xy-theme-grid{grid-template-columns:1fr;gap:8px}.xy-theme-choice{padding:8px;gap:11px}.xy-theme-preview{width:96px;height:62px;flex-basis:96px}}
 
 /* Default and custom-photo theme options. */
-body[data-xy-theme="default"]{--xy-theme-bg:#090b10;--xy-theme-panel:rgba(17,20,25,.9);--xy-theme-line:rgba(180,190,205,.16);--xy-theme-text:#e9edf3;--xy-theme-muted:#9aa4b2;--xy-theme-accent:#a8b4c5;--bg:#090b10;--panel:#14171c;--line:#2a2f37;--text:#e9edf3;--muted:#929dab;--accent:#a8b4c5}
-body[data-xy-theme="default"] #xyThemeBackdrop{background:radial-gradient(ellipse at 50% 0%,#17202d 0,transparent 44%),linear-gradient(145deg,#090b10,#101319 55%,#080a0d)}
+body[data-xy-theme="default"]{--xy-theme-bg:#07140f;--xy-theme-panel:rgba(10,25,18,.9);--xy-theme-line:rgba(130,184,150,.17);--xy-theme-text:#edf4ee;--xy-theme-muted:#a0b5a6;--xy-theme-accent:#86b99a;--bg:#07140f;--panel:#0d2118;--line:rgba(130,184,150,.17);--text:#edf4ee;--muted:#a0b5a6;--accent:#86b99a}
+body[data-xy-theme="default"] #xyThemeBackdrop{background:radial-gradient(ellipse at 50% 0%,#173326 0,transparent 48%),linear-gradient(145deg,#07140f,#0c1d14 55%,#060e0a)}
 body[data-xy-theme="default"] .xy-theme-scene{display:none!important}
 body[data-xy-theme="custom"]{--xy-theme-bg:#10151d;--xy-theme-panel:rgba(10,16,24,.84);--xy-theme-line:rgba(255,255,255,.2);--xy-theme-text:#f5f7fb;--xy-theme-muted:#d2d9e4;--xy-theme-accent:#9fe6ff;--bg:#10151d;--panel:#101820;--line:rgba(255,255,255,.2);--text:#f5f7fb;--muted:#d2d9e4;--accent:#9fe6ff}
 body[data-xy-theme="custom"] .xy-theme-scene{display:none!important}
 body[data-xy-theme="custom"] #xyThemeBackdrop{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .xy-theme-credit{margin-top:10px;color:#7f8ea2;font-size:10px;line-height:1.55}
 .xy-theme-credit a{color:#a8d9ff;text-decoration:underline;text-underline-offset:2px}
-.xy-theme-preview--default{background:radial-gradient(ellipse at 60% 0%,#263347,transparent 55%),linear-gradient(140deg,#090d15,#171c25)}
+.xy-theme-preview--default{background:radial-gradient(ellipse at 60% 0%,#244936,transparent 55%),linear-gradient(140deg,#07140f,#12271b)}
 
 .xy-theme-preview--metro:after{inset:auto -5% 12px auto;width:58%;height:22px;border:2px solid #d5e0e9;border-radius:5px;background:linear-gradient(180deg,#c7d0d9,#6e7d8b 65%,#26394d);box-shadow:0 0 13px rgba(255,213,139,.5);transform:skewY(-8deg)}
 .xy-theme-preview--custom{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#162232 0 12px,#26364a 12px 24px);color:#d6edff;font-size:25px}
@@ -7944,6 +7959,11 @@ body.xy-theme-reduced-motion.xy-theme-3d-enabled[data-xy-theme="custom"] #xyThem
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="ocean" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--ocean"></span><span class="xy-theme-choice-copy"><strong>03 · 심해 오션</strong><small>산호초와 물고기 떼, 기포가 움직이는 3D 심해</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="solar" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--solar"></span><span class="xy-theme-choice-copy"><strong>04 · 선라이즈</strong><small>햇빛과 구름이 움직이는 3D 해안 산맥</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="cyber" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--cyber"></span><span class="xy-theme-choice-copy"><strong>05 · 사이버 시티</strong><small>네온 초고층 빌딩과 도로 위 차량이 움직이는 3D 야경</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="jade" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--jade"></span><span class="xy-theme-choice-copy"><strong>06 · 제이드 가든</strong><small>옥빛 폭포와 안개 낀 절벽, 전통 정자가 있는 고요한 3D 정원</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="desert" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--desert"></span><span class="xy-theme-choice-copy"><strong>07 · 데저트 미라지</strong><small>거대한 붉은 협곡과 황금빛 태양, 바람에 흐르는 모래 언덕</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="celestial" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--celestial"></span><span class="xy-theme-choice-copy"><strong>08 · 셀레스티얼 오브저버토리</strong><small>행성 고리와 천체 기계가 회전하는 심우주 천문대</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="sakura" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--sakura"></span><span class="xy-theme-choice-copy"><strong>09 · 사쿠라 나이트</strong><small>달빛 아래 정자와 연못, 흩날리는 벚꽃잎이 있는 밤 정원</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="crystal" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--crystal"></span><span class="xy-theme-choice-copy"><strong>10 · 크리스탈 캐번</strong><small>거대한 보석 결정과 부유하는 파편, 빛나는 수정 동굴</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="custom" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--custom">＋</span><span class="xy-theme-choice-copy"><strong>커스텀 사진 배경</strong><small>내 사진을 유지하면서 3D 깊이감과 은은한 시차 움직임 적용</small></span><span class="xy-theme-choice-check">✓</span></button>
 </div>
 <input id="xyThemeCustomUpload" type="file" accept="image/*" hidden>
@@ -7956,8 +7976,8 @@ body.xy-theme-reduced-motion.xy-theme-3d-enabled[data-xy-theme="custom"] #xyThem
 "use strict";
 const KEY="xyock_device_theme_v1",MOTION_KEY="xyock_device_theme_motion_v1";
 const DB_NAME="xyock-theme-wallpapers",DB_STORE="wallpapers",DB_VERSION=1;
-const allowed=new Set(["default","aurora","metro","ocean","solar","cyber","custom"]);
-const labels={default:"기본 XYOCK",aurora:"오로라 글래스",metro:"뉴욕 서브웨이",ocean:"심해 오션",solar:"선라이즈",cyber:"사이버 시티",custom:"커스텀 사진 배경"};
+const allowed=new Set(["default","aurora","metro","ocean","solar","cyber","jade","desert","celestial","sakura","crystal","custom"]);
+const labels={default:"기본 XYOCK",aurora:"오로라 글래스",metro:"뉴욕 서브웨이",ocean:"심해 오션",solar:"선라이즈",cyber:"사이버 시티",jade:"제이드 가든",desert:"데저트 미라지",celestial:"셀레스티얼 오브저버토리",sakura:"사쿠라 나이트",crystal:"크리스탈 캐번",custom:"커스텀 사진 배경"};
 const body=document.body,modal=document.getElementById("xyThemeModal");
 const backdrop=document.getElementById("xyThemeBackdrop");
 const triggers=[document.getElementById("xyThemeFloatingButton"),document.getElementById("xyThemeButton")].filter(Boolean);
@@ -8088,7 +8108,7 @@ window.addEventListener("storage",async event=>{
 
 <script src="./xyock-dialogs.js?v=20261226-1"></script>
 <script type="module" src="./nyc-subway-3d.js?v=20261226-8"></script>
-<script type="module" src="./xyock-theme-worlds-3d.js?v=20261227-1"></script>
+<script type="module" src="./xyock-theme-worlds-3d.js?v=20261227-2"></script>
 </body>
 
 </html>
