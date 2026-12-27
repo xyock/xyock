@@ -135,70 +135,12 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
   }
 
   function buildDefault() {
-    scene.background = new THREE.Color(0x07130e);
-    scene.fog = new THREE.FogExp2(0x07130e, 0.012);
-    camera.position.set(0, 4, 26);
-    camera.lookAt(0, 1, -5);
-    scene.add(new THREE.HemisphereLight(0xc5dfcb, 0x07130e, 1.08));
-    const jadeKey = new THREE.DirectionalLight(0xd7eadb, 1.35);
-    jadeKey.position.set(-12, 20, 18);
-    scene.add(jadeKey);
-    const jadeFill = new THREE.PointLight(0x5e9d77, 16, 78, 2);
-    jadeFill.position.set(10, 4, -16);
-    scene.add(jadeFill);
-    createStars(world, 520, 100, -2, 38);
-
-    const platform = addMesh(world, new THREE.CylinderGeometry(15, 17, 0.75, 96), material(0x10261c, 0.32, 0.7), 0, -5.1, -1);
-    const platformRing = addMesh(world, new THREE.TorusGeometry(14.2, 0.08, 12, 160), new THREE.MeshBasicMaterial({ color: 0x6fae8d, transparent: true, opacity: 0.78 }), 0, -4.66, -1);
-    platformRing.rotation.x = Math.PI / 2;
-
-    const core = addMesh(world, new THREE.IcosahedronGeometry(5.7, 2), new THREE.MeshPhysicalMaterial({
-      color: 0x3f8064, metalness: 0.78, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1,
-      transmission: 0.14, thickness: 1.8
-    }), 0, 1.5, -2);
-    const wire = addMesh(world, new THREE.IcosahedronGeometry(5.82, 1), new THREE.MeshBasicMaterial({
-      color: 0x80c9a0, wireframe: true, transparent: true, opacity: 0.17
-    }), 0, 1.5, -2);
-
-    const ringA = addMesh(world, new THREE.TorusGeometry(8.5, 0.085, 12, 180), new THREE.MeshStandardMaterial({
-      color: 0x77bd93, emissive: 0x174b34, emissiveIntensity: 0.72, metalness: 0.65, roughness: 0.22
-    }), 0, 1.5, -2);
-    ringA.rotation.set(0.65, 0.1, 0.22);
-    const ringB = addMesh(world, new THREE.TorusGeometry(10.3, 0.045, 10, 180), new THREE.MeshBasicMaterial({
-      color: 0x9ac9a8, transparent: true, opacity: 0.34
-    }), 0, 1.5, -2);
-    ringB.rotation.set(1.28, -0.3, -0.18);
-
-    const satellites = [];
-    for (let i = 0; i < 8; i++) {
-      const angle = i / 8 * Math.PI * 2;
-      const orb = addMesh(world, new THREE.SphereGeometry(0.42 + (i % 3) * 0.12, 20, 14),
-        new THREE.MeshPhysicalMaterial({ color: i % 2 ? 0x9be9e2 : 0x98b9ff, metalness: 0.68, roughness: 0.18, clearcoat: 1 }),
-        Math.cos(angle) * 12, 1 + Math.sin(angle) * 5, -4 - Math.sin(angle * 2) * 5);
-      satellites.push({ orb, angle, radius: 11.5 + (i % 3) * 1.1 });
-    }
-    const columns = [];
-    for (let i = 0; i < 15; i++) {
-      const x = (i - 7) * 3.1;
-      const h = 3 + (i * 7 % 9);
-      const col = addMesh(world, new THREE.BoxGeometry(0.38, h, 0.38),
-        new THREE.MeshStandardMaterial({ color: 0x183a2c, metalness: 0.72, roughness: 0.24, emissive: 0x123c2c, emissiveIntensity: 0.28 }),
-        x, -4.2 + h / 2, -19 - (i % 4) * 3);
-      columns.push(col);
-      const cap = addMesh(world, new THREE.BoxGeometry(0.48, 0.045, 0.48), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x77c99b : 0x98b9a2 }), x, -4.1 + h, -19 - (i % 4) * 3);
-      cap.material.transparent = true;
-      cap.material.opacity = 0.8;
-    }
-    updaters.push((t) => {
-      core.rotation.y = t * 0.09; core.rotation.x = Math.sin(t * 0.24) * 0.16;
-      wire.rotation.set(core.rotation.x * 0.85, -t * 0.07, t * 0.025);
-      ringA.rotation.z = 0.22 + t * 0.045; ringB.rotation.y = -0.3 + t * 0.035;
-      satellites.forEach(({ orb, angle, radius }, i) => {
-        const a = angle + t * (0.11 + i * 0.003);
-        orb.position.set(Math.cos(a) * radius, 1 + Math.sin(a * 1.35) * 4.6, -4 + Math.sin(a) * 6);
-      });
-      columns.forEach((col, i) => { col.position.y += Math.sin(t * 0.7 + i) * 0.002; });
-    });
+    // The default XYOCK theme is intentionally object-free.
+    // Its subtle jade-green appearance comes from the CSS backdrop gradient.
+    scene.background = null;
+    scene.fog = null;
+    camera.position.set(0, 0, 26);
+    camera.lookAt(0, 0, 0);
   }
 
   function buildAurora() {
