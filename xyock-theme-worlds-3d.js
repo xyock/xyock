@@ -139,7 +139,13 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     scene.fog = new THREE.FogExp2(0x07130e, 0.012);
     camera.position.set(0, 4, 26);
     camera.lookAt(0, 1, -5);
-    addLights(scene);
+    scene.add(new THREE.HemisphereLight(0xc5dfcb, 0x07130e, 1.08));
+    const jadeKey = new THREE.DirectionalLight(0xd7eadb, 1.35);
+    jadeKey.position.set(-12, 20, 18);
+    scene.add(jadeKey);
+    const jadeFill = new THREE.PointLight(0x5e9d77, 16, 78, 2);
+    jadeFill.position.set(10, 4, -16);
+    scene.add(jadeFill);
     createStars(world, 520, 100, -2, 38);
 
     const platform = addMesh(world, new THREE.CylinderGeometry(15, 17, 0.75, 96), material(0x10261c, 0.32, 0.7), 0, -5.1, -1);
@@ -825,7 +831,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
           7.2 * scale - 6.7 + Math.sin(angle) * radius * 0.72,
           z + Math.sin(angle * 1.7) * radius * 0.7);
         puff.scale.set(1.1, 0.85, 1);
-        updaters.push((t) => { puff.rotation.y = t * 0.08 + phase; puff.position.y += Math.sin(t * 0.42 + i + phase) * 0.0015; });
+        const blossomBaseY = puff.position.y;
+        updaters.push((t) => {
+          puff.rotation.y = t * 0.08 + phase;
+          puff.position.y = blossomBaseY + Math.sin(t * 0.42 + i + phase) * 0.14;
+        });
       }
     }
     addBlossomTree(-25, -20, 1.05, 0.2);
@@ -951,7 +961,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
           emissiveIntensity: 0.42, metalness: 0.55, roughness: 0.18
         }),
         (Math.random() - 0.5) * 48, 1 + Math.random() * 18, -35 + Math.random() * 30);
-      floating.push({ shard, phase: Math.random() * Math.PI * 2, speed: 0.12 + Math.random() * 0.15 });
+      floating.push({ shard, phase: Math.random() * Math.PI * 2, speed: 0.12 + Math.random() * 0.15, baseY: shard.position.y });
     }
     const moteCount = 360;
     const motePositions = new Float32Array(moteCount * 3);
@@ -971,10 +981,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
         crystal.rotation.y = Math.sin(t * 0.15 + phase) * 0.06;
         crystal.material.emissiveIntensity = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(t * 0.8 + phase));
       });
-      floating.forEach(({ shard, phase, speed }) => {
+      floating.forEach(({ shard, phase, speed, baseY }) => {
         shard.rotation.x = t * speed + phase;
         shard.rotation.y = t * speed * 0.8 + phase;
-        shard.position.y += Math.sin(t * 0.55 + phase) * 0.0015;
+        shard.position.y = baseY + Math.sin(t * 0.55 + phase) * 0.42;
       });
       violet.intensity = 40 + 14 * (0.5 + 0.5 * Math.sin(t * 0.45));
       cyan.intensity = 24 + 12 * (0.5 + 0.5 * Math.sin(t * 0.52 + 1.4));
