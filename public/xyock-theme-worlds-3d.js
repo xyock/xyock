@@ -519,6 +519,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
       stencil: false,
       depth: true
     });
+    renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.15 : 1.5));
     renderer.setSize(backdrop.clientWidth || window.innerWidth, backdrop.clientHeight || window.innerHeight, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
