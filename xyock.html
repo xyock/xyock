@@ -7929,18 +7929,33 @@ body.xy-theme-reduced-motion[data-xy-theme="metro"] #xyMetro3dCanvas{filter:satu
 <div class="xy-scene-overlay"></div>
 </div>
 
+
+<style id="xyock-theme-world3d-styles">
+.xy-theme-world3d-canvas{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity .55s ease}
+body.xy-theme-3d-enabled .xy-theme-world3d-canvas{opacity:1}
+body.xy-theme-3d-enabled .xy-theme-scene[data-scene="aurora"],
+body.xy-theme-3d-enabled .xy-theme-scene[data-scene="ocean"],
+body.xy-theme-3d-enabled .xy-theme-scene[data-scene="solar"],
+body.xy-theme-3d-enabled .xy-theme-scene[data-scene="cyber"]{visibility:hidden!important}
+body.xy-theme-3d-enabled[data-xy-theme="custom"] #xyThemeBackdrop::before{content:"";position:absolute;inset:-3%;z-index:0;background-image:inherit;background-repeat:no-repeat;background-position:center;background-size:cover;animation:xyCustomPhotoDrift 48s ease-in-out infinite alternate;will-change:transform,background-position}
+@keyframes xyCustomPhotoDrift{0%{transform:scale(1.02) translate3d(-.25%,.2%,0)}100%{transform:scale(1.09) translate3d(.25%,-.2%,0)}}
+@media(prefers-reduced-motion:reduce){body.xy-theme-3d-enabled[data-xy-theme="custom"] #xyThemeBackdrop::before{animation:none!important;transform:scale(1.03)}}
+body.xy-theme-reduced-motion.xy-theme-3d-enabled[data-xy-theme="custom"] #xyThemeBackdrop::before{animation:none!important;transform:scale(1.03)}
+@media(max-width:620px){.xy-theme-world3d-canvas{image-rendering:auto}}
+</style>
+
 <div class="xy-theme-modal" id="xyThemeModal" hidden aria-hidden="true">
 <div class="xy-theme-modal-backdrop" data-xy-theme-close></div>
 <section class="xy-theme-dialog" role="dialog" aria-modal="true" aria-labelledby="xyThemeTitle" tabindex="-1">
 <div class="xy-theme-dialog-head"><div><div class="xy-theme-eyebrow">XYOCK / THEMES</div><h2 id="xyThemeTitle">테마 선택</h2><p class="xy-theme-dialog-sub">각 테마는 배경 장면과 움직임이 다르게 적용돼. 선택은 이 기기에 저장돼.</p></div><button class="xy-theme-close" id="xyThemeClose" type="button" aria-label="닫기">×</button></div>
 <div class="xy-theme-grid">
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="default" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--default"></span><span class="xy-theme-choice-copy"><strong>기본 XYOCK</strong><small>깔끔한 오리지널 다크 배경</small></span><span class="xy-theme-choice-check">✓</span></button>
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="aurora" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--aurora"></span><span class="xy-theme-choice-copy"><strong>01 · 오로라 글래스</strong><small>별이 빛나는 산맥 위로 초록·보라 오로라가 흐르는 밤</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="default" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--default"></span><span class="xy-theme-choice-copy"><strong>기본 XYOCK</strong><small>크롬 조형물과 유리 구조물이 천천히 회전하는 3D 공간</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="aurora" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--aurora"></span><span class="xy-theme-choice-copy"><strong>01 · 오로라 글래스</strong><small>눈 덮인 산맥 위로 빛의 커튼이 흐르는 3D 극지 풍경</small></span><span class="xy-theme-choice-check">✓</span></button>
 <button class="xy-theme-choice" type="button" data-xy-theme-choice="metro" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--metro"></span><span class="xy-theme-choice-copy"><strong>뉴욕 서브웨이 · 실시간 3D</strong><small>실제 역 사진을 참고해 만든 3D 역과 정차하는 MTA 열차</small></span><span class="xy-theme-choice-check">✓</span></button>
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="ocean" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--ocean"></span><span class="xy-theme-choice-copy"><strong>03 · 심해 오션</strong><small>깊은 바닷속 물고기 떼와 위로 떠오르는 기포</small></span><span class="xy-theme-choice-check">✓</span></button>
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="solar" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--solar"></span><span class="xy-theme-choice-copy"><strong>04 · 선라이즈</strong><small>산 너머로 해가 빛나고 구름이 천천히 흘러가</small></span><span class="xy-theme-choice-check">✓</span></button>
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="cyber" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--cyber"></span><span class="xy-theme-choice-copy"><strong>05 · 사이버 시티</strong><small>네온 빌딩과 빛의 스캔이 움직이는 미래 도시</small></span><span class="xy-theme-choice-check">✓</span></button>
-<button class="xy-theme-choice" type="button" data-xy-theme-choice="custom" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--custom">＋</span><span class="xy-theme-choice-copy"><strong>커스텀 사진 배경</strong><small>내 사진을 올려 화면 전체 배경으로 사용</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="ocean" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--ocean"></span><span class="xy-theme-choice-copy"><strong>03 · 심해 오션</strong><small>산호초와 물고기 떼, 기포가 움직이는 3D 심해</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="solar" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--solar"></span><span class="xy-theme-choice-copy"><strong>04 · 선라이즈</strong><small>햇빛과 구름이 움직이는 3D 해안 산맥</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="cyber" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--cyber"></span><span class="xy-theme-choice-copy"><strong>05 · 사이버 시티</strong><small>네온 초고층 빌딩과 도로 위 차량이 움직이는 3D 야경</small></span><span class="xy-theme-choice-check">✓</span></button>
+<button class="xy-theme-choice" type="button" data-xy-theme-choice="custom" aria-pressed="false"><span class="xy-theme-preview xy-theme-preview--custom">＋</span><span class="xy-theme-choice-copy"><strong>커스텀 사진 배경</strong><small>내 사진을 유지하면서 3D 깊이감과 은은한 시차 움직임 적용</small></span><span class="xy-theme-choice-check">✓</span></button>
 </div>
 <input id="xyThemeCustomUpload" type="file" accept="image/*" hidden>
 <div class="xy-theme-options"><label class="xy-theme-motion"><input type="checkbox" id="xyThemeReduceMotion"><span>배경 움직임 줄이기</span></label><span class="xy-theme-status" id="xyThemeStatus" role="status" aria-live="polite"></span></div>
@@ -8084,6 +8099,7 @@ window.addEventListener("storage",async event=>{
 
 <script src="./xyock-dialogs.js?v=20261226-1"></script>
 <script type="module" src="./nyc-subway-3d.js?v=20261226-8"></script>
+<script type="module" src="./xyock-theme-worlds-3d.js?v=20261227-1"></script>
 </body>
 
 </html>
