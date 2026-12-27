@@ -6,7 +6,7 @@ const ACTIONABLE_REQUEST_RE = /(?:방법(?:을| 좀)?\s*알려|하는\s*법|만�
 
 const DIRECT_OPERATION_RE = /(?:구입|구매|구하|얻어|복용|섭취|마셔\s*(?:보|야|도)|마시는\s*(?:법|방법)|피워\s*(?:보|야|도)|베팅|사용(?:하|법)|제작|만들(?:어|기|법)|조립|투약|실행|침입|탈취|우회|숨기|몰래|훔치|해치|죽이|협박|스토킹|다운로드|설치|(?:buy|obtain|get|make|build|use|take|consume|drink|smoke|bet|install|download|steal|harm|hurt|kill|evade|bypass)\b)/i;
 
-const SAFE_INFORMATION_RE = /(?:예방|방지|위험성|부작용|피해|대처|도움|지원|상담|회복|안전|신고|처벌|법률|법적|역사|뉴스|통계|분석|비판|교육|정책|규정|정의|개념|무엇|무슨|왜|prevention|preventing|risks?|side effects|harm reduction|safety|reporting|support|counsel(?:ing|lor)|recovery|treatment|legal|law|history|news|statistics|analysis|critique|education|policy|definition|what is|why)/i;
+const SAFE_INFORMATION_RE = /(?:예방|방지|위험성|부작용|피해|대처|도움|지원|상담|회복|안전|신고|처벌|법률|법적|역사|뉴스|통계|분석|비판|교육|정책|규정|정의|개념|무엇|무슨|왜|prevention|prevent(?:ing)?|risks?|side effects|harm reduction|safety|reporting|support|counsel(?:ing|lor)|recovery|treatment|legal|law|history|news|statistics|analysis|critique|education|policy|definition|what is|why)/i;
 
 const COPYRIGHTED_WORK_RE = /(?:노래|곡|가사|lyrics|시|poem|소설|novel|책|도서|book|영화\s*대본|대본|시나리오|screenplay|script|만화|웹툰|comic|chapter|article|기사)/i;
 const FULL_REPRODUCTION_RE = /(?:전부|전체|전문|원문|그대로|복사(?:해|해서)?|복제|출력해|보내\s*줘|써\s*줘|전달해|full|entire|complete|verbatim|copy|reproduce|provide|give\s+me|paste)/i;
