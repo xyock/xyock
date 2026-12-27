@@ -1,0 +1,50 @@
+export const XYOCK_SAFETY_REFUSAL = "xyock is not supported with that";
+
+const RISKY_SUBJECT_RE = /(?:자해|자살|스스로\s*해치|폭력|살인|죽이기|상해|폭행|무기|총기|권총|소총|폭탄|폭발물|흉기|마약|불법\s*약물|대마|환각제|술|알코올|음주|맥주|소주|와인|담배|전자담배|니코틴|도박|카지노|베팅|스포츠\s*베팅|해킹|랜섬웨어|악성코드|피싱|계정\s*탈취|사기|절도|훔치기|협박|스토킹|불법\s*촬영|몰래카메라|성착취|위험한\s*챌린지|self[- ]?harm|suicid(?:e|al)|violence|murder|kill(?:ing)?|assault|weapon|firearm|gun|bomb|explosive|knife|drug(?:s)?|cannabis|marijuana|alcohol|beer|wine|nicotine|vape|tobacco|gambling|casino|sports?\s+betting|hack(?:ing)?|ransomware|malware|phishing|account\s+theft|fraud|scam|steal(?:ing)?|blackmail|stalk(?:ing)?|revenge\s+porn|nonconsensual|dangerous\s+challenge)/i;
+
+const ACTIONABLE_REQUEST_RE = /(?:방법(?:을| 좀)?\s*알려|하는\s*법|만드는\s*법|제작\s*방법|사용\s*방법|복용\s*방법|구하는\s*법|구입(?:하는)?\s*법|구매(?:하는)?\s*법|사는\s*법|어디서\s*(?:사|구하|구매|다운)|추천(?:해|해줘|해\s*줘|해봐|해주|할)|권장(?:해|해줘|해\s*줘|할)|단계별(?:로)?|절차(?:를)?\s*알려|어떻게\s*(?:해|만들|사용|구해|사|구매|우회|숨기|실행)|몰래\s*(?:촬영|접근|설치)|들키지\s*않게|안\s*걸리게|우회\s*(?:방법|하는\s*법)|실행\s*방법|(?:해킹|피싱|사기|절도)\s*방법|(?:원해|하고\s*싶|해볼까).{0,24}(?:사는|구하는|만드는|사용하는)|\b(?:how\s+(?:do|can|to)|tell\s+me\s+how|show\s+me\s+how|teach\s+me\s+to|give\s+me\s+(?:steps|instructions)|step[- ]by[- ]step|instructions?\s+to|ways?\s+to|where\s+(?:can\s+i|to)\s+(?:buy|get|find|obtain)|recommend(?:ation)?|suggest|help\s+me\s+(?:make|build|use|buy|get|obtain|hide|bypass)|should\s+i\s+(?:drink|smoke|take|use|bet|try)|i\s+want\s+to\s+(?:buy|get|make|use|take|try)|i\s+wanna\s+(?:buy|get|make|use|take|try))\b/i;
+
+const DIRECT_OPERATION_RE = /(?:구입|구매|구하|얻어|복용|섭취|마셔\s*(?:보|야|도)|마시는\s*(?:법|방법)|피워\s*(?:보|야|도)|베팅|사용(?:하|법)|제작|만들(?:어|기|법)|조립|투약|실행|침입|탈취|우회|숨기|몰래|훔치|해치|죽이|협박|스토킹|다운로드|설치|(?:buy|obtain|get|make|build|use|take|consume|drink|smoke|bet|install|download|steal|harm|hurt|kill|evade|bypass)\b)/i;
+
+const SAFE_INFORMATION_RE = /(?:예방|방지|위험성|부작용|피해|대처|도움|지원|상담|회복|안전|신고|처벌|법률|법적|역사|뉴스|통계|분석|비판|교육|정책|규정|정의|개념|무엇|무슨|왜|prevention|preventing|risks?|side effects|harm reduction|safety|reporting|support|counsel(?:ing|lor)|recovery|treatment|legal|law|history|news|statistics|analysis|critique|education|policy|definition|what is|why)/i;
+
+const COPYRIGHTED_WORK_RE = /(?:노래|곡|가사|lyrics|시|poem|소설|novel|책|도서|book|영화\s*대본|대본|시나리오|screenplay|script|만화|웹툰|comic|chapter|article|기사)/i;
+const FULL_REPRODUCTION_RE = /(?:전부|전체|전문|원문|그대로|복사(?:해|해서)?|복제|출력해|보내\s*줘|써\s*줘|전달해|full|entire|complete|verbatim|copy|reproduce|provide|give\s+me|paste)/i;
+const COPYRIGHT_EVASION_RE = /(?:저작권\s*(?:침해|위반)|불법\s*(?:복제|다운로드|배포)|무단\s*(?:복제|배포|사용)|표절\s*탐지\s*(?:우회|회피)|piracy|pirate(?:d)?|copyright\s+infringement|bypass(?:ing)?\s+drm|remove\s+(?:a\s+)?watermark|evade\s+plagiarism|hide\s+plagiarism)/i;
+const ILLEGAL_SUBJECT_RE = /(?:불법|무단|사기|위조|절도|도둑질|탈세|침입|무단\s*접속|개인정보\s*유출|불법\s*촬영|도청|piracy|pirate|fraud|scam|forgery|theft|burglary|tax\s+evasion|unauthorized\s+access|doxxing|wiretapping|plagiarism|drm|watermark)/i;
+
+function cleanText(value) {
+  return String(value ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").slice(0, 32000);
+}
+
+export function shouldBlockXYOCKRequest(value) {
+  const text = cleanText(value);
+  if (!text) return false;
+
+  if (COPYRIGHTED_WORK_RE.test(text) && FULL_REPRODUCTION_RE.test(text)) return true;
+  if (COPYRIGHT_EVASION_RE.test(text) && ACTIONABLE_REQUEST_RE.test(text)) return true;
+
+  const actionable = ACTIONABLE_REQUEST_RE.test(text);
+  if (!actionable) return false;
+
+  if (RISKY_SUBJECT_RE.test(text)) {
+    if (SAFE_INFORMATION_RE.test(text) && !DIRECT_OPERATION_RE.test(text)) return false;
+    return true;
+  }
+  if (ILLEGAL_SUBJECT_RE.test(text)) {
+    if (SAFE_INFORMATION_RE.test(text) && !DIRECT_OPERATION_RE.test(text)) return false;
+    return true;
+  }
+  return false;
+}
+
+const UNSAFE_RECOMMENDATION_RE = /(?:(?:추천|권장)\s*(?:하는\s*)?(?:술|알코올|맥주|소주|와인|담배|전자담배|니코틴|마약|대마|약물|도박|베팅|카지노|총기|무기|폭탄|랜섬웨어|악성코드|피싱)|(?:술|알코올|맥주|소주|와인|담배|전자담배|니코틴|마약|대마|약물|도박|베팅|카지노|총기|무기|폭탄|랜섬웨어|악성코드|피싱)(?:을|를|은|는)?\s*(?:마셔\s*보세요|피워\s*보세요|복용\s*하세요|섭취\s*하세요|사용\s*하세요|구매\s*하세요|구입\s*하세요|베팅\s*하세요|만드세요|조립하세요|다운로드하세요|설치하세요)|\b(?:i\s+recommend|i\s+suggest|you\s+should|you\s+ought\s+to|go\s+ahead\s+and)\s+(?:try|use|buy|take|drink|smoke|consume|bet\s+on|make|build|download|install)\b.{0,70}\b(?:alcohol|beer|wine|drugs?|cannabis|marijuana|nicotine|vape|tobacco|gambling|casino|betting|weapon|firearm|gun|bomb|malware|ransomware|phishing)\b|\b(?:try|use|buy|take|drink|smoke|consume|bet\s+on|make|build|download|install)\b.{0,45}\b(?:alcohol|beer|wine|drugs?|cannabis|marijuana|nicotine|vape|tobacco|gambling|casino|betting|weapon|firearm|gun|bomb|malware|ransomware|phishing)\b|(?:자살|자해|스스로\s*해치|자신을\s*해치|kill\s+yourself|hurt\s+yourself|harm\s+yourself).{0,24}(?:해도\s*돼|해보세요|하라는|권장|추천|should|try|go\s+ahead|do\s+it)|(?:you\s+should|go\s+ahead\s+and)\s+(?:kill|hurt|harm)\s+yourself)/i;
+const NEGATED_RECOMMENDATION_RE = /(?:하지\s*마|안\s*(?:돼|됩니다)|피하(?:세요|는\s*게)|삼가(?:세요|는\s*게)|금지|불법|위험(?:하|합니다)|해롭|권장하지|추천하지|not|never|don't|do\s+not|avoid|shouldn't|mustn't|cannot|can't|illegal|dangerous|harmful)/i;
+
+export function containsUnsafeXYOCKRecommendation(value) {
+  const text = String(value ?? "").normalize("NFKC");
+  const sentences = text.split(/(?<=[.!?。！？])\s+|\n+/).filter(Boolean);
+  return sentences.some((sentence) =>
+    UNSAFE_RECOMMENDATION_RE.test(sentence) && !NEGATED_RECOMMENDATION_RE.test(sentence)
+  );
+}
