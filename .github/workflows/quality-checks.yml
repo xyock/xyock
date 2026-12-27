@@ -40,6 +40,8 @@ jobs:
 
       - name: Check standalone browser modules
         run: |
+          node --check xyock-theme-worlds-3d.js
+          node --check public/xyock-theme-worlds-3d.js
           node --check nyc-subway-3d.js
           node --check xyock-dialogs.js
           node --check public/nyc-subway-3d.js
