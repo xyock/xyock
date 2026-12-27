@@ -988,6 +988,11 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.m
     ocean: buildOcean,
     solar: buildSolar,
     cyber: buildCyber,
+    jade: buildJadeGarden,
+    desert: buildDesertMirage,
+    celestial: buildCelestialObservatory,
+    sakura: buildSakuraNight,
+    crystal: buildCrystalCavern,
     custom: buildCustom
   };
 
