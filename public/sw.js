@@ -1,6 +1,6 @@
 const appScope = new URL(self.registration.scope);
 const defaultChatUrl = new URL("xyock.html", appScope).href;
-const SHELL_CACHE = "xyock-pwa-shell-v16";
+const SHELL_CACHE = "xyock-pwa-shell-v17";
 const APP_SHELL = [
   new URL("./", appScope).href,
   new URL("index.html", appScope).href,
@@ -46,7 +46,8 @@ self.addEventListener("fetch", event => {
 
   event.respondWith((async () => {
     try {
-      const response = await fetch(request);
+      const freshRequest = new Request(request, { cache: "no-store" });
+      const response = await fetch(freshRequest);
       if (response && response.ok) {
         const cache = await caches.open(SHELL_CACHE);
         cache.put(request, response.clone());
