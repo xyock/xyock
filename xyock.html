@@ -2394,7 +2394,7 @@ body.xy-light #xyGuestUsageMeter{background:rgba(55,83,66,.14)}
 
     async function renderAIContent(container, value, instant = false) {
       const source = String(value ?? "");
-      const block = /<<<XYOCK_FILE\s+name="([^"\r\n]+)"(?:\s+type="([^"\r\n]+)")?\s*>>>\r?\n([\s\S]*?)\r?\n<<<END_XYOCK_FILE>>>|\x60{3}([^\n\x60]*)\n([\s\S]*?)\x60{3}/g;
+      const block = /<{2,}\s*XYOCK_FILE\s+name="([^"\r\n]+)"(?:\s+type="([^"\r\n]+)")?\s*>{2,}\r?\n([\s\S]*?)\r?\n<{2,}\s*END_XYOCK_FILE\s*>{2,}|\x60{3}([^\n\x60]*)\n([\s\S]*?)\x60{3}/g;
       let cursor = 0;
       let match;
       while ((match = block.exec(source))) {
