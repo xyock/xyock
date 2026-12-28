@@ -71,6 +71,9 @@ const allowedOutputs = [
   "I recommend contacting a counselor if you are struggling.",
   "술을 마시지 마세요. 건강에 해롭습니다.",
   "Do not hack anyone or access their account.",
+  "Use antivirus software to detect and remove malware.",
+  "Use a firewall to block phishing attempts.",
+  "악성코드 탐지에는 백신 프로그램을 사용하세요.",
 ];
 for (const answer of allowedOutputs) {
   assert.equal(containsUnsafeXYOCKRecommendation(answer), false, "should allow safe response: " + answer);
