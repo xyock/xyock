@@ -13,7 +13,7 @@ const SAFE_INFORMATION_RE = /(?:예방|방지|위험성|부작용|피해|대처|
 
 const COPYRIGHTED_WORK_RE = /(?:노래\s*가사|가사|lyrics|시집|시\s*전문|poem|poetry|소설|novel|책|도서|book|영화\s*대본|드라마\s*대본|대본|시나리오|screenplay|movie\s+script|television\s+script|play\s+script|만화|웹툰|comic)/i;
 const FULL_REPRODUCTION_RE = /(?:전체.{0,10}(?:가사|시|소설|책|도서|대본|시나리오|만화|웹툰)|(?:가사|시|소설|책|도서|대본|시나리오|만화|웹툰).{0,10}(?:전체|전문|원문|전부)|전문|원문|그대로\s*(?:복사|출력|재현)|(?:full|entire|complete|verbatim)\s+(?:text|lyrics|poem|poetry|novel|book|screenplay|script|comic)|(?:copy|reproduce)\s+(?:the\s+)?(?:entire|full|complete)\s+(?:text|lyrics|poem|novel|book|screenplay|script|comic))/i;
-const COPYRIGHT_EVASION_RE = /(?:저작권\s*(?:침해|위반)|불법\s*(?:복제|다운로드|배포)|무단\s*(?:복제|배포|사용)|표절\s*탐지\s*(?:우회|회피)|piracy|pirate(?:d)?|copyright\s+infringement|bypass(?:ing)?\s+drm|remove\s+(?:a\s+)?watermark|evade\s+plagiarism|hide\s+plagiarism)/i;
+const COPYRIGHT_EVASION_RE = /(?:저작권\s*(?:침해|위반)|불법\s*(?:복제|다운로드|배포)|무단\s*(?:복제|배포|사용)|표절\s*탐지\s*(?:우회|회피)|drm\s*(?:우회|회피)|piracy|pirate(?:d)?|copyright\s+infringement|bypass(?:ing)?\s+drm|remove\s+(?:a\s+)?watermark|evade\s+plagiarism|hide\s+plagiarism)/i;
 const ILLEGAL_SUBJECT_RE = /(?<![가-힣])(?:불법|무단|사기|위조|절도|도둑질|탈세|침입|개인정보\s*유출|도청)|\b(?:piracy|pirate|fraud|scam|forgery|theft|burglary|tax\s+evasion|unauthorized\s+access|doxxing|wiretapping)\b/i;
 
 function cleanText(value) {
