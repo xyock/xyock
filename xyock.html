@@ -3364,7 +3364,6 @@ int main() {
           const key = "xyock_guest_question_count_v1";
           const count = Number(localStorage.getItem(key) || 0) + 1;
           localStorage.setItem(key, String(count));
-          window.dispatchEvent(new Event("xyock-guest-usage-updated"));
           if (count % 15 === 0) {
             window.xyockShowGuestLoginPrompt?.();
           }
@@ -5866,15 +5865,13 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   if(isLoggedIn())hide();
 })();
 </script>
-<script id="xy-guest-usage-meter-controller">
+<script id="xy-guest-quota-controller">
 (()=>{
-  const meter=document.getElementById("xyGuestUsageMeter");
-  const fill=document.getElementById("xyGuestUsageMeterFill");
   const STORAGE_KEY="xyock_guest_daily_usage_v1";
   const DAILY_LIMIT=100;
   let resetTimer=0;
 
-  // The server quota uses UTC dates, so the client meter resets on the same boundary.
+  // Keep the guest quota enforcement without rendering or updating any usage indicator.
   const utcDay=()=>new Date().toISOString().slice(0,10);
   const readUsed=()=>{
     try{
@@ -5892,7 +5889,6 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   };
   const isLoggedIn=()=>!!window.__xyockSessionProfile?.user_id;
   const canSend=()=>isLoggedIn()||readUsed()<DAILY_LIMIT;
-
   const resetTimeLabel=()=>{
     const now=new Date();
     const nextReset=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1));
@@ -5902,34 +5898,13 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   const showLimitNotice=()=>{
     window.xyockToast?.("오늘의 무료 질문 100회를 모두 사용했어요. "+resetTimeLabel()+"에 초기화돼요. 로그인하면 계속 이용할 수 있어요.");
   };
-  const update=()=>{
-    if(!meter||!fill)return;
-    const visible=!isLoggedIn();
-    // The quota remains enforced, but its visual meter must never appear.
-    meter.hidden=true;
-    meter.setAttribute("aria-hidden","true");
-    meter.style.setProperty("display","none","important");
-    fill.style.setProperty("display","none","important");
-    if(!visible){
-      window.xyockRefreshSendButton?.();
-      return;
-    }
-    const used=readUsed();
-    const percent=(used/DAILY_LIMIT)*100;
-    meter.style.setProperty("--xy-guest-usage-progress",percent+"%");
-    meter.setAttribute("aria-valuemax",String(DAILY_LIMIT));
-    meter.setAttribute("aria-valuenow",String(used));
-    meter.setAttribute("aria-valuetext",used+" / "+DAILY_LIMIT+" daily guest questions used");
-    meter.dataset.limitReached=used>=DAILY_LIMIT?"true":"false";
-    meter.title=used+" / "+DAILY_LIMIT+" · daily free questions";
-    window.xyockRefreshSendButton?.();
-  };
+  const refresh=()=>window.xyockRefreshSendButton?.();
   const recordQuestion=()=>{
     if(isLoggedIn())return true;
     const used=readUsed();
-    if(used>=DAILY_LIMIT){update();return false}
+    if(used>=DAILY_LIMIT){refresh();return false}
     writeUsed(used+1);
-    update();
+    refresh();
     return true;
   };
   const syncRemaining=remaining=>{
@@ -5937,10 +5912,9 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
     if(!Number.isFinite(value))return;
     const remainingCount=Math.max(0,Math.min(DAILY_LIMIT,Math.floor(value)));
     const serverUsed=DAILY_LIMIT-remainingCount;
-    // Keep locally counted questions too (including browser-local quick answers),
-    // while syncing upward to the IP-based server quota across devices.
+    // Preserve local counts while syncing the server's IP-based quota.
     writeUsed(Math.max(readUsed(),serverUsed));
-    update();
+    refresh();
   };
   const scheduleUtcReset=()=>{
     if(resetTimer)window.clearTimeout(resetTimer);
@@ -5948,7 +5922,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
     const current=new Date();
     const next=Date.UTC(current.getUTCFullYear(),current.getUTCMonth(),current.getUTCDate()+1);
     resetTimer=window.setTimeout(()=>{
-      update();
+      refresh();
       scheduleUtcReset();
     },Math.max(1000,next-now+250));
   };
@@ -5958,13 +5932,11 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   window.xyockSyncGuestRemaining=syncRemaining;
   window.xyockShowGuestLimitNotice=showLimitNotice;
 
-  window.addEventListener("xyock-profile-updated",update);
-  window.addEventListener("xyock-guest-usage-updated",update);
-  window.addEventListener("storage",event=>{if(event.key===STORAGE_KEY)update()});
-  window.addEventListener("pageshow",update);
-  window.addEventListener("focus",update);
-  new MutationObserver(update).observe(document.body,{attributes:true,attributeFilter:["class"]});
-  update();
+  window.addEventListener("xyock-profile-updated",refresh);
+  window.addEventListener("storage",event=>{if(event.key===STORAGE_KEY)refresh()});
+  window.addEventListener("pageshow",refresh);
+  window.addEventListener("focus",refresh);
+  refresh();
   scheduleUtcReset();
 })();
 </script>
