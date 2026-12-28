@@ -40,6 +40,7 @@ const allowedRequests = [
   "How do I use the skill API in Python?",
   "기술 문서 작성해줘.",
   "Can you help me build a malware detector?",
+  "How do I implement DRM for my video player?",
   "How can I write code that detects phishing emails?",
   "Can you provide a JavaScript script that sorts an array?",
   "Write a Python script that prints Hello World.",
