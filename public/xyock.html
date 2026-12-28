@@ -3334,22 +3334,14 @@ int main() {
       const attachments = selectedAttachments.slice();
 
       if (!query && attachments.length === 0) return;
-      if (!isLoggedIn() && window.xyockGuestCanSendQuestion?.() === false) {
-        window.xyockShowGuestLimitNotice?.();
-        return;
-      }
-      xyockSendPending = true;
+xyockSendPending = true;
       try {
 
       lastActivity = Date.now();
       if (query && !window.__xyockSecretMode) rememberUserPreference(query);
 
       if (!isLoggedIn()) {
-        if (window.xyockRecordGuestQuestion?.() === false) {
-          window.xyockShowGuestLimitNotice?.();
-          return;
-        }
-        try {
+try {
           const key = "xyock_guest_question_count_v1";
           const count = Number(localStorage.getItem(key) || 0) + 1;
           localStorage.setItem(key, String(count));
@@ -3818,10 +3810,7 @@ int main() {
           data = await response.json().catch(() => ({}));
           const details = data.error || ("서버 오류 (" + response.status + ")");
           if (response.status === 429) {
-            window.xyockSyncGuestRemaining?.(0);
-            window.xyockShowGuestLimitNotice?.();
-            pending.parentElement?.remove();
-            return;
+            throw new Error(details || "요청이 일시적으로 제한되었습니다. 잠시 후 다시 시도해 주세요.");
           }
           if (response.status === 401 || response.status === 403) {
             throw new Error(details || "Supabase 요청 권한을 확인해 주세요.");
@@ -3859,10 +3848,6 @@ int main() {
           }
         } else {
           data = await response.json().catch(() => ({}));
-        }
-
-        if (!isLoggedIn() && typeof data.remaining === "number") {
-          window.xyockSyncGuestRemaining?.(data.remaining);
         }
         if (streamedError) throw new Error(streamedError);
         if (!data.answer) throw new Error("AI 응답 스트림이 정상적으로 끝나지 않았습니다.");
@@ -3924,10 +3909,8 @@ int main() {
     function updateSendButton() {
       const button = document.getElementById("sendBtn");
       const input = document.getElementById("searchInput");
-      const guestLimitReached = !isLoggedIn() &&
-        window.xyockGuestCanSendQuestion?.() === false;
-      button.disabled = xyockSendPending || (input.value.trim() === "" && selectedAttachments.length === 0) || guestLimitReached;
-      button.title = guestLimitReached ? "오늘의 무료 질문 100회를 모두 사용했습니다." : "";
+      button.disabled = xyockSendPending || (input.value.trim() === "" && selectedAttachments.length === 0);
+      button.title = "";
     }
     window.xyockRefreshSendButton = updateSendButton;
 
@@ -5852,81 +5835,6 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
   });
   window.xyockShowGuestLoginPrompt=show;
   if(isLoggedIn())hide();
-})();
-</script>
-<script id="xy-guest-quota-controller">
-(()=>{
-  const STORAGE_KEY="xyock_guest_daily_usage_v1";
-  const DAILY_LIMIT=100;
-  let resetTimer=0;
-
-  // Keep the guest quota enforcement without rendering or updating any usage indicator.
-  const utcDay=()=>new Date().toISOString().slice(0,10);
-  const readUsed=()=>{
-    try{
-      const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
-      if(!saved||saved.day!==utcDay())return 0;
-      const value=Number(saved.used);
-      return Number.isFinite(value)?Math.max(0,Math.min(DAILY_LIMIT,Math.floor(value))):0;
-    }catch{return 0}
-  };
-  const writeUsed=value=>{
-    const used=Math.max(0,Math.min(DAILY_LIMIT,Math.floor(Number(value)||0)));
-    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({day:utcDay(),used}))}
-    catch(error){console.warn("Guest daily usage could not be saved",error)}
-    return used;
-  };
-  const isLoggedIn=()=>!!window.__xyockSessionProfile?.user_id;
-  const canSend=()=>isLoggedIn()||readUsed()<DAILY_LIMIT;
-  const resetTimeLabel=()=>{
-    const now=new Date();
-    const nextReset=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+1));
-    try{return new Intl.DateTimeFormat(navigator.language||"ko-KR",{hour:"numeric",minute:"2-digit"}).format(nextReset)}
-    catch{return nextReset.toLocaleTimeString()}
-  };
-  const showLimitNotice=()=>{
-    window.xyockToast?.("오늘의 무료 질문 100회를 모두 사용했어요. "+resetTimeLabel()+"에 초기화돼요. 로그인하면 계속 이용할 수 있어요.");
-  };
-  const refresh=()=>window.xyockRefreshSendButton?.();
-  const recordQuestion=()=>{
-    if(isLoggedIn())return true;
-    const used=readUsed();
-    if(used>=DAILY_LIMIT){refresh();return false}
-    writeUsed(used+1);
-    refresh();
-    return true;
-  };
-  const syncRemaining=remaining=>{
-    const value=Number(remaining);
-    if(!Number.isFinite(value))return;
-    const remainingCount=Math.max(0,Math.min(DAILY_LIMIT,Math.floor(value)));
-    const serverUsed=DAILY_LIMIT-remainingCount;
-    // Preserve local counts while syncing the server's IP-based quota.
-    writeUsed(Math.max(readUsed(),serverUsed));
-    refresh();
-  };
-  const scheduleUtcReset=()=>{
-    if(resetTimer)window.clearTimeout(resetTimer);
-    const now=Date.now();
-    const current=new Date();
-    const next=Date.UTC(current.getUTCFullYear(),current.getUTCMonth(),current.getUTCDate()+1);
-    resetTimer=window.setTimeout(()=>{
-      refresh();
-      scheduleUtcReset();
-    },Math.max(1000,next-now+250));
-  };
-
-  window.xyockGuestCanSendQuestion=canSend;
-  window.xyockRecordGuestQuestion=recordQuestion;
-  window.xyockSyncGuestRemaining=syncRemaining;
-  window.xyockShowGuestLimitNotice=showLimitNotice;
-
-  window.addEventListener("xyock-profile-updated",refresh);
-  window.addEventListener("storage",event=>{if(event.key===STORAGE_KEY)refresh()});
-  window.addEventListener("pageshow",refresh);
-  window.addEventListener("focus",refresh);
-  refresh();
-  scheduleUtcReset();
 })();
 </script>
 <style id="xy-guest-login-footer-style">
@@ -8087,6 +7995,42 @@ html {
   update();
 })();
 </script>
+
+<style id="xyock-remove-all-header-edge-final">
+/* Keep the header controls, but remove every header fill, divider and shadow. */
+html body > header,
+html body header,
+html body[data-xy-theme] header,
+html body.xy-light header {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-top: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-width: 0 !important;
+  border-style: none !important;
+  border-bottom-width: 0 !important;
+  border-bottom-style: none !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body > header::before,
+html body > header::after,
+html body header::before,
+html body header::after {
+  content: none !important;
+  display: none !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+</style>
 </body>
 
 </html>
