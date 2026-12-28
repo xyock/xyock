@@ -1255,7 +1255,7 @@ body.xy-light #xyApiKeys .xy-api-secret-warning,body.xy-light #xyApiKeys .xy-api
       min-width: 0 !important;
       max-width: 100% !important;
     }
-    @media (max-width: 620px) {
+    @media (max-width: 820px), (hover: none) and (pointer: coarse) {
       #searchInput {
         /* Prevent iOS Safari's automatic focus zoom and the resulting page pan. */
         font-size: 16px !important;
@@ -6132,7 +6132,7 @@ body.xy-light .xy-drop-overlay-card>span:last-child{color:#586c60}
   const composer = document.querySelector(".input-section");
   if (!input || !composer || window.__xyMobileKeyboardControllerInstalled) return;
   window.__xyMobileKeyboardControllerInstalled = true;
-  const mobile = () => window.matchMedia("(max-width: 620px)").matches;
+  const mobile = () => window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
   let focused = false, raf = 0;
   const update = () => {
     cancelAnimationFrame(raf);
