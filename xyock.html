@@ -5875,7 +5875,15 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
 <script id="xy-chats-list-controller">
 (()=>{
  const root=document.getElementById("xyChatsList");if(!root)return;
- const escapeText=value=>String(value||"").replace(/\s+/g," ").trim();
+ // Close the expanded drawer in the capture phase, before the conversation restore handler runs.
+ root.addEventListener("click",event=>{
+  const target=event.target instanceof Element?event.target:null;
+  if(!target?.closest(".xy-chat-open"))return;
+  const menuPanel=document.getElementById("xyMenu");
+  menuPanel?.classList.remove("open");
+  document.body.classList.remove("xy-desktop-menu-open");
+ },true);
+ const escapeText=value=>String(value||"").replace(/\\s+/g," ").trim();
  let loading=false,queued=false;
  async function render(){
   if(loading){queued=true;return}
