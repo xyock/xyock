@@ -9379,3 +9379,45 @@ body[data-xy-theme="default"] #xyMenu .xy-menu-link.xy-voice-menu-link * {
   }
 }
 </style>
+
+<style id="xy-default-darkjade-to-black">
+/* Default theme only: replace jade-green UI accents with black.
+   Explicitly leave account controls and the send button untouched. */
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn[aria-expanded="true"],
+body[data-xy-theme="default"] #xySidebar .xy-side-newchat-btn,
+body[data-xy-theme="default"] #xySidebar .xy-side-newchat-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-btn.active,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link:hover,
+body[data-xy-theme="default"] .xy-secret-tag,
+body[data-xy-theme="default"] .xy-secret-banner,
+body[data-xy-theme="default"] .xy-header-secret,
+body[data-xy-theme="default"] .xy-header-secret:hover,
+body[data-xy-theme="default"] .xy-ai-model-list button.selected {
+  background: #000000 !important;
+  border-color: #000000 !important;
+  box-shadow: none !important;
+}
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn[aria-expanded="true"],
+body[data-xy-theme="default"] #xySidebar .xy-side-newchat-btn,
+body[data-xy-theme="default"] #xySidebar .xy-side-newchat-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-btn.active,
+body[data-xy-theme="default"] .xy-header-secret,
+body[data-xy-theme="default"] .xy-header-secret:hover {
+  color: #ffffff !important;
+}
+body[data-xy-theme="default"] .xy-secret-tag,
+body[data-xy-theme="default"] .xy-secret-banner,
+body[data-xy-theme="default"] .xy-secret-banner strong {
+  color: #ffffff !important;
+}
+body[data-xy-theme="default"] .xy-ai-model-list button.selected strong:after {
+  color: #ffffff !important;
+}
+/* Keep #xyProfileTrigger / account options and #sendBtn unchanged. */
+</style>
