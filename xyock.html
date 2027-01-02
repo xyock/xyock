@@ -7778,7 +7778,7 @@ body[data-xy-theme="custom"] .xy-theme-scene{display:none!important}
 body[data-xy-theme="custom"] #xyThemeBackdrop{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .xy-theme-credit{margin-top:10px;color:#7f8ea2;font-size:10px;line-height:1.55}
 .xy-theme-credit a{color:#a8d9ff;text-decoration:underline;text-underline-offset:2px}
-.xy-theme-preview--default{background:linear-gradient(145deg,#ffffff 0%,#edf2f7 55%,#dfe7ef 100%);border:1px solid rgba(45,58,74,.16)}
+.xy-theme-preview--default{background:#fff!important;border:1px solid rgba(45,58,74,.12)}
 
 .xy-theme-preview--metro:after{inset:auto -5% 12px auto;width:58%;height:22px;border:2px solid #d5e0e9;border-radius:5px;background:linear-gradient(180deg,#c7d0d9,#6e7d8b 65%,#26394d);box-shadow:0 0 13px rgba(255,213,139,.5);transform:skewY(-8deg)}
 .xy-theme-preview--custom{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#162232 0 12px,#26364a 12px 24px);color:#d6edff;font-size:25px}
@@ -8737,6 +8737,84 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:hover {
   window.addEventListener("load", () => refresh(), {once:true});
 })();
 </script>
+
+<style id="xyock-default-flat-white-transparent-controls">
+/* Basic XYOCK: pure white canvas, no gradients or color washes. */
+html:has(body[data-xy-theme="default"]),
+html:has(body[data-xy-theme="default"]) body,
+body[data-xy-theme="default"],
+body[data-xy-theme="default"] #xyThemeBackdrop {
+  background: #fff !important;
+  background-color: #fff !important;
+  background-image: none !important;
+}
+body[data-xy-theme="default"] #xyThemeBackdrop::before,
+body[data-xy-theme="default"] #xyThemeBackdrop::after,
+body[data-xy-theme="default"] .xy-scene-overlay {
+  content: none !important;
+  display: none !important;
+  background: none !important;
+  background-image: none !important;
+}
+body[data-xy-theme="default"] .input-section {
+  background: #fff !important;
+  background-color: #fff !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-top-color: transparent !important;
+}
+/* The mobile/desktop menu rails have no colored panel behind their controls. */
+body[data-xy-theme="default"] #xySidebar,
+body[data-xy-theme="default"] #xyMenu,
+body[data-xy-theme="default"] #xyAccount,
+body[data-xy-theme="default"] #xyCodes,
+body[data-xy-theme="default"] #xyProjects,
+body[data-xy-theme="default"] #xyApiKeys {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+/* Outlined buttons: remove the button plate, border and surrounding shadow. */
+body[data-xy-theme="default"] button[data-xy-glass-outline="true"],
+body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:hover,
+body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+/* All button icons in the basic theme are black; SVG shapes follow currentColor. */
+body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) {
+  color: #000 !important;
+}
+body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) svg {
+  color: #000 !important;
+}
+body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) svg [stroke="currentColor"] {
+  stroke: #000 !important;
+}
+body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) svg [fill="currentColor"] {
+  fill: #000 !important;
+}
+body[data-xy-theme="default"] #xySidebar .xy-side-btn,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link,
+body[data-xy-theme="default"] #xyThemeFloatingButton {
+  color: #000 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+</style>
 </body>
 
 </html>
