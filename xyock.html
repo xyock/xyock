@@ -7770,15 +7770,15 @@ body.xy-theme-reduced-motion .xy-metro-train,body.xy-theme-reduced-motion .xy-me
 @media(max-width:620px){.xy-theme-modal{padding:10px}.xy-theme-dialog{padding:17px;max-height:90dvh;border-radius:19px}.xy-theme-grid{grid-template-columns:1fr;gap:8px}.xy-theme-choice{padding:8px;gap:11px}.xy-theme-preview{width:96px;height:62px;flex-basis:96px}}
 
 /* Default and custom-photo theme options. */
-body[data-xy-theme="default"]{--xy-theme-bg:#07140f;--xy-theme-panel:rgba(10,25,18,.9);--xy-theme-line:rgba(130,184,150,.17);--xy-theme-text:#edf4ee;--xy-theme-muted:#a0b5a6;--xy-theme-accent:#86b99a;--bg:#07140f;--panel:#0d2118;--line:rgba(130,184,150,.17);--text:#edf4ee;--muted:#a0b5a6;--accent:#86b99a}
-body[data-xy-theme="default"] #xyThemeBackdrop{background:radial-gradient(ellipse at 50% 0%,#173326 0,transparent 48%),linear-gradient(145deg,#07140f,#0c1d14 55%,#060e0a)}
+body[data-xy-theme="default"]{--xy-theme-bg:#ffffff;--xy-theme-panel:rgba(255,255,255,.76);--xy-theme-line:rgba(45,58,74,.16);--xy-theme-text:#1d2735;--xy-theme-muted:#667487;--xy-theme-accent:#526579;--bg:#ffffff;--panel:rgba(255,255,255,.84);--line:rgba(45,58,74,.16);--text:#1d2735;--muted:#667487;--accent:#526579;color-scheme:light}
+body[data-xy-theme="default"] #xyThemeBackdrop{background:#fff!important;background-image:none!important}
 body[data-xy-theme="default"] .xy-theme-scene{display:none!important}
 body[data-xy-theme="custom"]{--xy-theme-bg:#10151d;--xy-theme-panel:rgba(10,16,24,.84);--xy-theme-line:rgba(255,255,255,.2);--xy-theme-text:#f5f7fb;--xy-theme-muted:#d2d9e4;--xy-theme-accent:#9fe6ff;--bg:#10151d;--panel:#101820;--line:rgba(255,255,255,.2);--text:#f5f7fb;--muted:#d2d9e4;--accent:#9fe6ff}
 body[data-xy-theme="custom"] .xy-theme-scene{display:none!important}
 body[data-xy-theme="custom"] #xyThemeBackdrop{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important}
 .xy-theme-credit{margin-top:10px;color:#7f8ea2;font-size:10px;line-height:1.55}
 .xy-theme-credit a{color:#a8d9ff;text-decoration:underline;text-underline-offset:2px}
-.xy-theme-preview--default{background:radial-gradient(ellipse at 60% 0%,#244936,transparent 55%),linear-gradient(140deg,#07140f,#12271b)}
+.xy-theme-preview--default{background:linear-gradient(145deg,#ffffff 0%,#edf2f7 55%,#dfe7ef 100%);border:1px solid rgba(45,58,74,.16)}
 
 .xy-theme-preview--metro:after{inset:auto -5% 12px auto;width:58%;height:22px;border:2px solid #d5e0e9;border-radius:5px;background:linear-gradient(180deg,#c7d0d9,#6e7d8b 65%,#26394d);box-shadow:0 0 13px rgba(255,213,139,.5);transform:skewY(-8deg)}
 .xy-theme-preview--custom{display:grid;place-items:center;background:repeating-linear-gradient(135deg,#162232 0 12px,#26364a 12px 24px);color:#d6edff;font-size:25px}
@@ -8570,6 +8570,171 @@ html body header::after {
   }
 }
 </style>
+
+<style id="xyock-default-light-glass-theme">
+/* Default XYOCK: light neutral surfaces and a clean white composer area. */
+html:has(body[data-xy-theme="default"]) {
+  background: #fff !important;
+}
+body[data-xy-theme="default"] {
+  background: #fff !important;
+  color: #1d2735 !important;
+}
+body[data-xy-theme="default"] #xyThemeBackdrop {
+  background: #fff !important;
+  background-image: none !important;
+}
+body[data-xy-theme="default"] header {
+  background: rgba(255,255,255,.76) !important;
+  border-bottom: 1px solid rgba(45,58,74,.12) !important;
+  color: #1d2735 !important;
+  backdrop-filter: blur(22px) saturate(145%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(145%) !important;
+}
+body[data-xy-theme="default"] #xySidebar {
+  background: rgba(255,255,255,.72) !important;
+  border-right: 1px solid rgba(45,58,74,.13) !important;
+  color: #1d2735 !important;
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+}
+body[data-xy-theme="default"] #xyMenu,
+body[data-xy-theme="default"] #xyAccount,
+body[data-xy-theme="default"] #xyCodes,
+body[data-xy-theme="default"] #xyProjects,
+body[data-xy-theme="default"] #xyApiKeys {
+  background: rgba(255,255,255,.78) !important;
+  border-color: rgba(45,58,74,.14) !important;
+  color: #1d2735 !important;
+  backdrop-filter: blur(25px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(25px) saturate(150%) !important;
+}
+body[data-xy-theme="default"] .input-section {
+  background: #fff !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(45,58,74,.08) !important;
+}
+body[data-xy-theme="default"] .input-wrapper {
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid rgba(45,58,74,.16) !important;
+  box-shadow: 0 8px 28px rgba(28,39,53,.08), inset 0 1px 0 rgba(255,255,255,.9) !important;
+  backdrop-filter: blur(22px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(150%) !important;
+}
+body[data-xy-theme="default"] .input-wrapper:focus-within {
+  background: rgba(255,255,255,.88) !important;
+  border-color: rgba(82,101,121,.34) !important;
+}
+body[data-xy-theme="default"] #searchInput,
+body[data-xy-theme="default"] #searchInput::placeholder {
+  color: #1d2735 !important;
+}
+body[data-xy-theme="default"] #searchInput::placeholder {
+  color: #8491a1 !important;
+}
+body[data-xy-theme="default"] .welcome h1,
+body[data-xy-theme="default"] .chat-container,
+body[data-xy-theme="default"] .bubble,
+body[data-xy-theme="default"] .mode-indicator,
+body[data-xy-theme="default"] .logo {
+  color: #1d2735 !important;
+}
+body[data-xy-theme="default"] .welcome p {
+  color: #667487 !important;
+}
+/* Menus keep a translucent glass surface for every selected theme. */
+body[data-xy-theme] #xySidebar,
+body[data-xy-theme] #xyMenu,
+body[data-xy-theme] #xyAccount,
+body[data-xy-theme] #xyCodes,
+body[data-xy-theme] #xyProjects,
+body[data-xy-theme] #xyApiKeys {
+  backdrop-filter: blur(24px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(150%) !important;
+}
+</style>
+
+<style id="xyock-glass-outline-buttons">
+/* Applied only to buttons that have an actual visible border. */
+button[data-xy-glass-outline="true"] {
+  background-color: rgba(255,255,255,.14) !important;
+  background-image: none !important;
+  border-color: rgba(255,255,255,.36) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 7px 22px rgba(0,0,0,.08) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+}
+button[data-xy-glass-outline="true"]:hover {
+  background-color: rgba(255,255,255,.23) !important;
+  border-color: rgba(255,255,255,.54) !important;
+}
+body[data-xy-theme="default"] button[data-xy-glass-outline="true"] {
+  background-color: rgba(255,255,255,.48) !important;
+  border-color: rgba(55,70,90,.2) !important;
+  color: #263548 !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.92), 0 6px 20px rgba(28,39,53,.07) !important;
+}
+body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:hover {
+  background-color: rgba(248,250,253,.78) !important;
+  border-color: rgba(55,70,90,.32) !important;
+}
+</style>
+<script id="xyock-glass-outline-button-detection">
+(() => {
+  if (window.__xyockGlassOutlineDetectionInstalled) return;
+  window.__xyockGlassOutlineDetectionInstalled = true;
+
+  const excluded = "button.xy-theme-choice, button[data-xy-theme-choice]";
+  const hasVisibleBorder = (button) => {
+    const style = getComputedStyle(button);
+    return ["Top", "Right", "Bottom", "Left"].some((side) => {
+      const width = parseFloat(style["border" + side + "Width"]) || 0;
+      const borderStyle = style["border" + side + "Style"];
+      const color = style["border" + side + "Color"];
+      return width > 0 && borderStyle !== "none" && color !== "transparent" &&
+        !/rgba\\([^)]*,\\s*0\\s*\\)$/.test(color);
+    });
+  };
+
+  const refresh = (root = document) => {
+    const buttons = [];
+    if (root instanceof Element && root.matches("button")) buttons.push(root);
+    root.querySelectorAll?.("button").forEach((button) => buttons.push(button));
+    buttons.forEach((button) => {
+      if (button.matches(excluded)) {
+        button.removeAttribute("data-xy-glass-outline");
+        return;
+      }
+      const shouldApply = hasVisibleBorder(button);
+      if (shouldApply && button.getAttribute("data-xy-glass-outline") !== "true") {
+        button.setAttribute("data-xy-glass-outline", "true");
+      } else if (!shouldApply && button.hasAttribute("data-xy-glass-outline")) {
+        button.removeAttribute("data-xy-glass-outline");
+      }
+    });
+  };
+
+  refresh();
+  const observer = new MutationObserver((records) => {
+    let needsRefresh = false;
+    for (const record of records) {
+      if (record.type === "childList" || record.attributeName === "class" ||
+          record.attributeName === "style" || record.attributeName === "data-xy-theme") {
+        needsRefresh = true;
+        break;
+      }
+    }
+    if (needsRefresh) refresh();
+  });
+  observer.observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["class", "style", "data-xy-theme"]
+  });
+  window.addEventListener("load", () => refresh(), {once:true});
+})();
+</script>
 </body>
 
 </html>
