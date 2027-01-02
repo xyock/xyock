@@ -9140,3 +9140,45 @@ body[data-xy-theme="default"] #xyMenu .xy-menu-link.xy-voice-menu-link * {
   sync();
 })();
 </script>
+
+<style id="xy-menu-and-popup-scroll">
+/* Keep the drawer itself scrollable while its account footer remains anchored. */
+#xyMenu.xy-screen,
+#xyMenu.xy-screen.open {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+#xyMenu .xy-menu-list {
+  min-height: 0 !important;
+  max-height: calc(100dvh - 190px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+/* Long menus and dialogs scroll inside their own surface, not the page behind. */
+#xyAiModelPopover,
+#xyReasoningPopover,
+#xyConversationSearch,
+#xySidebarLanguagePopover,
+#xyMenu .xy-profile-popover,
+.xy-profile-dialog,
+.xy-profile-backdrop,
+#pluginModal .modal-content,
+#historyModal .modal-content,
+#loginModal .modal-content,
+#xyMenu .xy-menu-popover {
+  max-height: min(78dvh, 720px) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+}
+#xyReasoningPopover { box-sizing: border-box; }
+#xyMenu .xy-menu-footer { touch-action: pan-y; }
+</style>
