@@ -8483,14 +8483,46 @@ html body header::after {
 
     if (target.closest("#xyMenu .xy-menu-list")) return;
 
-    // Keep normal typing, taps and native form controls available.
-    // Their touch gestures must not turn into page or chat scrolling.
-    if (target.closest("input, textarea, select, [contenteditable='true']")) return;
-
+    // Only the mobile menu list may scroll by touch. Taps and typing still
+    // work normally; preventing touchmove does not block focus or key input.
     event.preventDefault();
   }, {capture:true, passive:false});
 })();
 </script>
+
+<style id="xyock-mobile-chat-touch-freeze-final">
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  /* The chat is a fixed display area on mobile, not a finger-scroll surface.
+     Programmatic scrollTop updates from new messages remain available. */
+  html body #chat.chat-container {
+    position: relative !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: hidden !important;
+    overflow-y: hidden !important;
+    overscroll-behavior: none !important;
+    -webkit-overflow-scrolling: auto !important;
+    touch-action: none !important;
+    transform: none !important;
+  }
+  html body #chat.chat-container * {
+    overscroll-behavior: none !important;
+  }
+  html body > header,
+  html body .input-section {
+    flex-shrink: 0 !important;
+    transform: none !important;
+  }
+  #xyMenu .xy-menu-list {
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+  }
+}
+</style>
 </body>
 
 </html>
