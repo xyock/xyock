@@ -9090,3 +9090,35 @@ body[data-xy-theme="default"] #xyMenu .xy-menu-link.xy-voice-menu-link * {
 </body>
 
 </html>
+
+
+<style id="xy-mobile-popup-layer-and-user-bubble">
+/* On mobile, dialogs and anchored popovers must remain above the open navigation drawer. */
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  .modal,
+  #xySidebarLanguagePopover,
+  #xyReasoningPopover,
+  #xyAiModelPopover,
+  #xyConversationSearch,
+  .xy-file-viewer-panel,
+  .xy-profile-popover {
+    z-index: 200300 !important;
+  }
+  /* The drawer backdrop must not dim or intercept an active dialog/popover. */
+  #xyMenu.xy-screen,
+  #xyMenu.xy-screen.open {
+    z-index: 100120 !important;
+  }
+}
+/* The user's own messages use a consistent black bubble with white text in every theme. */
+#chat .message.user > .bubble,
+body.xy-light #chat .message.user > .bubble {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #242424 !important;
+}
+#chat .message.user > .bubble *,
+body.xy-light #chat .message.user > .bubble * {
+  color: #ffffff !important;
+}
+</style>
