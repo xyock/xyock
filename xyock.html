@@ -5763,6 +5763,16 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
    const id=target.id;
    if(id==="xyMenuOpen"){
      event.preventDefault();event.stopImmediatePropagation();
+     const viewport=window.visualViewport;
+     const keyboardOpen=!!viewport && (window.innerHeight-viewport.height)>140;
+     if(keyboardOpen){
+       menuPanel?.classList.remove("open");
+       document.body.classList.remove("xy-desktop-menu-open");
+       menuToggle?.setAttribute("aria-expanded","false");
+       menuToggle?.setAttribute("aria-label","메뉴 열기");
+       if(menuToggle)menuToggle.title="메뉴 열기";
+       return;
+     }
      const opened=!!menuPanel&&!menuPanel.classList.contains("open");
      if(menuPanel)menuPanel.classList.toggle("open",opened);
      menuToggle?.setAttribute("aria-expanded",String(opened));
@@ -9093,32 +9103,40 @@ body[data-xy-theme="default"] #xyMenu .xy-menu-link.xy-voice-menu-link * {
 
 
 <style id="xy-mobile-popup-layer-and-user-bubble">
-/* On mobile, dialogs and anchored popovers must remain above the open navigation drawer. */
-@media (max-width: 640px), (hover: none) and (pointer: coarse) {
-  .modal,
-  #xySidebarLanguagePopover,
-  #xyReasoningPopover,
-  #xyAiModelPopover,
-  #xyConversationSearch,
-  .xy-file-viewer-panel,
-  .xy-profile-popover {
+/* Keep mobile sidebar controls and their popovers above the expanded drawer. */
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  #xySidebar { z-index: 200200 !important; }
+  #xyMenu.xy-screen, #xyMenu.xy-screen.open { z-index: 100120 !important; }
+  #xyAiModelPopover, #xyReasoningPopover, #xyConversationSearch,
+  #xySidebarLanguagePopover, .xy-file-viewer-panel, .xy-profile-popover,
+  .modal, #pluginModal, #historyModal, #loginModal {
     z-index: 200300 !important;
   }
-  /* The drawer backdrop must not dim or intercept an active dialog/popover. */
-  #xyMenu.xy-screen,
-  #xyMenu.xy-screen.open {
-    z-index: 100120 !important;
-  }
 }
-/* The user's own messages use a consistent black bubble with white text in every theme. */
-#chat .message.user > .bubble,
-body.xy-light #chat .message.user > .bubble {
-  background: #000000 !important;
-  color: #ffffff !important;
-  border: 1px solid #242424 !important;
-}
-#chat .message.user > .bubble *,
-body.xy-light #chat .message.user > .bubble * {
-  color: #ffffff !important;
-}
+/* Do not let the expanded drawer remain open if the iOS keyboard appears. */
 </style>
+
+<script id="xyock-close-menu-on-mobile-keyboard">
+(() => {
+  if (window.__xyockCloseMenuOnKeyboardInstalled) return;
+  window.__xyockCloseMenuOnKeyboardInstalled = true;
+  const sync = () => {
+    const viewport = window.visualViewport;
+    const mobile = window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
+    const keyboardOpen = mobile && viewport && (window.innerHeight - viewport.height) > 140;
+    if (!keyboardOpen) return;
+    const menu = document.getElementById("xyMenu");
+    if (menu?.classList.contains("open")) {
+      menu.classList.remove("open");
+      document.body.classList.remove("xy-desktop-menu-open");
+      const trigger = document.getElementById("xyMenuOpen");
+      trigger?.setAttribute("aria-expanded", "false");
+      trigger?.setAttribute("aria-label", "메뉴 열기");
+      if (trigger) trigger.title = "메뉴 열기";
+    }
+  };
+  window.visualViewport?.addEventListener("resize", sync, {passive:true});
+  window.visualViewport?.addEventListener("scroll", sync, {passive:true});
+  sync();
+})();
+</script>
