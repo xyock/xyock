@@ -8550,10 +8550,35 @@ html body header::after {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
-    if (target.closest("#xyMenu .xy-menu-list, #chat.chat-container")) return;
+    // Allow native iOS scrolling inside every app-owned scroll surface.
+    // The previous handler only exempted the menu list and chat, so it
+    // cancelled touchmove inside login, model, reasoning and other popups.
+    const scrollSurface = target.closest([
+      "#xyMenu",
+      "#xyMenu .xy-menu-list",
+      "#xyMenu .xy-profile-popover",
+      "#chat.chat-container",
+      ".modal.show",
+      ".modal.show .modal-content",
+      "#xyProfileBackdrop",
+      "#xyProfileBackdrop .xy-profile-dialog",
+      "#xyAiModelPopover",
+      "#xyAiModelList",
+      "#xyReasoningPopover",
+      "#xyConversationSearch",
+      "#xyConversationSearchResults",
+      "#xyAccount.xy-screen.open",
+      "#xyCodes.xy-screen.open",
+      "#xyProjects.xy-screen.open",
+      "#xyApiKeys.xy-screen.open",
+      ".xy-file-viewer-panel",
+      ".xy-profile-popover"
+    ].join(","));
 
-    // Only the mobile menu list may scroll by touch. Taps and typing still
-    // work normally; preventing touchmove does not block focus or key input.
+    if (scrollSurface) return;
+
+    // Prevent only background-page movement; never cancel gestures inside
+    // menus, dialogs, popovers, or other explicitly scrollable surfaces.
     event.preventDefault();
   }, {capture:true, passive:false});
 })();
