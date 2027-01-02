@@ -9039,6 +9039,46 @@ select,
   }
 }
 </style>
+
+<style id="xyock-menu-text-contrast-final">
+/* Default light menu: fix muted legacy text colors in both theme state systems.
+   Keep the dedicated voice action, colored tags and icon artwork unchanged. */
+body.xy-light #xyMenu .xy-chats-heading,
+body.xy-light #xyMenu .xy-chats-empty,
+body.xy-light #xyMenu .xy-chat-row,
+body.xy-light #xyMenu .xy-chat-open,
+body.xy-light #xyMenu .xy-nav-label,
+body.xy-light #xyMenu .xy-menu-link:not(.xy-voice-menu-link),
+body.xy-light #xyMenu .xy-menu-link:not(.xy-voice-menu-link) :not(svg):not(path),
+body[data-xy-theme="default"] #xyMenu .xy-chats-heading,
+body[data-xy-theme="default"] #xyMenu .xy-chats-empty,
+body[data-xy-theme="default"] #xyMenu .xy-chat-row,
+body[data-xy-theme="default"] #xyMenu .xy-chat-open,
+body[data-xy-theme="default"] #xyMenu .xy-nav-label,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link:not(.xy-voice-menu-link),
+body[data-xy-theme="default"] #xyMenu .xy-menu-link:not(.xy-voice-menu-link) :not(svg):not(path) {
+  color: #000 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-text-fill-color: #000 !important;
+}
+body.xy-light #xyMenu .xy-menu-link:not(.xy-voice-menu-link) svg,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link:not(.xy-voice-menu-link) svg {
+  color: revert !important;
+  -webkit-text-fill-color: initial !important;
+}
+body.xy-light #xyMenu .xy-secret-tag,
+body.xy-light #xyMenu .xy-api-menu-sparkle,
+body.xy-light #xyMenu .xy-menu-link.xy-voice-menu-link,
+body.xy-light #xyMenu .xy-menu-link.xy-voice-menu-link *,
+body[data-xy-theme="default"] #xyMenu .xy-secret-tag,
+body[data-xy-theme="default"] #xyMenu .xy-api-menu-sparkle,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link.xy-voice-menu-link,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link.xy-voice-menu-link * {
+  -webkit-text-fill-color: currentColor !important;
+}
+</style>
+
 </body>
 
 </html>
