@@ -8133,9 +8133,9 @@ html {
   const root = document.documentElement;
   const isMobileViewport = () =>
     window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
+
   let layoutHeight = Math.max(window.innerHeight || 0, root.clientHeight || 0);
   let lastHeight = "";
-  let lastTop = "";
 
   const isKeyboardFieldFocused = () => {
     const active = document.activeElement;
@@ -8149,9 +8149,7 @@ html {
   const update = () => {
     if (!isMobileViewport()) {
       root.style.setProperty("--xy-vv-height", "100dvh");
-      root.style.setProperty("--xy-vv-top", "0px");
       lastHeight = "100dvh";
-      lastTop = "0px";
       return;
     }
 
@@ -8161,33 +8159,33 @@ html {
 
     if (!focused) layoutHeight = currentLayoutHeight || layoutHeight;
 
-    let height = viewport ? viewport.height : currentLayoutHeight;
-    let top = 0;
+    const viewportHeight = viewport ? viewport.height : currentLayoutHeight;
+    const keyboardOpen = !!viewport && focused &&
+      viewportHeight < layoutHeight - 90;
 
-    if (viewport && focused && viewport.height < layoutHeight - 90) {
-      // Match the app shell to the visible area above the software keyboard.
-      // Keep the shell aligned with Safari's visual viewport if Safari pans it.
-      top = Math.max(0, viewport.offsetTop || 0);
-    }
+    // Keep body top fixed at zero. Use offsetTop only to calculate the visible
+    // lower edge while the keyboard is open, so a swipe cannot move the shell.
+    const visibleBottom = keyboardOpen
+      ? viewportHeight + Math.max(0, viewport.offsetTop || 0)
+      : viewportHeight;
 
-    height = Math.round(Math.max(1, height || currentLayoutHeight));
-    top = Math.round(top);
+    // A 2px overlap prevents fractional Safari viewport rounding from exposing
+    // a thin strip of the page background below the composer.
+    const height = Math.ceil(Math.max(1, visibleBottom || currentLayoutHeight)) + 2;
     const heightValue = height + "px";
-    const topValue = top + "px";
 
     if (heightValue !== lastHeight) {
       root.style.setProperty("--xy-vv-height", heightValue);
       lastHeight = heightValue;
     }
-    if (topValue !== lastTop) {
-      root.style.setProperty("--xy-vv-top", topValue);
-      lastTop = topValue;
-    }
   };
 
   const scheduleUpdate = () => requestAnimationFrame(update);
+
+  // Recalculate for keyboard open/close and true viewport-size changes only.
+  // Deliberately do not listen to visualViewport.scroll: chat gestures must
+  // never move or resize the fixed app shell or make the menu button flicker.
   window.visualViewport?.addEventListener("resize", scheduleUpdate, {passive:true});
-  window.visualViewport?.addEventListener("scroll", scheduleUpdate, {passive:true});
   window.addEventListener("resize", scheduleUpdate, {passive:true});
   window.addEventListener("orientationchange", () => {
     setTimeout(() => {
@@ -8195,10 +8193,19 @@ html {
         layoutHeight = Math.max(window.innerHeight || 0, root.clientHeight || 0);
       }
       scheduleUpdate();
-    }, 120);
+    }, 160);
   }, {passive:true});
-  document.addEventListener("focusin", scheduleUpdate, true);
-  document.addEventListener("focusout", () => setTimeout(scheduleUpdate, 120), true);
+
+  document.addEventListener("focusin", () => {
+    scheduleUpdate();
+    setTimeout(scheduleUpdate, 100);
+    setTimeout(scheduleUpdate, 240);
+  }, true);
+  document.addEventListener("focusout", () => {
+    setTimeout(scheduleUpdate, 100);
+    setTimeout(scheduleUpdate, 260);
+  }, true);
+
   update();
 })();
 </script>
@@ -8249,7 +8256,7 @@ html body header::after {
   }
   body {
     position: fixed !important;
-    top: var(--xy-vv-top, 0px) !important;
+    top: 0 !important;
     right: 0 !important;
     bottom: auto !important;
     left: 0 !important;
@@ -8373,6 +8380,41 @@ html body header::after {
 }
 </style>
 
+<style id="xyock-mobile-menu-button-stability">
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  #xySidebar {
+    position: fixed !important;
+    top: 0 !important;
+    right: auto !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    z-index: 10020 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+    contain: none !important;
+  }
+  #xySidebar #xyMenuOpen {
+    position: fixed !important;
+    top: calc(env(safe-area-inset-top, 0px) + 10px) !important;
+    left: 10px !important;
+    z-index: 10060 !important;
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: translate3d(0, 0, 0) !important;
+    backface-visibility: hidden !important;
+    will-change: transform !important;
+  }
+  body:not(:has(#xyMenu.open)) #xySidebar #xyMenuOpen {
+    visibility: visible !important;
+    opacity: 1 !important;
+  }
+}
+</style>
 <script id="xyock-mobile-chat-scroll-guard">
 (() => {
   if (window.__xyockMobileChatScrollGuardInstalled) return;
