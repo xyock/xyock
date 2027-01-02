@@ -286,105 +286,115 @@
     .section-content p { line-height: 1.6; color: var(--muted); margin: 0; }
     #descriptionText { line-height: 1.6; color: var(--muted); margin: 0; }
 
-    /* GitHub / Supabase 푸터 */
-    .home-footer {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 28px;
-      padding: 20px var(--pad);
-      border-top: 1px solid var(--line);
-      background: var(--panel);
+    /* XYOCK multi-column footer */
+    .site-footer {
+      display: grid;
+      grid-template-columns: minmax(250px, 1.8fr) repeat(3, minmax(115px, 1fr));
+      gap: clamp(28px, 4vw, 64px);
+      padding: 42px max(var(--pad), calc((100vw - 1160px) / 2)) 38px;
+      border-top: 1px solid #263645;
+      background: #101b27;
+      color: #dce3e9;
     }
-    .home-footer a {
-      display: flex;
+    .footer-brand { max-width: 380px; }
+    .footer-brand-home {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      color: #fff;
+      gap: 13px;
+      color: #c9d1d9;
       text-decoration: none;
     }
-    .home-footer svg { width: 32px; height: 32px; display: block; flex: 0 0 32px; object-fit: contain; color: #fff; }
-    .home-footer span { font-size: 0.95em; font-weight: 300; letter-spacing: 0.5px; color: var(--muted); }
-    .home-footer a:hover span { color: #ccc; }
+    .footer-brand-logo {
+      display: block;
+      width: 48px;
+      height: 48px;
+      object-fit: contain;
+    }
+    .footer-brand-name {
+      color: #dce3e9;
+      font-size: 1.7rem;
+      font-weight: 650;
+      letter-spacing: .13em;
+    }
+    .footer-brand-description {
+      margin: 22px 0 0;
+      color: #a1acb8;
+      font-size: .82rem;
+      line-height: 1.75;
+    }
+    .footer-legal {
+      margin-top: 18px;
+      color: #7f8b98;
+      font-size: .73rem;
+      line-height: 1.65;
+    }
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 22px;
+    }
+    .footer-socials a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #9ba8b5;
+      font-size: .8rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color .18s ease, transform .18s ease;
+    }
+    .footer-socials a:hover {
+      color: #fff;
+      transform: translateY(-2px);
+    }
+    .footer-socials svg { width: 21px; height: 21px; flex: 0 0 21px; }
+    .footer-column { min-width: 0; }
+    .footer-column h3 {
+      margin: 7px 0 20px;
+      color: #d1d8df;
+      font-size: .92rem;
+      font-weight: 750;
+      letter-spacing: .055em;
+    }
+    .footer-column a {
+      display: block;
+      width: fit-content;
+      margin: 0 0 15px;
+      color: #8996a3;
+      font-size: .82rem;
+      line-height: 1.45;
+      text-decoration: none;
+      transition: color .18s ease, transform .18s ease;
+    }
+    .footer-column a:hover {
+      color: #fff;
+      transform: translateX(3px);
+    }
+    @media (max-width: 900px) {
+      .site-footer {
+        grid-template-columns: minmax(220px, 1.4fr) repeat(2, minmax(120px, 1fr));
+        row-gap: 36px;
+      }
+      .footer-brand { grid-column: 1 / -1; max-width: 560px; }
+    }
+    @media (max-width: 560px) {
+      .site-footer {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 22px;
+        padding: 32px 22px 30px;
+      }
+      .footer-brand { grid-column: 1 / -1; }
+      .footer-brand-logo { width: 42px; height: 42px; }
+      .footer-brand-name { font-size: 1.5rem; }
+      .footer-column h3 { margin-bottom: 15px; font-size: .82rem; }
+      .footer-column a { margin-bottom: 13px; font-size: .78rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .footer-socials a, .footer-column a { transition: none; }
+    }
     .home-link { cursor: pointer; }
-    .copyright {
-      position: relative;
-      isolation: isolate;
-      overflow: hidden;
-      padding: 54px var(--pad) 26px;
-      border-top: 1px solid var(--line);
-      background:
-        radial-gradient(ellipse at 50% 0%, rgba(74, 190, 135, .13), transparent 52%),
-        linear-gradient(180deg, #111713 0%, var(--panel) 72%);
-      text-align: center;
-    }
-    .copyright::before {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      top: -100px;
-      left: 50%;
-      width: min(620px, 90vw);
-      height: 180px;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: rgba(75, 220, 155, .08);
-      filter: blur(65px);
-      pointer-events: none;
-    }
-    .copyright-kicker {
-      margin-bottom: 14px;
-      color: #8ddbb5;
-      font-size: .68rem;
-      font-weight: 700;
-      letter-spacing: .28em;
-      text-transform: uppercase;
-    }
-    .copyright-brand {
-      margin: 0;
-      background: linear-gradient(110deg, #ffffff 12%, #b4f4d2 48%, #6edba8 82%);
-      background-clip: text;
-      -webkit-background-clip: text;
-      color: transparent;
-      font-size: clamp(2.7rem, 7vw, 5rem);
-      font-weight: 300;
-      letter-spacing: .18em;
-      line-height: 1.05;
-      text-indent: .18em;
-      text-shadow: 0 8px 38px rgba(91, 224, 163, .10);
-    }
-    .copyright-tagline {
-      margin-top: 16px;
-      color: #e7eee9;
-      font-size: clamp(1rem, 2.3vw, 1.25rem);
-      font-weight: 400;
-      letter-spacing: .025em;
-    }
-    .copyright-description {
-      max-width: 520px;
-      margin: 10px auto 0;
-      color: #8d9991;
-      font-size: .88rem;
-      line-height: 1.8;
-      font-weight: 300;
-    }
-    .copyright-divider {
-      width: min(460px, 72%);
-      height: 1px;
-      margin: 32px auto 18px;
-      background: linear-gradient(90deg, transparent, rgba(122, 229, 179, .42), transparent);
-    }
-    .copyright-legal {
-      color: #737d76;
-      font-size: .74rem;
-      letter-spacing: .06em;
-    }
-    @media (max-width: 480px) {
-      .copyright { padding: 42px 18px 22px; }
-      .copyright-kicker { font-size: .6rem; }
-      .copyright-description { font-size: .8rem; }
-      .copyright-divider { margin-top: 26px; }
-    }
 
     /* Python 편집기 */
     .pad { padding: 40px 50px; }
@@ -615,24 +625,47 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
         </button>
         <div id="notice" class="section-content"><p id="noticeText">xyock is for making code not for advanced projects.</p></div>
       </div>
-      <footer class="home-footer">
-        <a href="https://github.com" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.72 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-          <span>GitHub</span>
-        </a>
-        <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" aria-label="Supabase">
-          <svg viewBox="0 0 109 113" width="32" height="33.18" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M63.708 110.284c3.806 4.072 10.25 1.137 10.892-4.932l7.033-75.471H109L63.708 110.284Z" fill="#3ECF8E"/><path d="M63.708 2.872C59.902-1.2 53.116-1.2 52.115 4.932L45.082 80.403H0L63.708 2.872Z" fill="#3ECF8E" opacity="0.7"/></svg>
-          <span>Supabase</span>
-        </a>
+      <footer class="site-footer" aria-label="XYOCK site footer">
+        <div class="footer-brand">
+          <a class="footer-brand-home home-link" href="#home" aria-label="XYOCK homepage">
+            <img class="footer-brand-logo" src="logo.png" alt="" />
+            <span class="footer-brand-name">XYOCK</span>
+          </a>
+          <p class="footer-brand-description">A focused space for learning, writing, and building code. Bring your ideas, explore what is possible, and create something meaningful.</p>
+          <p class="footer-legal">© 2027 XYOCK. All rights reserved.<br />XYOCK is an independent AI workspace project.</p>
+          <div class="footer-socials">
+            <a href="https://github.com/xyock/xyock" target="_blank" rel="noopener noreferrer" aria-label="XYOCK on GitHub">
+              <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.82 1.23.82.72 1.21 1.87.86 2.33.66.07-.52.28-.86.51-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              GitHub
+            </a>
+            <a href="https://supabase.com" target="_blank" rel="noopener noreferrer" aria-label="Supabase">
+              <svg viewBox="0 0 109 113" fill="none" aria-hidden="true"><path d="M63.708 110.284c3.806 4.072 10.25 1.137 10.892-4.932l7.033-75.471H109L63.708 110.284Z" fill="#3ECF8E"/><path d="M63.708 2.872C59.902-1.2 53.116-1.2 52.115 4.932L45.082 80.403H0L63.708 2.872Z" fill="#3ECF8E" opacity=".7"/></svg>
+              Supabase
+            </a>
+          </div>
+        </div>
+
+        <nav class="footer-column" aria-label="XYOCK">
+          <h3>XYOCK</h3>
+          <a href="/">Home</a>
+          <a href="/xyock.html">Open XYOCK</a>
+          <a href="/download.html">Download XYOCK</a>
+        </nav>
+
+        <nav class="footer-column" aria-label="Developers">
+          <h3>DEVELOPERS</h3>
+          <a href="/api">API &amp; Developers</a>
+          <a href="https://github.com/xyock/xyock" target="_blank" rel="noopener noreferrer">Source Code</a>
+          <a href="https://github.com/xyock/xyock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
+        </nav>
+
+        <nav class="footer-column" aria-label="More">
+          <h3>MORE</h3>
+          <a href="/xyock.html?open=account">My Account</a>
+          <a href="/download.html">Get XYOCK</a>
+          <a href="#home">Back to Top</a>
+        </nav>
       </footer>
-      <div class="copyright">
-        <div class="copyright-kicker">A SPACE TO THINK · CREATE · BUILD</div>
-        <h2 class="copyright-brand">XYOCK</h2>
-        <p class="copyright-tagline">Turn your ideas into something real.</p>
-        <p class="copyright-description">From the first spark of an idea to the code that brings it to life, make room for curiosity, creativity, and what comes next.</p>
-        <div class="copyright-divider" aria-hidden="true"></div>
-        <div class="copyright-legal">© 2027 XYOCK. All rights reserved.</div>
-      </div>
     </section>
 
     <section class="view pad" id="viewPython">
