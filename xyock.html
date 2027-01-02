@@ -8446,55 +8446,7 @@ html body header::after {
   }
 }
 </style>
-<script id="xyock-mobile-chat-scroll-guard">
-(() => {
-  if (window.__xyockMobileChatScrollGuardInstalled) return;
-  window.__xyockMobileChatScrollGuardInstalled = true;
 
-  const chat = document.getElementById("chat");
-  if (!chat) return;
-
-  let startX = 0;
-  let startY = 0;
-  let tracking = false;
-
-  chat.addEventListener("touchstart", event => {
-    if (event.touches.length !== 1) {
-      tracking = false;
-      return;
-    }
-    startX = event.touches[0].clientX;
-    startY = event.touches[0].clientY;
-    tracking = true;
-  }, {passive:true});
-
-  chat.addEventListener("touchmove", event => {
-    if (!tracking || event.touches.length !== 1) return;
-
-    const touch = event.touches[0];
-    const deltaX = touch.clientX - startX;
-    const deltaY = touch.clientY - startY;
-
-    // Preserve horizontal code-block gestures.
-    if (Math.abs(deltaX) > Math.abs(deltaY) || Math.abs(deltaY) < 2) return;
-
-    const maxScroll = Math.max(0, chat.scrollHeight - chat.clientHeight);
-    const atTop = chat.scrollTop <= 1;
-    const atBottom = chat.scrollTop >= maxScroll - 1;
-    const pullingPastTop = atTop && deltaY > 0;
-    const pushingPastBottom = atBottom && deltaY < 0;
-    const chatCannotScroll = maxScroll <= 1;
-
-    // Never let an edge swipe escape the chat and move the page behind it.
-    if (event.cancelable && (pullingPastTop || pushingPastBottom || chatCannotScroll)) {
-      event.preventDefault();
-    }
-  }, {passive:false});
-
-  chat.addEventListener("touchend", () => { tracking = false; }, {passive:true});
-  chat.addEventListener("touchcancel", () => { tracking = false; }, {passive:true});
-})();
-</script>
 
 <script id="xyock-mobile-background-freeze">
 (() => {
@@ -8512,7 +8464,7 @@ html body header::after {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
 
-    if (target.closest("#xyMenu .xy-menu-list")) return;
+    if (target.closest("#xyMenu .xy-menu-list, #chat.chat-container")) return;
 
     // Only the mobile menu list may scroll by touch. Taps and typing still
     // work normally; preventing touchmove does not block focus or key input.
@@ -8521,39 +8473,7 @@ html body header::after {
 })();
 </script>
 
-<style id="xyock-mobile-chat-touch-freeze-final">
-@media (max-width: 820px), (hover: none) and (pointer: coarse) {
-  /* The chat is a fixed display area on mobile, not a finger-scroll surface.
-     Programmatic scrollTop updates from new messages remain available. */
-  html body #chat.chat-container {
-    position: relative !important;
-    flex: 1 1 0% !important;
-    min-height: 0 !important;
-    height: auto !important;
-    max-height: none !important;
-    overflow: hidden !important;
-    overflow-y: hidden !important;
-    overscroll-behavior: none !important;
-    -webkit-overflow-scrolling: auto !important;
-    touch-action: none !important;
-    transform: none !important;
-  }
-  html body #chat.chat-container * {
-    overscroll-behavior: none !important;
-  }
-  html body > header,
-  html body .input-section {
-    flex-shrink: 0 !important;
-    transform: none !important;
-  }
-  #xyMenu .xy-menu-list {
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-    -webkit-overflow-scrolling: touch !important;
-    touch-action: pan-y !important;
-  }
-}
-</style>
+
 
 <style id="xyock-mobile-chat-only-keyboard-adjustment">
 @media (max-width: 820px), (hover: none) and (pointer: coarse) {
@@ -8562,6 +8482,11 @@ html body header::after {
   /* Only the chat panel loses the keyboard's height. */
   html body #chat.chat-container {
     margin-bottom: var(--xy-chat-keyboard-inset, 0px) !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
     transition: none !important;
   }
   html body .input-section {
@@ -8815,6 +8740,131 @@ body[data-xy-theme="default"] #xyThemeFloatingButton {
   box-shadow: none !important;
 }
 </style>
+
+<style id="xyock-soft-glass-header-controls">
+/* Transparent, quiet controls. Keep contrast appropriate to the selected theme. */
+#loginBtn,
+#xyHeaderSecretChat,
+#xySidebar #xyMenuOpen,
+#loginBtn:hover,
+#loginBtn:focus,
+#loginBtn:active,
+#xyHeaderSecretChat:hover,
+#xyHeaderSecretChat:focus,
+#xyHeaderSecretChat:active,
+#xySidebar #xyMenuOpen:hover,
+#xySidebar #xyMenuOpen:focus,
+#xySidebar #xyMenuOpen:active {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  outline-color: transparent !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+#loginBtn,
+#xyHeaderSecretChat,
+#xySidebar #xyMenuOpen {
+  color: #e2e5e8 !important;
+  transition: transform 520ms cubic-bezier(.18,1.18,.3,1), color 180ms ease !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+#xyHeaderSecretChat svg,
+#xySidebar #xyMenuOpen svg,
+#xySidebar #xyMenuOpen .xy-side-menu-glyph {
+  color: currentColor !important;
+  stroke: currentColor !important;
+  fill: none !important;
+  filter: none !important;
+  text-shadow: none !important;
+}
+#xySidebar #xyMenuOpen img {
+  filter: none !important;
+}
+/* Basic white theme needs dark neutral icons for visible contrast. */
+body[data-xy-theme="default"] #loginBtn,
+body[data-xy-theme="default"] #xyHeaderSecretChat,
+body[data-xy-theme="default"] #xySidebar #xyMenuOpen {
+  color: #424a53 !important;
+}
+body[data-xy-theme="default"] #xyHeaderSecretChat svg,
+body[data-xy-theme="default"] #xySidebar #xyMenuOpen svg,
+body[data-xy-theme="default"] #xySidebar #xyMenuOpen .xy-side-menu-glyph {
+  color: #424a53 !important;
+  stroke: #424a53 !important;
+}
+/* The touch response follows the finger by less than one pixel. */
+@media (hover: none) and (pointer: coarse) {
+  #loginBtn,
+  #xyHeaderSecretChat,
+  #xySidebar #xyMenuOpen {
+    touch-action: manipulation !important;
+    will-change: transform;
+  }
+  #loginBtn.xy-soft-glass-holding,
+  #xyHeaderSecretChat.xy-soft-glass-holding,
+  #xySidebar #xyMenuOpen.xy-soft-glass-holding {
+    transform: translate3d(var(--xy-glass-x, 0px), var(--xy-glass-y, 0px), 0) scale(.998) !important;
+    transition: transform 90ms ease-out !important;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  #loginBtn:hover,
+  #xyHeaderSecretChat:hover,
+  #xySidebar #xyMenuOpen:hover {
+    transform: translateY(-.35px) scale(.999) !important;
+  }
+}
+</style>
+<script id="xyock-soft-glass-header-controls">
+(() => {
+  if (window.__xyockSoftGlassControlsInstalled) return;
+  window.__xyockSoftGlassControlsInstalled = true;
+
+  const selector = "#loginBtn, #xyHeaderSecretChat, #xySidebar #xyMenuOpen";
+  let active = null;
+  let pointerId = null;
+  let startX = 0;
+  let startY = 0;
+
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType !== "touch" || !event.isPrimary) return;
+    const button = event.target instanceof Element ? event.target.closest(selector) : null;
+    if (!button) return;
+    active = button;
+    pointerId = event.pointerId;
+    startX = event.clientX;
+    startY = event.clientY;
+    button.classList.add("xy-soft-glass-holding");
+    button.style.setProperty("--xy-glass-x", "0px");
+    button.style.setProperty("--xy-glass-y", "0px");
+  }, {capture:true, passive:true});
+
+  document.addEventListener("pointermove", (event) => {
+    if (!active || event.pointerId !== pointerId) return;
+    const dx = Math.max(-0.75, Math.min(0.75, (event.clientX - startX) * 0.045));
+    const dy = Math.max(-0.75, Math.min(0.75, (event.clientY - startY) * 0.045));
+    active.style.setProperty("--xy-glass-x", dx.toFixed(2) + "px");
+    active.style.setProperty("--xy-glass-y", dy.toFixed(2) + "px");
+  }, {capture:true, passive:true});
+
+  const release = (event) => {
+    if (!active || (event && event.pointerId !== pointerId)) return;
+    const button = active;
+    active = null;
+    pointerId = null;
+    button.style.setProperty("--xy-glass-x", "0px");
+    button.style.setProperty("--xy-glass-y", "0px");
+    button.classList.remove("xy-soft-glass-holding");
+  };
+  document.addEventListener("pointerup", release, {capture:true, passive:true});
+  document.addEventListener("pointercancel", release, {capture:true, passive:true});
+})();
+</script>
 </body>
 
 </html>
