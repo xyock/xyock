@@ -8691,8 +8691,10 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:hover {
       const width = parseFloat(style["border" + side + "Width"]) || 0;
       const borderStyle = style["border" + side + "Style"];
       const color = style["border" + side + "Color"];
-      return width > 0 && borderStyle !== "none" && color !== "transparent" &&
-        !/rgba\\([^)]*,\\s*0\\s*\\)$/.test(color);
+      const alphaPart = color.startsWith("rgba(")
+        ? Number(color.slice(color.lastIndexOf(",") + 1).replace(")", "").trim())
+        : 1;
+      return width > 0 && borderStyle !== "none" && color !== "transparent" && alphaPart > 0;
     });
   };
 
