@@ -3174,7 +3174,7 @@ console.log(arr.sort((a, b) => a - b));`,
   box-sizing: border-box !important;
   width: 100% !important;
   min-width: 0 !important;
-  padding-bottom: calc(156px + env(safe-area-inset-bottom, 0px)) !important;
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
 }
 #chat .message.ai {
   display: flex !important;
@@ -3235,7 +3235,7 @@ console.log(arr.sort((a, b) => a - b));`,
   #chat.chat-container {
     padding-left: clamp(10px, 3.5vw, 25px) !important;
     padding-right: clamp(10px, 3.5vw, 25px) !important;
-    padding-bottom: calc(170px + env(safe-area-inset-bottom, 0px)) !important;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)) !important;
   }
   #chat .message.ai > .bubble {
     padding-left: clamp(7px, 2vw, 18px) !important;
@@ -8190,7 +8190,7 @@ html {
       ? Math.max(0, viewport.offsetTop || 0)
       : 0;
     const keyboardInset = keyboardOpen && chatFocused
-      ? Math.max(0, fullShellHeight - viewportHeight)
+      ? Math.max(0, fullShellHeight - visibleBottom)
       : 0;
 
     const shellHeightValue = shellHeight + "px";
@@ -8720,7 +8720,8 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
 </style>
 
 <style id="xyock-soft-glass-header-controls">
-/* Quiet iOS-style liquid-glass tiles only for Login, Secret Chat and Menu. */
+/* Liquid-glass tiles: visible frosted body, bright top reflection and soft 3D rim.
+   Treatment is limited to Login, Secret Chat and the menu trigger. */
 #loginBtn,
 #xyHeaderSecretChat,
 #xySidebar #xyMenuOpen,
@@ -8735,35 +8736,67 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
 #xySidebar #xyMenuOpen:active {
   position: relative !important;
   isolation: isolate !important;
-  border: 1px solid rgba(74, 86, 101, .14) !important;
-  border-radius: 14px !important;
-  background: linear-gradient(155deg, rgba(255,255,255,.68), rgba(246,248,250,.42)) !important;
-  background-color: rgba(248,249,251,.44) !important;
-  background-image: linear-gradient(155deg, rgba(255,255,255,.68), rgba(246,248,250,.42)) !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(103, 119, 141, .25) !important;
+  border-radius: 15px !important;
+  background-color: rgba(232, 239, 248, .68) !important;
+  background-image:
+    radial-gradient(135% 145% at 8% 0%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.28) 48%, transparent 74%),
+    linear-gradient(148deg, rgba(255,255,255,.84) 0%, rgba(240,245,251,.72) 48%, rgba(220,230,242,.58) 100%) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.88),
-    inset 0 -1px 0 rgba(172,183,195,.08),
-    0 2px 8px rgba(39,51,66,.045) !important;
-  backdrop-filter: blur(18px) saturate(118%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(118%) !important;
+    inset 0 1.5px 0 rgba(255,255,255,.98),
+    inset 1px 0 0 rgba(255,255,255,.62),
+    inset 0 -2px 5px rgba(100,119,144,.16),
+    0 7px 18px rgba(39,54,75,.12),
+    0 2px 4px rgba(39,54,75,.08) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
   outline: none !important;
   filter: none !important;
   text-shadow: none !important;
   -webkit-tap-highlight-color: transparent !important;
   transition:
-    transform 520ms cubic-bezier(.18,1.18,.3,1),
+    transform 440ms cubic-bezier(.18,1.45,.32,1),
     background-color 180ms ease,
     box-shadow 260ms ease,
     border-color 180ms ease !important;
 }
+#loginBtn::before,
+#xyHeaderSecretChat::before,
+#xySidebar #xyMenuOpen::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 1px !important;
+  z-index: -1 !important;
+  pointer-events: none !important;
+  border-radius: 13px !important;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.66), transparent 36%, rgba(255,255,255,.12) 72%, rgba(255,255,255,.46)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.88),
+    inset 0 -1px 0 rgba(126,145,170,.13) !important;
+}
+#loginBtn::after,
+#xyHeaderSecretChat::after,
+#xySidebar #xyMenuOpen::after {
+  content: "" !important;
+  position: absolute !important;
+  top: 1px !important;
+  left: 16% !important;
+  right: 16% !important;
+  height: 1px !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  border-radius: 999px !important;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.98), transparent) !important;
+  opacity: .95 !important;
+}
 #loginBtn,
 #xyHeaderSecretChat,
 #xySidebar #xyMenuOpen {
-  color: #343d48 !important;
+  color: #263548 !important;
 }
-#loginBtn {
-  font-weight: 650 !important;
-}
+#loginBtn { font-weight: 650 !important; }
 #xyHeaderSecretChat svg,
 #xySidebar #xyMenuOpen svg,
 #xySidebar #xyMenuOpen .xy-side-menu-glyph {
@@ -8773,17 +8806,13 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
   filter: none !important;
   text-shadow: none !important;
 }
-#xySidebar #xyMenuOpen img {
-  filter: none !important;
-}
-/* Only the selected basic-white theme uses near-black icon strokes. */
+#xySidebar #xyMenuOpen img { filter: none !important; }
 body[data-xy-theme="default"] #xyHeaderSecretChat svg,
 body[data-xy-theme="default"] #xySidebar #xyMenuOpen svg,
 body[data-xy-theme="default"] #xySidebar #xyMenuOpen .xy-side-menu-glyph {
   color: #171b20 !important;
   stroke: #171b20 !important;
 }
-/* On other themes, preserve the existing theme's icon contrast. */
 body:not([data-xy-theme="default"]) #xyHeaderSecretChat,
 body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen {
   color: var(--xy-theme-text, #e2e5e8) !important;
@@ -8794,7 +8823,6 @@ body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen .xy-side-menu-glyph {
   color: currentColor !important;
   stroke: currentColor !important;
 }
-/* Finger contact produces an extremely small elastic drift, not a wobble. */
 @media (hover: none) and (pointer: coarse) {
   #loginBtn,
   #xyHeaderSecretChat,
@@ -8805,21 +8833,25 @@ body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen .xy-side-menu-glyph {
   #loginBtn.xy-soft-glass-holding,
   #xyHeaderSecretChat.xy-soft-glass-holding,
   #xySidebar #xyMenuOpen.xy-soft-glass-holding {
-    transform: translate3d(var(--xy-glass-x, 0px), var(--xy-glass-y, 0px), 0) scale(.9985) !important;
-    background-color: rgba(250,251,252,.56) !important;
+    transform: translate3d(var(--xy-glass-x, 0px), var(--xy-glass-y, 0px), 0) scale(.965) translateY(1px) !important;
+    background-color: rgba(222,232,245,.82) !important;
     box-shadow:
-      inset 0 1px 1px rgba(255,255,255,.92),
-      inset 0 -1px 0 rgba(172,183,195,.10),
-      0 3px 10px rgba(39,51,66,.055) !important;
-    transition: transform 90ms ease-out, background-color 90ms ease-out, box-shadow 120ms ease-out !important;
+      inset 0 2px 5px rgba(82,101,128,.18),
+      inset 0 1px 0 rgba(255,255,255,.86),
+      0 2px 5px rgba(39,54,75,.09) !important;
+    transition: transform 80ms ease-out, background-color 90ms ease-out, box-shadow 120ms ease-out !important;
   }
 }
 @media (hover: hover) and (pointer: fine) {
   #loginBtn:hover,
   #xyHeaderSecretChat:hover,
   #xySidebar #xyMenuOpen:hover {
-    background-color: rgba(250,251,252,.58) !important;
-    border-color: rgba(74,86,101,.19) !important;
+    border-color: rgba(85,103,128,.36) !important;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255,255,255,.98),
+      inset 0 -2px 5px rgba(100,119,144,.16),
+      0 9px 23px rgba(39,54,75,.15),
+      0 2px 4px rgba(39,54,75,.08) !important;
   }
 }
 </style>
@@ -8907,6 +8939,38 @@ body[data-xy-theme="default"] #xyMenu.xy-screen.open {
   #xyMenu.xy-screen.open::after {
     width: calc(100vw - min(82vw, 340px)) !important;
     height: var(--xy-vv-height, 100dvh) !important;
+  }
+}
+</style>
+
+<style id="xyock-readable-default-text-and-mobile-menu-position">
+body[data-xy-theme="default"] {
+  --xy-theme-text: #263548 !important;
+  --xy-theme-muted: #4b596b !important;
+  color: #263548 !important;
+}
+body[data-xy-theme="default"] .welcome h1,
+body[data-xy-theme="default"] .chat-container,
+body[data-xy-theme="default"] .bubble,
+body[data-xy-theme="default"] .message.ai .bubble,
+body[data-xy-theme="default"] .message.ai .bubble .ai-text-run {
+  color: #263548 !important;
+  -webkit-text-fill-color: currentColor !important;
+  opacity: 1 !important;
+}
+body[data-xy-theme="default"] .welcome p {
+  color: #4b596b !important;
+  opacity: 1 !important;
+}
+body[data-xy-theme="default"] .mode-indicator {
+  color: #526176 !important;
+  opacity: 1 !important;
+}
+@media (max-width: 640px), (hover: none) and (pointer: coarse) {
+  body header { padding-left: 68px !important; }
+  body #xySidebar #xyMenuOpen {
+    left: max(16px, calc(env(safe-area-inset-left, 0px) + 14px)) !important;
+    top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
   }
 }
 </style>
