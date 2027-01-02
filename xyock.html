@@ -8557,10 +8557,8 @@ html body header::after {
 
 <style id="xyock-mobile-chat-only-keyboard-adjustment">
 @media (max-width: 820px), (hover: none) and (pointer: coarse) {
-  /* Counter Safari's visual-viewport pan without changing the shell height. */
-  html body {
-    transform: translate3d(0, var(--xy-ios-viewport-shift, 0px), 0) !important;
-  }
+  /* Do not transform the body: the mobile menu, account panel and wallpaper
+     use fixed positioning and must remain in the viewport's original layer. */
   /* Only the chat panel loses the keyboard's height. */
   html body #chat.chat-container {
     margin-bottom: var(--xy-chat-keyboard-inset, 0px) !important;
