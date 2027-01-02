@@ -9512,3 +9512,38 @@ body[data-xy-theme="default"] #searchInput {
   background: transparent !important;
 }
 </style>
+
+
+<style id="xy-default-glass-composer-half-height">
+/* Halve the default-theme composer height while preserving its glass finish. */
+body[data-xy-theme="default"] .input-section {
+  padding: 9px 16px 12px !important;
+}
+body[data-xy-theme="default"] .input-wrapper,
+body[data-xy-theme="default"] .input-wrapper:focus-within {
+  min-height: 28px !important;
+  height: 28px !important;
+  padding: 2px 7px !important;
+  gap: 6px !important;
+  border-radius: 18px !important;
+}
+body[data-xy-theme="default"] .input-wrapper .round-btn {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  flex: 0 0 26px !important;
+}
+body[data-xy-theme="default"] #searchInput {
+  min-height: 20px !important;
+  height: 20px !important;
+  max-height: 20px !important;
+  padding: 0 5px !important;
+  line-height: 20px !important;
+}
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  body[data-xy-theme="default"] .input-section {
+    padding: 7px 10px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+</style>
