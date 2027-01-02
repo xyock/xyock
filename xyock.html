@@ -7538,6 +7538,113 @@ body.xy-light #xyMenu .xy-menu-list::-webkit-scrollbar-thumb {
   <span>테마</span>
 </button>
 
+<script id="xyock-theme-button-placement">
+(() => {
+  const button = document.getElementById("xyThemeFloatingButton");
+  const desktopHome = document.getElementById("xySidebarHome");
+  const mobileHome = document.querySelector("#xyMenu .xy-menu-list .xy-return-home");
+  if (!button || !desktopHome || !mobileHome) return;
+
+  const mobileQuery = window.matchMedia("(max-width: 620px)");
+  const placeButton = () => {
+    const destination = mobileQuery.matches ? mobileHome : desktopHome;
+    if (button.previousElementSibling !== destination) {
+      destination.insertAdjacentElement("afterend", button);
+    }
+    button.dataset.xyPlacement = mobileQuery.matches ? "mobile-menu" : "sidebar";
+  };
+
+  placeButton();
+  mobileQuery.addEventListener?.("change", placeButton);
+  window.addEventListener("resize", placeButton, { passive: true });
+  window.addEventListener("orientationchange", placeButton, { passive: true });
+})();
+</script>
+
+<style id="xyock-theme-button-under-home-style">
+/* Desktop: place the theme control directly below Return to Homepage in the sidebar. */
+#xySidebar > #xyThemeFloatingButton {
+  position: relative !important;
+  inset: auto !important;
+  align-self: center !important;
+  z-index: 10022 !important;
+  width: 54px !important;
+  min-width: 54px !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  flex: 0 0 52px !important;
+  margin: 8px 0 0 !important;
+  padding: 5px 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  border-radius: 11px !important;
+}
+#xySidebar > #xyThemeFloatingButton svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+}
+#xySidebar > #xyThemeFloatingButton span {
+  font-size: 8px !important;
+  line-height: 1.15 !important;
+}
+
+/* Mobile: place the same live button in the open menu, immediately after Return to Homepage. */
+@media (max-width: 620px) {
+  #xyMenu .xy-menu-list > #xyThemeFloatingButton {
+    position: relative !important;
+    inset: auto !important;
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+    transform: none !important;
+    z-index: 2 !important;
+    display: flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    flex: 0 0 auto !important;
+    box-sizing: border-box !important;
+    margin: 0 0 24px !important;
+    padding: 10px 13px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    border: 1px solid #355342 !important;
+    border-radius: 12px !important;
+    background: linear-gradient(110deg, #14251c, #101914) !important;
+    color: #a9e8c1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    font-size: 12px !important;
+  }
+  #xyMenu .xy-menu-list > #xyThemeFloatingButton svg {
+    width: 19px !important;
+    height: 19px !important;
+    flex: 0 0 19px !important;
+  }
+  #xyMenu .xy-menu-list > #xyThemeFloatingButton span {
+    font-size: 12px !important;
+    line-height: 1.2 !important;
+  }
+  body.xy-light #xyMenu .xy-menu-list > #xyThemeFloatingButton {
+    background: #eff8f1 !important;
+    border-color: #b9d8c2 !important;
+    color: #286b43 !important;
+  }
+}
+</style>
+
 <style id="xyock-device-themes-v2">
 html{background:#07101b}
 body{position:relative;isolation:isolate;background:transparent!important}
