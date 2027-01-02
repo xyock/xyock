@@ -9468,3 +9468,47 @@ body[data-xy-theme="default"] .xy-visual-export:hover {
 }
 /* Preserve account options and the send button. */
 </style>
+
+
+<style id="xy-default-glass-compact-composer">
+/* Default theme only: frosted-glass composer with a slimmer vertical profile.
+   Keep the send button's colors and all account/voice controls untouched. */
+body[data-xy-theme="default"] .input-section {
+  background: rgba(255, 255, 255, .12) !important;
+  background-color: rgba(255, 255, 255, .12) !important;
+  background-image: none !important;
+  border-top: 1px solid rgba(255, 255, 255, .42) !important;
+  box-shadow: none !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+}
+body[data-xy-theme="default"] .input-wrapper,
+body[data-xy-theme="default"] .input-wrapper:focus-within {
+  box-sizing: border-box !important;
+  min-height: 56px !important;
+  padding: 6px 10px !important;
+  gap: 8px !important;
+  background: rgba(255, 255, 255, .52) !important;
+  background-color: rgba(255, 255, 255, .52) !important;
+  background-image: linear-gradient(
+    135deg,
+    rgba(255,255,255,.42),
+    rgba(255,255,255,.18) 48%,
+    rgba(255,255,255,.34)
+  ) !important;
+  border: 1px solid rgba(255, 255, 255, .72) !important;
+  border-radius: 26px !important;
+  box-shadow:
+    0 7px 24px rgba(30, 45, 65, .10),
+    inset 0 1px 0 rgba(255, 255, 255, .88),
+    inset 0 -1px 0 rgba(255, 255, 255, .28) !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+}
+body[data-xy-theme="default"] #searchInput {
+  min-height: 24px !important;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  background: transparent !important;
+}
+</style>
