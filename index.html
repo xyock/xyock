@@ -308,13 +308,82 @@
     .home-footer a:hover span { color: #ccc; }
     .home-link { cursor: pointer; }
     .copyright {
-      padding: 14px var(--pad) 22px;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 54px var(--pad) 26px;
       border-top: 1px solid var(--line);
-      background: var(--panel);
-      color: var(--muted);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(74, 190, 135, .13), transparent 52%),
+        linear-gradient(180deg, #111713 0%, var(--panel) 72%);
       text-align: center;
-      font-size: 0.78rem;
-      letter-spacing: 0.3px;
+    }
+    .copyright::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -100px;
+      left: 50%;
+      width: min(620px, 90vw);
+      height: 180px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(75, 220, 155, .08);
+      filter: blur(65px);
+      pointer-events: none;
+    }
+    .copyright-kicker {
+      margin-bottom: 14px;
+      color: #8ddbb5;
+      font-size: .68rem;
+      font-weight: 700;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .copyright-brand {
+      margin: 0;
+      background: linear-gradient(110deg, #ffffff 12%, #b4f4d2 48%, #6edba8 82%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      font-size: clamp(2.7rem, 7vw, 5rem);
+      font-weight: 300;
+      letter-spacing: .18em;
+      line-height: 1.05;
+      text-indent: .18em;
+      text-shadow: 0 8px 38px rgba(91, 224, 163, .10);
+    }
+    .copyright-tagline {
+      margin-top: 16px;
+      color: #e7eee9;
+      font-size: clamp(1rem, 2.3vw, 1.25rem);
+      font-weight: 400;
+      letter-spacing: .025em;
+    }
+    .copyright-description {
+      max-width: 520px;
+      margin: 10px auto 0;
+      color: #8d9991;
+      font-size: .88rem;
+      line-height: 1.8;
+      font-weight: 300;
+    }
+    .copyright-divider {
+      width: min(460px, 72%);
+      height: 1px;
+      margin: 32px auto 18px;
+      background: linear-gradient(90deg, transparent, rgba(122, 229, 179, .42), transparent);
+    }
+    .copyright-legal {
+      color: #737d76;
+      font-size: .74rem;
+      letter-spacing: .06em;
+    }
+    @media (max-width: 480px) {
+      .copyright { padding: 42px 18px 22px; }
+      .copyright-kicker { font-size: .6rem; }
+      .copyright-description { font-size: .8rem; }
+      .copyright-divider { margin-top: 26px; }
     }
 
     /* Python 편집기 */
@@ -556,7 +625,14 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
           <span>Supabase</span>
         </a>
       </footer>
-      <div class="copyright">© 2027 xyock. All rights reserved.</div>
+      <div class="copyright">
+        <div class="copyright-kicker">A SPACE TO THINK · CREATE · BUILD</div>
+        <h2 class="copyright-brand">XYOCK</h2>
+        <p class="copyright-tagline">Turn your ideas into something real.</p>
+        <p class="copyright-description">From the first spark of an idea to the code that brings it to life, make room for curiosity, creativity, and what comes next.</p>
+        <div class="copyright-divider" aria-hidden="true"></div>
+        <div class="copyright-legal">© 2027 XYOCK. All rights reserved.</div>
+      </div>
     </section>
 
     <section class="view pad" id="viewPython">
