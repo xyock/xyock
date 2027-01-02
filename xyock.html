@@ -8133,18 +8133,28 @@ html {
   const isMobileViewport = () =>
     window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
 
-  // Keep the app's top edge fixed, but size it to the visual viewport's
-  // bottom edge in layout-viewport coordinates. On iOS, Safari may pan the
-  // visual viewport while the keyboard is open: offsetTop rises as height
-  // falls. Using height alone leaves a temporary blank strip at the bottom.
   let lastHeight = "";
   const update = () => {
     const viewport = window.visualViewport;
     let height = "100dvh";
 
     if (viewport && isMobileViewport()) {
-      const visibleBottom = Math.max(1, viewport.height + Math.max(0, viewport.offsetTop));
-      height = Math.round(visibleBottom) + "px";
+      const active = document.activeElement;
+      const composerFocused = !!active && (
+        active.id === "searchInput" ||
+        active.id === "loginEmail" ||
+        active.id === "loginPassword" ||
+        active.closest?.("#loginModal")
+      );
+      const keyboardVisible = composerFocused &&
+        viewport.height < window.innerHeight - 100;
+
+      // Include Safari's visual-viewport pan only while the software keyboard
+      // is actually open. Ordinary chat swipes must never resize the page.
+      const visibleBottom = keyboardVisible
+        ? viewport.height + Math.max(0, viewport.offsetTop)
+        : viewport.height;
+      height = Math.round(Math.max(1, visibleBottom)) + "px";
     }
 
     if (height !== lastHeight) {
@@ -8159,6 +8169,8 @@ html {
   window.visualViewport?.addEventListener("scroll", scheduleUpdate, {passive:true});
   window.addEventListener("resize", scheduleUpdate, {passive:true});
   window.addEventListener("orientationchange", scheduleUpdate, {passive:true});
+  document.addEventListener("focusin", scheduleUpdate, true);
+  document.addEventListener("focusout", () => setTimeout(scheduleUpdate, 80), true);
   update();
 })();
 </script>
@@ -8250,6 +8262,88 @@ html body header::after {
   }
 }
 </style>
+<style id="xyock-mobile-chat-scroll-containment">
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  html, body {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+    -webkit-overflow-scrolling: auto !important;
+  }
+  #chat.chat-container {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior: none !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+  }
+  #chat.chat-container,
+  #chat.chat-container * {
+    overflow-anchor: none !important;
+  }
+  body > header,
+  .input-section {
+    flex-shrink: 0 !important;
+    overscroll-behavior: none !important;
+    touch-action: pan-y !important;
+  }
+}
+</style>
+<script id="xyock-mobile-chat-scroll-guard">
+(() => {
+  if (window.__xyockMobileChatScrollGuardInstalled) return;
+  window.__xyockMobileChatScrollGuardInstalled = true;
+
+  const chat = document.getElementById("chat");
+  if (!chat) return;
+
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  chat.addEventListener("touchstart", event => {
+    if (event.touches.length !== 1) {
+      tracking = false;
+      return;
+    }
+    startX = event.touches[0].clientX;
+    startY = event.touches[0].clientY;
+    tracking = true;
+  }, {passive:true});
+
+  chat.addEventListener("touchmove", event => {
+    if (!tracking || event.touches.length !== 1) return;
+
+    const touch = event.touches[0];
+    const deltaX = touch.clientX - startX;
+    const deltaY = touch.clientY - startY;
+
+    // Leave horizontal gestures (for example, code-block navigation) alone.
+    if (Math.abs(deltaX) > Math.abs(deltaY)) return;
+    if (Math.abs(deltaY) < 2) return;
+
+    const maxScroll = Math.max(0, chat.scrollHeight - chat.clientHeight);
+    const atTop = chat.scrollTop <= 1;
+    const atBottom = chat.scrollTop >= maxScroll - 1;
+
+    // iOS Safari can chain a scroll gesture to the page when an inner scroller
+    // reaches an edge. Cancel only that outward pull; normal chat scrolling
+    // remains native and smooth.
+    const pullingPastTop = atTop && deltaY > 0;
+    const pushingPastBottom = atBottom && deltaY < 0;
+    const chatCannotScroll = maxScroll <= 1;
+
+    if (event.cancelable && (pullingPastTop || pushingPastBottom || chatCannotScroll)) {
+      event.preventDefault();
+    }
+  }, {passive:false});
+
+  chat.addEventListener("touchend", () => { tracking = false; }, {passive:true});
+  chat.addEventListener("touchcancel", () => { tracking = false; }, {passive:true});
+})();
+</script>
 </body>
 
 </html>
