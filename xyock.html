@@ -3333,6 +3333,28 @@ body[data-xy-theme="default"] :where(
 }
 </style>
 
+
+<style id="xyock-default-menu-black-text">
+/* Explicitly override the menu's older light-on-dark text declarations
+   in the default theme. Keep icons and semantic status colors unchanged. */
+body[data-xy-theme="default"] #xyMenu .xy-screen-title,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link-label,
+body[data-xy-theme="default"] #xyMenu .xy-menu-newchat,
+body[data-xy-theme="default"] #xyMenu .xy-menu-footer button,
+body[data-xy-theme="default"] #xyMenu .xy-close,
+body[data-xy-theme="default"] #xyMenu .xy-menu-footer button *,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link-label * {
+  color: #000 !important;
+}
+body[data-xy-theme="default"] #xyMenu .xy-menu-link svg,
+body[data-xy-theme="default"] #xyMenu .xy-menu-newchat svg,
+body[data-xy-theme="default"] #xyMenu .xy-menu-footer svg {
+  color: revert !important;
+  stroke: currentColor !important;
+}
+</style>
+
 </body></html>";
     System.out.println(html);
   }
