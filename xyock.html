@@ -8716,33 +8716,11 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
   -webkit-backdrop-filter: none !important;
   -webkit-tap-highlight-color: transparent !important;
 }
-/* All button icons in the basic theme are black; SVG shapes follow currentColor. */
-body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) {
-  color: #000 !important;
-}
-body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) svg {
-  color: #000 !important;
-}
-body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) svg [stroke="currentColor"] {
-  stroke: #000 !important;
-}
-body[data-xy-theme="default"] button:not(.xy-theme-choice):not(.xy-theme-close) svg [fill="currentColor"] {
-  fill: #000 !important;
-}
-body[data-xy-theme="default"] #xySidebar .xy-side-btn,
-body[data-xy-theme="default"] #xyMenu .xy-menu-link,
-body[data-xy-theme="default"] #xyThemeFloatingButton {
-  color: #000 !important;
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-}
+/* Other controls keep their own theme colors. The header glass controls are styled separately. */
 </style>
 
 <style id="xyock-soft-glass-header-controls">
-/* Transparent, quiet controls. Keep contrast appropriate to the selected theme. */
+/* Quiet iOS-style liquid-glass tiles only for Login, Secret Chat and Menu. */
 #loginBtn,
 #xyHeaderSecretChat,
 #xySidebar #xyMenuOpen,
@@ -8755,29 +8733,42 @@ body[data-xy-theme="default"] #xyThemeFloatingButton {
 #xySidebar #xyMenuOpen:hover,
 #xySidebar #xyMenuOpen:focus,
 #xySidebar #xyMenuOpen:active {
-  background: transparent !important;
-  background-color: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  outline-color: transparent !important;
+  position: relative !important;
+  isolation: isolate !important;
+  border: 1px solid rgba(74, 86, 101, .14) !important;
+  border-radius: 14px !important;
+  background: linear-gradient(155deg, rgba(255,255,255,.68), rgba(246,248,250,.42)) !important;
+  background-color: rgba(248,249,251,.44) !important;
+  background-image: linear-gradient(155deg, rgba(255,255,255,.68), rgba(246,248,250,.42)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.88),
+    inset 0 -1px 0 rgba(172,183,195,.08),
+    0 2px 8px rgba(39,51,66,.045) !important;
+  backdrop-filter: blur(18px) saturate(118%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(118%) !important;
+  outline: none !important;
   filter: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
   text-shadow: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  transition:
+    transform 520ms cubic-bezier(.18,1.18,.3,1),
+    background-color 180ms ease,
+    box-shadow 260ms ease,
+    border-color 180ms ease !important;
 }
 #loginBtn,
 #xyHeaderSecretChat,
 #xySidebar #xyMenuOpen {
-  color: #e2e5e8 !important;
-  transition: transform 520ms cubic-bezier(.18,1.18,.3,1), color 180ms ease !important;
-  -webkit-tap-highlight-color: transparent !important;
+  color: #343d48 !important;
+}
+#loginBtn {
+  font-weight: 650 !important;
 }
 #xyHeaderSecretChat svg,
 #xySidebar #xyMenuOpen svg,
 #xySidebar #xyMenuOpen .xy-side-menu-glyph {
-  color: currentColor !important;
-  stroke: currentColor !important;
+  color: #171b20 !important;
+  stroke: #171b20 !important;
   fill: none !important;
   filter: none !important;
   text-shadow: none !important;
@@ -8785,19 +8776,25 @@ body[data-xy-theme="default"] #xyThemeFloatingButton {
 #xySidebar #xyMenuOpen img {
   filter: none !important;
 }
-/* Basic white theme needs dark neutral icons for visible contrast. */
-body[data-xy-theme="default"] #loginBtn,
-body[data-xy-theme="default"] #xyHeaderSecretChat,
-body[data-xy-theme="default"] #xySidebar #xyMenuOpen {
-  color: #424a53 !important;
-}
+/* Only the selected basic-white theme uses near-black icon strokes. */
 body[data-xy-theme="default"] #xyHeaderSecretChat svg,
 body[data-xy-theme="default"] #xySidebar #xyMenuOpen svg,
 body[data-xy-theme="default"] #xySidebar #xyMenuOpen .xy-side-menu-glyph {
-  color: #424a53 !important;
-  stroke: #424a53 !important;
+  color: #171b20 !important;
+  stroke: #171b20 !important;
 }
-/* The touch response follows the finger by less than one pixel. */
+/* On other themes, preserve the existing theme's icon contrast. */
+body:not([data-xy-theme="default"]) #xyHeaderSecretChat,
+body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen {
+  color: var(--xy-theme-text, #e2e5e8) !important;
+}
+body:not([data-xy-theme="default"]) #xyHeaderSecretChat svg,
+body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen svg,
+body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen .xy-side-menu-glyph {
+  color: currentColor !important;
+  stroke: currentColor !important;
+}
+/* Finger contact produces an extremely small elastic drift, not a wobble. */
 @media (hover: none) and (pointer: coarse) {
   #loginBtn,
   #xyHeaderSecretChat,
@@ -8808,15 +8805,21 @@ body[data-xy-theme="default"] #xySidebar #xyMenuOpen .xy-side-menu-glyph {
   #loginBtn.xy-soft-glass-holding,
   #xyHeaderSecretChat.xy-soft-glass-holding,
   #xySidebar #xyMenuOpen.xy-soft-glass-holding {
-    transform: translate3d(var(--xy-glass-x, 0px), var(--xy-glass-y, 0px), 0) scale(.998) !important;
-    transition: transform 90ms ease-out !important;
+    transform: translate3d(var(--xy-glass-x, 0px), var(--xy-glass-y, 0px), 0) scale(.9985) !important;
+    background-color: rgba(250,251,252,.56) !important;
+    box-shadow:
+      inset 0 1px 1px rgba(255,255,255,.92),
+      inset 0 -1px 0 rgba(172,183,195,.10),
+      0 3px 10px rgba(39,51,66,.055) !important;
+    transition: transform 90ms ease-out, background-color 90ms ease-out, box-shadow 120ms ease-out !important;
   }
 }
 @media (hover: hover) and (pointer: fine) {
   #loginBtn:hover,
   #xyHeaderSecretChat:hover,
   #xySidebar #xyMenuOpen:hover {
-    transform: translateY(-.35px) scale(.999) !important;
+    background-color: rgba(250,251,252,.58) !important;
+    border-color: rgba(74,86,101,.19) !important;
   }
 }
 </style>
