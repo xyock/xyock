@@ -3251,6 +3251,58 @@ console.log(arr.sort((a, b) => a - b));`,
 
 
 
+<style id="xyock-smooth-stateful-button-colors">
+/* Let conditional button colors ease in softly instead of switching abruptly. */
+button,
+[role="button"],
+button svg,
+button svg * {
+  transition-duration: 580ms !important;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1) !important;
+}
+
+/* Explicitly cover buttons whose colors respond to theme and open/closed states. */
+.xy-close,
+#xyMenu .xy-close,
+#xyAccount .xy-close,
+.xy-primary,
+.xy-secondary,
+.xy-menu-link,
+.xy-side-btn,
+.xy-theme-button,
+.xy-api-primary,
+.xy-api-secondary,
+.xy-voice-close,
+button[aria-expanded],
+button[aria-pressed],
+button.active,
+button.selected {
+  transition-duration: 580ms !important;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button,
+  [role="button"],
+  button svg,
+  button svg *,
+  .xy-close,
+  .xy-primary,
+  .xy-secondary,
+  .xy-menu-link,
+  .xy-side-btn,
+  .xy-theme-button,
+  .xy-api-primary,
+  .xy-api-secondary,
+  .xy-voice-close,
+  button[aria-expanded],
+  button[aria-pressed],
+  button.active,
+  button.selected {
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
 </body></html>";
     System.out.println(html);
   }
