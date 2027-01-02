@@ -5892,7 +5892,7 @@ body.xy-light .xy-profile-dialog{background:#f8fbf9;color:#17231c;border-color:#
    rows.forEach(row=>{
     const item=document.createElement("div"),open=document.createElement("button"),more=document.createElement("button"),menu=document.createElement("div");
     item.className="xy-chat-row";open.type="button";open.className="xy-chat-open";open.title=row.title||"New chat";open.textContent=(pinned.includes(row.id)?"📌 ":"")+escapeText(row.title||"New chat");
-    open.addEventListener("click",async()=>{try{await window.xyockRestoreConversation?.(row.id);document.getElementById("xyMenu")?.classList.remove("open")}catch(e){window.xyockToast?.(e.message||"대화를 열지 못했습니다.")}});
+    open.addEventListener("click",()=>{const menuPanel=document.getElementById("xyMenu");menuPanel?.classList.remove("open");document.body.classList.remove("xy-desktop-menu-open");if(typeof window.xyockRestoreConversation!=="function"){window.xyockToast?.("대화 기록 기능을 불러오지 못했습니다. 새로고침해 주세요.");return}window.xyockRestoreConversation(row.id).catch(e=>window.xyockToast?.(e.message||"대화를 열지 못했습니다."));});
     more.type="button";more.className="xy-chat-more";more.textContent="···";more.title="Chat options";more.setAttribute("aria-label","Chat options");
     menu.className="xy-chat-menu";menu.hidden=true;
     const pinAction=document.createElement("button");pinAction.type="button";pinAction.textContent=pinned.includes(row.id)?"고정 해제":"대화 고정";
