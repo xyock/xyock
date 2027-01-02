@@ -289,7 +289,7 @@
     /* XYOCK multi-column footer */
     .site-footer {
       display: grid;
-      grid-template-columns: minmax(250px, 1.8fr) repeat(3, minmax(115px, 1fr));
+      grid-template-columns: minmax(250px, 1.8fr) repeat(4, minmax(95px, 1fr));
       gap: clamp(28px, 4vw, 64px);
       padding: 42px max(var(--pad), calc((100vw - 1160px) / 2)) 38px;
       border-top: 1px solid #263645;
@@ -659,11 +659,17 @@ AI 기반 코딩 웹 애플리케이션입니다. Supabase와 Kilo AI Gateway를
           <a href="https://github.com/xyock/xyock/issues" target="_blank" rel="noopener noreferrer">Report an Issue</a>
         </nav>
 
+        <nav class="footer-column" aria-label="Platforms">
+          <h3>PLATFORMS</h3>
+          <a href="https://github.com" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://supabase.com" target="_blank" rel="noopener noreferrer">Supabase</a>
+        </nav>
+
         <nav class="footer-column" aria-label="More">
           <h3>MORE</h3>
           <a href="/xyock.html?open=account">My Account</a>
-          <a href="/download.html">Get XYOCK</a>
-          <a href="#home">Back to Top</a>
+          <a href="/#description">About XYOCK</a>
+          <a href="#viewHome">Back to Top</a>
         </nav>
       </footer>
     </section>
