@@ -9421,3 +9421,50 @@ body[data-xy-theme="default"] .xy-ai-model-list button.selected strong:after {
 }
 /* Keep #xyProfileTrigger / account options and #sendBtn unchanged. */
 </style>
+
+
+<style id="xy-default-darkjade-borders-to-black">
+/* Default theme: remove jade borders/outlines from voice, close and interactive controls.
+   Account controls and the send button are intentionally excluded. */
+body[data-xy-theme="default"] #xyMenu .xy-voice-menu-link,
+body[data-xy-theme="default"] #xyMenu .xy-voice-menu-link:hover,
+body[data-xy-theme="default"] #xyMenu .xy-voice-menu-link:focus-visible,
+body[data-xy-theme="default"] .xy-close:not(#xyProfileTrigger),
+body[data-xy-theme="default"] .xy-close:not(#xyProfileTrigger):hover,
+body[data-xy-theme="default"] .xy-close:not(#xyProfileTrigger):focus-visible,
+body[data-xy-theme="default"] .xy-file-download,
+body[data-xy-theme="default"] .xy-visual-kind,
+body[data-xy-theme="default"] .xy-visual-export,
+body[data-xy-theme="default"] .xy-project-create,
+body[data-xy-theme="default"] .xy-project-back,
+body[data-xy-theme="default"] .xy-project-upload,
+body[data-xy-theme="default"] .xy-file-viewer-action,
+body[data-xy-theme="default"] .xy-ai-model-list button,
+body[data-xy-theme="default"] .xy-ai-model-list button:hover,
+body[data-xy-theme="default"] .xy-ai-model-list button.selected,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn[aria-expanded="true"],
+body[data-xy-theme="default"] #xySidebar .xy-side-newchat-btn,
+body[data-xy-theme="default"] #xySidebar .xy-side-newchat-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-api-key-btn,
+body[data-xy-theme="default"] #xySidebar .xy-sidebar-home-link,
+body[data-xy-theme="default"] #xySidebar .xy-sidebar-home-link:hover,
+body[data-xy-theme="default"] #xySidebar .xy-sidebar-home-link:focus-visible,
+body[data-xy-theme="default"] #xyMenu .xy-menu-link:hover {
+  border-color: #000000 !important;
+  outline-color: #000000 !important;
+  box-shadow: none !important;
+}
+/* Override jade hover/focus border declarations without changing button layout. */
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn:hover,
+body[data-xy-theme="default"] #xySidebar .xy-side-ai-btn[aria-expanded="true"],
+body[data-xy-theme="default"] #xySidebar .xy-sidebar-home-link:hover,
+body[data-xy-theme="default"] #xySidebar .xy-sidebar-home-link:focus-visible,
+body[data-xy-theme="default"] #xyMenu .xy-voice-menu-link:hover,
+body[data-xy-theme="default"] .xy-visual-export:hover {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+}
+/* Preserve account options and the send button. */
+</style>
