@@ -8190,7 +8190,7 @@ html {
       ? Math.max(0, viewport.offsetTop || 0)
       : 0;
     const keyboardInset = keyboardOpen && chatFocused
-      ? Math.max(0, fullShellHeight - visibleBottom)
+      ? Math.max(0, fullShellHeight - viewportHeight)
       : 0;
 
     const shellHeightValue = shellHeight + "px";
@@ -8767,11 +8767,12 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
   content: "" !important;
   position: absolute !important;
   inset: 1px !important;
-  z-index: -1 !important;
+  z-index: 0 !important;
   pointer-events: none !important;
   border-radius: 13px !important;
   background:
-    linear-gradient(160deg, rgba(255,255,255,.66), transparent 36%, rgba(255,255,255,.12) 72%, rgba(255,255,255,.46)) !important;
+    radial-gradient(130% 90% at 18% 0%, rgba(255,255,255,.60), transparent 62%),
+    linear-gradient(160deg, rgba(255,255,255,.18), transparent 36%, rgba(255,255,255,.06) 72%, rgba(255,255,255,.24)) !important;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.88),
     inset 0 -1px 0 rgba(126,145,170,.13) !important;
@@ -8796,7 +8797,12 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
 #xySidebar #xyMenuOpen {
   color: #263548 !important;
 }
-#loginBtn { font-weight: 650 !important; }
+#loginBtn { font-weight: 650 !important; text-shadow: 0 1px 0 rgba(255,255,255,.72) !important; }
+#xyHeaderSecretChat > svg,
+#xySidebar #xyMenuOpen > .xy-side-menu-glyph {
+  position: relative !important;
+  z-index: 1 !important;
+}
 #xyHeaderSecretChat svg,
 #xySidebar #xyMenuOpen svg,
 #xySidebar #xyMenuOpen .xy-side-menu-glyph {
@@ -8946,7 +8952,7 @@ body[data-xy-theme="default"] #xyMenu.xy-screen.open {
 <style id="xyock-readable-default-text-and-mobile-menu-position">
 body[data-xy-theme="default"] {
   --xy-theme-text: #263548 !important;
-  --xy-theme-muted: #4b596b !important;
+  --xy-theme-muted: #46566b !important;
   color: #263548 !important;
 }
 body[data-xy-theme="default"] .welcome h1,
@@ -8958,19 +8964,62 @@ body[data-xy-theme="default"] .message.ai .bubble .ai-text-run {
   -webkit-text-fill-color: currentColor !important;
   opacity: 1 !important;
 }
-body[data-xy-theme="default"] .welcome p {
-  color: #4b596b !important;
+body[data-xy-theme="default"] .welcome p,
+body[data-xy-theme="default"] .mode-indicator {
+  color: #46566b !important;
   opacity: 1 !important;
 }
-body[data-xy-theme="default"] .mode-indicator {
-  color: #526176 !important;
+body[data-xy-theme="default"] #searchInput {
+  color: #263548 !important;
+  -webkit-text-fill-color: #263548 !important;
+}
+body[data-xy-theme="default"] #searchInput::placeholder {
+  color: #68798d !important;
   opacity: 1 !important;
+}
+body[data-xy-theme="default"] .xy-screen-title,
+body[data-xy-theme="default"] .xy-menu-link,
+body[data-xy-theme="default"] .xy-menu-footer,
+body[data-xy-theme="default"] .xy-chats-list,
+body[data-xy-theme="default"] .xy-setting-row,
+body[data-xy-theme="default"] .xy-setting-panel {
+  color: #34445a !important;
+}
+body[data-xy-theme="default"] .xy-chats-heading,
+body[data-xy-theme="default"] .xy-setting-description,
+body[data-xy-theme="default"] .xy-menu-description {
+  color: #56667a !important;
 }
 @media (max-width: 640px), (hover: none) and (pointer: coarse) {
-  body header { padding-left: 68px !important; }
+  :root {
+    --xy-mobile-menu-left: max(22px, calc(env(safe-area-inset-left, 0px) + 18px));
+  }
+  body header {
+    padding-left: calc(var(--xy-mobile-menu-left) + 52px) !important;
+  }
   body #xySidebar #xyMenuOpen {
-    left: max(16px, calc(env(safe-area-inset-left, 0px) + 14px)) !important;
+    left: var(--xy-mobile-menu-left) !important;
     top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+  }
+
+  /* Counter iOS visualViewport panning without moving the body or fixed drawers. */
+  html body > header,
+  html body #chat.chat-container {
+    transform: translate3d(0, var(--xy-ios-viewport-shift, 0px), 0) !important;
+  }
+  html body #chat.chat-container {
+    margin-bottom: var(--xy-chat-keyboard-inset, 0px) !important;
+    min-height: 0 !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    transition: none !important;
+  }
+  html body .input-section {
+    transform: translate3d(0, calc(var(--xy-ios-viewport-shift, 0px) - var(--xy-chat-keyboard-inset, 0px)), 0) !important;
+    transition: none !important;
   }
 }
 </style>
