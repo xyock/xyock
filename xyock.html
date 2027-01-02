@@ -8135,9 +8135,9 @@ html {
     window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
 
   let layoutHeight = Math.max(window.innerHeight || 0, root.clientHeight || 0);
-  let lastShellHeight = "";
+  let lastMenuHeight = "";
   let lastKeyboardInset = "";
-  let lastViewportShift = "";
+  let lastViewportOffset = "";
 
   const activeKeyboardField = () => {
     const active = document.activeElement;
@@ -8152,10 +8152,11 @@ html {
     if (!isMobileViewport()) {
       root.style.setProperty("--xy-vv-height", "100dvh");
       root.style.setProperty("--xy-chat-keyboard-inset", "0px");
+      root.style.setProperty("--xy-ios-viewport-offset", "0px");
       root.style.setProperty("--xy-ios-viewport-shift", "0px");
-      lastShellHeight = "100dvh";
+      lastMenuHeight = "100dvh";
       lastKeyboardInset = "0px";
-      lastViewportShift = "0px";
+      lastViewportOffset = "0px";
       return;
     }
 
@@ -8164,8 +8165,8 @@ html {
     const focused = activeKeyboardField();
     const chatFocused = document.activeElement?.id === "searchInput";
     const viewportHeight = viewport ? viewport.height : currentLayoutHeight;
+    const rawOffsetTop = viewport ? Math.max(0, viewport.offsetTop || 0) : 0;
 
-    // Preserve the full, pre-keyboard app height while the keyboard is open.
     if (!focused && (!viewport || viewportHeight >= layoutHeight - 90)) {
       layoutHeight = currentLayoutHeight || layoutHeight;
     }
@@ -8173,48 +8174,40 @@ html {
     const keyboardOpen = !!viewport && focused &&
       viewportHeight < layoutHeight - 90;
     const visibleBottom = keyboardOpen
-      ? viewportHeight + Math.max(0, viewport.offsetTop || 0)
-      : viewportHeight;
-    const fullShellHeight = Math.ceil(Math.max(1, layoutHeight || currentLayoutHeight)) + 2;
+      ? Math.min(layoutHeight, viewportHeight + rawOffsetTop)
+      : currentLayoutHeight;
+    const menuHeight = keyboardOpen
+      ? Math.max(1, Math.ceil(viewportHeight)) + 2
+      : Math.max(1, Math.ceil(layoutHeight || currentLayoutHeight)) + 2;
 
-    // Login dialogs retain the earlier viewport sizing. For the chat composer,
-    // keep the shell at full height and resize only the chat flex area.
-    const shellHeight = keyboardOpen && !chatFocused
-      ? Math.ceil(Math.max(1, visibleBottom || currentLayoutHeight)) + 2
-      : fullShellHeight;
-
-    // The iPhone may pan its visual viewport to reveal a focused textarea.
-    // Counter that pan on the app shell; calculate the composer lift from the
-    // visible viewport height only, so the composer lands directly above the keyboard.
-    const viewportShift = keyboardOpen && chatFocused
-      ? Math.max(0, viewport.offsetTop || 0)
-      : 0;
+    // Keep the document, header and chat panel in their original coordinates.
+    // Only the composer is lifted by the portion hidden behind the keyboard.
     const keyboardInset = keyboardOpen && chatFocused
-      ? Math.max(0, fullShellHeight - viewportHeight)
+      ? Math.max(0, layoutHeight - visibleBottom)
       : 0;
+    const viewportOffset = keyboardOpen ? rawOffsetTop : 0;
 
-    const shellHeightValue = shellHeight + "px";
+    const menuHeightValue = menuHeight + "px";
     const keyboardInsetValue = keyboardInset + "px";
-    const viewportShiftValue = viewportShift + "px";
+    const viewportOffsetValue = viewportOffset + "px";
 
-    if (shellHeightValue !== lastShellHeight) {
-      root.style.setProperty("--xy-vv-height", shellHeightValue);
-      lastShellHeight = shellHeightValue;
+    if (menuHeightValue !== lastMenuHeight) {
+      root.style.setProperty("--xy-vv-height", menuHeightValue);
+      lastMenuHeight = menuHeightValue;
     }
     if (keyboardInsetValue !== lastKeyboardInset) {
       root.style.setProperty("--xy-chat-keyboard-inset", keyboardInsetValue);
       lastKeyboardInset = keyboardInsetValue;
     }
-    if (viewportShiftValue !== lastViewportShift) {
-      root.style.setProperty("--xy-ios-viewport-shift", viewportShiftValue);
-      lastViewportShift = viewportShiftValue;
+    if (viewportOffsetValue !== lastViewportOffset) {
+      root.style.setProperty("--xy-ios-viewport-offset", viewportOffsetValue);
+      lastViewportOffset = viewportOffsetValue;
     }
+    root.style.setProperty("--xy-ios-viewport-shift", "0px");
   };
 
   const scheduleUpdate = () => requestAnimationFrame(update);
 
-  // iOS emits visualViewport.scroll when it pans the view for the keyboard.
-  // Reapply the inverse offset without reacting to ordinary chat touch gestures.
   window.visualViewport?.addEventListener("resize", scheduleUpdate, {passive:true});
   window.visualViewport?.addEventListener("scroll", scheduleUpdate, {passive:true});
   window.addEventListener("resize", scheduleUpdate, {passive:true});
@@ -8720,192 +8713,75 @@ body[data-xy-theme="default"] button[data-xy-glass-outline="true"]:active {
 </style>
 
 <style id="xyock-soft-glass-header-controls">
-/* Liquid-glass tiles: visible frosted body, bright top reflection and soft 3D rim.
-   Treatment is limited to Login, Secret Chat and the menu trigger. */
+/* Simple, readable frosted-glass controls. No inversion or global icon recoloring. */
 #loginBtn,
 #xyHeaderSecretChat,
-#xySidebar #xyMenuOpen,
-#loginBtn:hover,
-#loginBtn:focus,
-#loginBtn:active,
-#xyHeaderSecretChat:hover,
-#xyHeaderSecretChat:focus,
-#xyHeaderSecretChat:active,
-#xySidebar #xyMenuOpen:hover,
-#xySidebar #xyMenuOpen:focus,
-#xySidebar #xyMenuOpen:active {
+#xySidebar #xyMenuOpen {
   position: relative !important;
   isolation: isolate !important;
   overflow: hidden !important;
-  border: 1px solid rgba(103, 119, 141, .25) !important;
-  border-radius: 15px !important;
-  background-color: rgba(232, 239, 248, .68) !important;
-  background-image:
-    radial-gradient(135% 145% at 8% 0%, rgba(255,255,255,.98) 0%, rgba(255,255,255,.28) 48%, transparent 74%),
-    linear-gradient(148deg, rgba(255,255,255,.84) 0%, rgba(240,245,251,.72) 48%, rgba(220,230,242,.58) 100%) !important;
+  border: 1px solid rgba(255,255,255,.76) !important;
+  border-radius: 16px !important;
+  background-color: rgba(246,249,253,.48) !important;
+  background-image: linear-gradient(145deg, rgba(255,255,255,.82), rgba(239,244,250,.40)) !important;
   box-shadow:
-    inset 0 1.5px 0 rgba(255,255,255,.98),
-    inset 1px 0 0 rgba(255,255,255,.62),
-    inset 0 -2px 5px rgba(100,119,144,.16),
-    0 7px 18px rgba(39,54,75,.12),
-    0 2px 4px rgba(39,54,75,.08) !important;
-  backdrop-filter: blur(24px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
-  outline: none !important;
+    inset 0 1px 0 rgba(255,255,255,.95),
+    inset 0 -1px 0 rgba(105,124,150,.12),
+    0 5px 16px rgba(35,49,68,.11) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(135%) !important;
+  backdrop-filter: blur(18px) saturate(135%) !important;
   filter: none !important;
+  mix-blend-mode: normal !important;
   text-shadow: none !important;
   -webkit-tap-highlight-color: transparent !important;
-  transition:
-    transform 440ms cubic-bezier(.18,1.45,.32,1),
-    background-color 180ms ease,
-    box-shadow 260ms ease,
-    border-color 180ms ease !important;
-}
-#loginBtn::before,
-#xyHeaderSecretChat::before,
-#xySidebar #xyMenuOpen::before {
-  content: "" !important;
-  position: absolute !important;
-  inset: 1px !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
-  border-radius: 13px !important;
-  background:
-    radial-gradient(130% 90% at 18% 0%, rgba(255,255,255,.60), transparent 62%),
-    linear-gradient(160deg, rgba(255,255,255,.18), transparent 36%, rgba(255,255,255,.06) 72%, rgba(255,255,255,.24)) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.88),
-    inset 0 -1px 0 rgba(126,145,170,.13) !important;
-}
-#loginBtn::after,
-#xyHeaderSecretChat::after,
-#xySidebar #xyMenuOpen::after {
-  content: "" !important;
-  position: absolute !important;
-  top: 1px !important;
-  left: 16% !important;
-  right: 16% !important;
-  height: 1px !important;
-  z-index: 1 !important;
-  pointer-events: none !important;
-  border-radius: 999px !important;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.98), transparent) !important;
-  opacity: .95 !important;
 }
 #loginBtn,
 #xyHeaderSecretChat,
 #xySidebar #xyMenuOpen {
-  color: #263548 !important;
-}
-#loginBtn { font-weight: 650 !important; text-shadow: 0 1px 0 rgba(255,255,255,.72) !important; }
-#xyHeaderSecretChat > svg,
-#xySidebar #xyMenuOpen > .xy-side-menu-glyph {
-  position: relative !important;
-  z-index: 1 !important;
+  color: var(--xy-theme-text, #263548) !important;
 }
 #xyHeaderSecretChat svg,
 #xySidebar #xyMenuOpen svg,
 #xySidebar #xyMenuOpen .xy-side-menu-glyph {
-  color: #171b20 !important;
-  stroke: #171b20 !important;
+  color: currentColor !important;
+  stroke: currentColor !important;
   fill: none !important;
   filter: none !important;
-  text-shadow: none !important;
+  mix-blend-mode: normal !important;
 }
-#xySidebar #xyMenuOpen img { filter: none !important; }
-body[data-xy-theme="default"] #xyHeaderSecretChat svg,
-body[data-xy-theme="default"] #xySidebar #xyMenuOpen svg,
-body[data-xy-theme="default"] #xySidebar #xyMenuOpen .xy-side-menu-glyph {
-  color: #171b20 !important;
-  stroke: #171b20 !important;
+#xySidebar #xyMenuOpen img {
+  filter: none !important;
+  mix-blend-mode: normal !important;
 }
+body:not([data-xy-theme="default"]) #loginBtn,
 body:not([data-xy-theme="default"]) #xyHeaderSecretChat,
 body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen {
   color: var(--xy-theme-text, #e2e5e8) !important;
-}
-body:not([data-xy-theme="default"]) #xyHeaderSecretChat svg,
-body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen svg,
-body:not([data-xy-theme="default"]) #xySidebar #xyMenuOpen .xy-side-menu-glyph {
-  color: currentColor !important;
-  stroke: currentColor !important;
-}
-@media (hover: none) and (pointer: coarse) {
-  #loginBtn,
-  #xyHeaderSecretChat,
-  #xySidebar #xyMenuOpen {
-    touch-action: manipulation !important;
-    will-change: transform;
-  }
-  #loginBtn.xy-soft-glass-holding,
-  #xyHeaderSecretChat.xy-soft-glass-holding,
-  #xySidebar #xyMenuOpen.xy-soft-glass-holding {
-    transform: translate3d(var(--xy-glass-x, 0px), var(--xy-glass-y, 0px), 0) scale(.965) translateY(1px) !important;
-    background-color: rgba(222,232,245,.82) !important;
-    box-shadow:
-      inset 0 2px 5px rgba(82,101,128,.18),
-      inset 0 1px 0 rgba(255,255,255,.86),
-      0 2px 5px rgba(39,54,75,.09) !important;
-    transition: transform 80ms ease-out, background-color 90ms ease-out, box-shadow 120ms ease-out !important;
-  }
+  background: var(--xy-theme-panel, rgba(20,26,33,.58)) !important;
+  border-color: var(--xy-theme-line, rgba(255,255,255,.2)) !important;
 }
 @media (hover: hover) and (pointer: fine) {
   #loginBtn:hover,
   #xyHeaderSecretChat:hover,
   #xySidebar #xyMenuOpen:hover {
-    border-color: rgba(85,103,128,.36) !important;
+    border-color: rgba(115,137,166,.42) !important;
     box-shadow:
-      inset 0 1.5px 0 rgba(255,255,255,.98),
-      inset 0 -2px 5px rgba(100,119,144,.16),
-      0 9px 23px rgba(39,54,75,.15),
-      0 2px 4px rgba(39,54,75,.08) !important;
+      inset 0 1px 0 rgba(255,255,255,.98),
+      inset 0 -1px 0 rgba(105,124,150,.14),
+      0 7px 18px rgba(35,49,68,.14) !important;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #loginBtn,
+  #xyHeaderSecretChat,
+  #xySidebar #xyMenuOpen {
+    background: rgba(246,249,253,.96) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
   }
 }
 </style>
-<script id="xyock-soft-glass-header-controls">
-(() => {
-  if (window.__xyockSoftGlassControlsInstalled) return;
-  window.__xyockSoftGlassControlsInstalled = true;
 
-  const selector = "#loginBtn, #xyHeaderSecretChat, #xySidebar #xyMenuOpen";
-  let active = null;
-  let pointerId = null;
-  let startX = 0;
-  let startY = 0;
-
-  document.addEventListener("pointerdown", (event) => {
-    if (event.pointerType !== "touch" || !event.isPrimary) return;
-    const button = event.target instanceof Element ? event.target.closest(selector) : null;
-    if (!button) return;
-    active = button;
-    pointerId = event.pointerId;
-    startX = event.clientX;
-    startY = event.clientY;
-    button.classList.add("xy-soft-glass-holding");
-    button.style.setProperty("--xy-glass-x", "0px");
-    button.style.setProperty("--xy-glass-y", "0px");
-  }, {capture:true, passive:true});
-
-  document.addEventListener("pointermove", (event) => {
-    if (!active || event.pointerId !== pointerId) return;
-    const dx = Math.max(-0.75, Math.min(0.75, (event.clientX - startX) * 0.045));
-    const dy = Math.max(-0.75, Math.min(0.75, (event.clientY - startY) * 0.045));
-    active.style.setProperty("--xy-glass-x", dx.toFixed(2) + "px");
-    active.style.setProperty("--xy-glass-y", dy.toFixed(2) + "px");
-  }, {capture:true, passive:true});
-
-  const release = (event) => {
-    if (!active || (event && event.pointerId !== pointerId)) return;
-    const button = active;
-    active = null;
-    pointerId = null;
-    button.style.setProperty("--xy-glass-x", "0px");
-    button.style.setProperty("--xy-glass-y", "0px");
-    button.classList.remove("xy-soft-glass-holding");
-  };
-  document.addEventListener("pointerup", release, {capture:true, passive:true});
-  document.addEventListener("pointercancel", release, {capture:true, passive:true});
-})();
-</script>
 
 <style id="xyock-menu-opaque-panel-dimmed-backdrop">
 /* The open drawer must fully cover the welcome screen beneath its own panel. */
@@ -8950,10 +8826,14 @@ body[data-xy-theme="default"] #xyMenu.xy-screen.open {
 </style>
 
 <style id="xyock-readable-default-text-and-mobile-menu-position">
+/* Keep the default light theme natural: readable charcoal, never inverted. */
 body[data-xy-theme="default"] {
   --xy-theme-text: #263548 !important;
-  --xy-theme-muted: #46566b !important;
+  --xy-theme-muted: #4b5b70 !important;
   color: #263548 !important;
+  color-scheme: light !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
 }
 body[data-xy-theme="default"] .welcome h1,
 body[data-xy-theme="default"] .chat-container,
@@ -8966,7 +8846,7 @@ body[data-xy-theme="default"] .message.ai .bubble .ai-text-run {
 }
 body[data-xy-theme="default"] .welcome p,
 body[data-xy-theme="default"] .mode-indicator {
-  color: #46566b !important;
+  color: #4b5b70 !important;
   opacity: 1 !important;
 }
 body[data-xy-theme="default"] #searchInput {
@@ -8990,22 +8870,92 @@ body[data-xy-theme="default"] .xy-setting-description,
 body[data-xy-theme="default"] .xy-menu-description {
   color: #56667a !important;
 }
+
+/* Round sharp controls and content surfaces without changing circular action buttons. */
+button:not(.round-btn),
+input,
+textarea,
+select,
+.bubble,
+.modal-content,
+.xy-profile-dialog,
+.xy-theme-dialog,
+.xy-gate-card,
+.xy-api-panel,
+.xy-project-item,
+.xy-project-file,
+.xy-file-viewer-panel,
+.xy-search-pop,
+.xy-ai-model-popover,
+.xy-reasoning-popover {
+  border-radius: 14px !important;
+}
+.round-btn {
+  border-radius: 50% !important;
+}
+.bubble {
+  border-radius: 18px !important;
+}
+#xyMenu.xy-screen {
+  border-radius: 0 22px 22px 0 !important;
+}
+#loginBtn,
+#xyHeaderSecretChat,
+#xySidebar #xyMenuOpen {
+  border-radius: 16px !important;
+}
+
+/* A stable, independent menu layer stays above the sticky header. */
 @media (max-width: 640px), (hover: none) and (pointer: coarse) {
   :root {
     --xy-mobile-menu-left: max(22px, calc(env(safe-area-inset-left, 0px) + 18px));
   }
-  body header {
-    padding-left: calc(var(--xy-mobile-menu-left) + 52px) !important;
+  #xySidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 100100 !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    transform: none !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+    contain: none !important;
   }
-  body #xySidebar #xyMenuOpen {
+  #xySidebar #xyMenuOpen {
+    position: fixed !important;
     left: var(--xy-mobile-menu-left) !important;
-    top: calc(env(safe-area-inset-top, 0px) + 12px) !important;
+    top: calc(env(safe-area-inset-top, 0px) + var(--xy-ios-viewport-offset, 0px) + 12px) !important;
+    z-index: 100110 !important;
+    display: grid !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transform: none !important;
+    backface-visibility: visible !important;
+    will-change: auto !important;
+  }
+  #xyMenu.xy-screen {
+    position: fixed !important;
+    top: var(--xy-ios-viewport-offset, 0px) !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: 0 !important;
+    height: var(--xy-vv-height, 100dvh) !important;
+    max-height: var(--xy-vv-height, 100dvh) !important;
+    z-index: 100120 !important;
+  }
+  #xyMenu.xy-screen.open {
+    z-index: 100120 !important;
+  }
+  #xyMenu.xy-screen.open::after {
+    top: var(--xy-ios-viewport-offset, 0px) !important;
+    height: var(--xy-vv-height, 100dvh) !important;
   }
 
-  /* Counter iOS visualViewport panning without moving the body or fixed drawers. */
+  /* Never move the header or the chat panel when iOS pans its visual viewport. */
   html body > header,
   html body #chat.chat-container {
-    transform: translate3d(0, var(--xy-ios-viewport-shift, 0px), 0) !important;
+    transform: none !important;
   }
   html body #chat.chat-container {
     margin-bottom: var(--xy-chat-keyboard-inset, 0px) !important;
@@ -9018,7 +8968,7 @@ body[data-xy-theme="default"] .xy-menu-description {
     transition: none !important;
   }
   html body .input-section {
-    transform: translate3d(0, calc(var(--xy-ios-viewport-shift, 0px) - var(--xy-chat-keyboard-inset, 0px)), 0) !important;
+    transform: translate3d(0, calc(-1 * var(--xy-chat-keyboard-inset, 0px)), 0) !important;
     transition: none !important;
   }
 }
