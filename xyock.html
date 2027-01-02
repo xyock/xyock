@@ -8135,9 +8135,10 @@ html {
     window.matchMedia("(max-width: 820px), (hover: none) and (pointer: coarse)").matches;
 
   let layoutHeight = Math.max(window.innerHeight || 0, root.clientHeight || 0);
-  let lastHeight = "";
+  let lastShellHeight = "";
+  let lastKeyboardInset = "";
 
-  const isKeyboardFieldFocused = () => {
+  const activeKeyboardField = () => {
     const active = document.activeElement;
     if (!active) return false;
     return active.id === "searchInput" ||
@@ -8149,47 +8150,64 @@ html {
   const update = () => {
     if (!isMobileViewport()) {
       root.style.setProperty("--xy-vv-height", "100dvh");
-      lastHeight = "100dvh";
+      root.style.setProperty("--xy-chat-keyboard-inset", "0px");
+      lastShellHeight = "100dvh";
+      lastKeyboardInset = "0px";
       return;
     }
 
     const viewport = window.visualViewport;
     const currentLayoutHeight = Math.max(window.innerHeight || 0, root.clientHeight || 0);
-    const focused = isKeyboardFieldFocused();
+    const focused = activeKeyboardField();
+    const chatFocused = document.activeElement?.id === "searchInput";
 
-    if (!focused) layoutHeight = currentLayoutHeight || layoutHeight;
-
+    // Keep the last full layout height while the keyboard reduces the
+    // visual viewport. Refresh it only after the viewport has expanded again.
     const viewportHeight = viewport ? viewport.height : currentLayoutHeight;
+    if (!focused && (!viewport || viewportHeight >= layoutHeight - 90)) {
+      layoutHeight = currentLayoutHeight || layoutHeight;
+    }
+
     const keyboardOpen = !!viewport && focused &&
       viewportHeight < layoutHeight - 90;
-
-    // Keep body top fixed at zero. Use offsetTop only to calculate the visible
-    // lower edge while the keyboard is open, so a swipe cannot move the shell.
     const visibleBottom = keyboardOpen
       ? viewportHeight + Math.max(0, viewport.offsetTop || 0)
       : viewportHeight;
 
-    // A 2px overlap prevents fractional Safari viewport rounding from exposing
-    // a thin strip of the page background below the composer.
-    const height = Math.ceil(Math.max(1, visibleBottom || currentLayoutHeight)) + 2;
-    const heightValue = height + "px";
+    const fullShellHeight = Math.ceil(Math.max(1, layoutHeight || currentLayoutHeight)) + 2;
 
-    if (heightValue !== lastHeight) {
-      root.style.setProperty("--xy-vv-height", heightValue);
-      lastHeight = heightValue;
+    // While the chat composer is focused, keep the app shell at its original
+    // height. Only the chat panel gives up space and the composer moves above
+    // the keyboard. Login fields retain the previous viewport-sizing behavior.
+    const shellHeight = keyboardOpen && !chatFocused
+      ? Math.ceil(Math.max(1, visibleBottom || currentLayoutHeight)) + 2
+      : fullShellHeight;
+    const keyboardInset = keyboardOpen && chatFocused
+      ? Math.max(0, fullShellHeight - visibleBottom)
+      : 0;
+
+    const shellHeightValue = shellHeight + "px";
+    const keyboardInsetValue = keyboardInset + "px";
+
+    if (shellHeightValue !== lastShellHeight) {
+      root.style.setProperty("--xy-vv-height", shellHeightValue);
+      lastShellHeight = shellHeightValue;
+    }
+    if (keyboardInsetValue !== lastKeyboardInset) {
+      root.style.setProperty("--xy-chat-keyboard-inset", keyboardInsetValue);
+      lastKeyboardInset = keyboardInsetValue;
     }
   };
 
   const scheduleUpdate = () => requestAnimationFrame(update);
 
-  // Recalculate for keyboard open/close and true viewport-size changes only.
-  // Deliberately do not listen to visualViewport.scroll: chat gestures must
-  // never move or resize the fixed app shell or make the menu button flicker.
+  // Only real viewport-size changes matter. Do not react to viewport scroll:
+  // swiping the chat must not move or resize the fixed app shell.
   window.visualViewport?.addEventListener("resize", scheduleUpdate, {passive:true});
   window.addEventListener("resize", scheduleUpdate, {passive:true});
   window.addEventListener("orientationchange", () => {
     setTimeout(() => {
-      if (!isKeyboardFieldFocused()) {
+      if (!activeKeyboardField()) {
         layoutHeight = Math.max(window.innerHeight || 0, root.clientHeight || 0);
       }
       scheduleUpdate();
@@ -8520,6 +8538,21 @@ html body header::after {
     overscroll-behavior: contain !important;
     -webkit-overflow-scrolling: touch !important;
     touch-action: pan-y !important;
+  }
+}
+</style>
+
+<style id="xyock-mobile-chat-only-keyboard-adjustment">
+@media (max-width: 820px), (hover: none) and (pointer: coarse) {
+  /* Keep the page/header at the original height. Reserve the keyboard space
+     inside the chat flex item, then visually lift only the composer. */
+  html body #chat.chat-container {
+    margin-bottom: var(--xy-chat-keyboard-inset, 0px) !important;
+    transition: none !important;
+  }
+  html body .input-section {
+    transform: translate3d(0, calc(-1 * var(--xy-chat-keyboard-inset, 0px)), 0) !important;
+    transition: none !important;
   }
 }
 </style>
