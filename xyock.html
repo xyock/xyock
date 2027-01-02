@@ -3305,17 +3305,11 @@ button.selected {
 </style>
 
 <style id="xyock-default-black-ordinary-text">
-/* Default theme: make ordinary interface text solid black.
-   Preserve semantic feedback, status colors, syntax highlighting and icons. */
+/* Default theme: ordinary interface text is black; semantic feedback and code colors remain intact. */
 body[data-xy-theme="default"] :where(
   p, span, a, button, label, h1, h2, h3, h4, h5, h6,
   li, summary, strong, small, em, div, input, textarea, select
-):not([class*="error" i]):not([class*="warning" i]):not([class*="success" i])
- :not([class*="status" i]):not([class*="alert" i]):not([class*="toast" i])
- :not([class*="remember" i]):not([role="alert"]):not([data-status])
- :not(.code-token):not(.code-token-comment):not(.code-token-string)
- :not(.code-token-number):not(.code-token-keyword):not(.code-token-function)
- :not(.code-token-constant):not(.code-token-command) {
+):not([class*="error" i]):not([class*="warning" i]):not([class*="success" i]):not([class*="status" i]):not([class*="alert" i]):not([class*="toast" i]):not([class*="remember" i]):not([role="alert"]):not([data-status]):not(.code-token):not(.code-token-comment):not(.code-token-string):not(.code-token-number):not(.code-token-keyword):not(.code-token-function):not(.code-token-constant):not(.code-token-command) {
   color: #000 !important;
 }
 body[data-xy-theme="default"] #searchInput,
@@ -3326,14 +3320,14 @@ body[data-xy-theme="default"] #searchInput::placeholder,
 body[data-xy-theme="default"] textarea.search-input::placeholder {
   color: #666 !important;
 }
-/* Keep colored feedback and decorative/code graphics unchanged. */
+/* Preserve colored feedback and syntax-highlighted code. */
 body[data-xy-theme="default"] :where(
   [class*="error" i], [class*="warning" i], [class*="success" i],
   [class*="status" i], [class*="alert" i], [class*="toast" i],
   [class*="remember" i], [role="alert"], [data-status],
   .code-token, .code-token-comment, .code-token-string,
   .code-token-number, .code-token-keyword, .code-token-function,
-  .code-token-constant, .code-token-command, svg, svg *
+  .code-token-constant, .code-token-command
 ) {
   color: revert !important;
 }
